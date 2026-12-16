@@ -210,6 +210,13 @@ public partial class MainWindow : Window
         Nav.SelectedIndex = 0;
     }
 
+    /// <summary>Clicking a temperature's meter opens or closes its graph, like Speccy.</summary>
+    private void Meter_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is Gauge gauge) gauge.IsGraphOpen = !gauge.IsGraphOpen;
+        e.Handled = true;
+    }
+
     private async void SpeedTest_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is SpeedTest test) await test.RunAsync();

@@ -48,6 +48,29 @@ public abstract class Gauge : Observable
         Bar = r.Bar ?? 0;
         HasBar = r.Bar is not null;
         Level = r.Level;
+        if (r.Bar is double value) Record(value);
+    }
+
+    // ---- History for the graph that opens when the meter is clicked, like Speccy's ----
+
+    /// <summary>About ten minutes at one reading per second.</summary>
+    public const int HistoryLength = 600;
+
+    private readonly Queue<double> _history = new();
+    public IReadOnlyCollection<double> History => _history;
+
+    /// <summary>Bumped on every new reading so the graph knows to redraw.</summary>
+    private int _revision;
+    public int Revision { get => _revision; private set => Set(ref _revision, value); }
+
+    private bool _isGraphOpen;
+    public bool IsGraphOpen { get => _isGraphOpen; set => Set(ref _isGraphOpen, value); }
+
+    private void Record(double value)
+    {
+        _history.Enqueue(value);
+        while (_history.Count > HistoryLength) _history.Dequeue();
+        Revision++;
     }
 }
 

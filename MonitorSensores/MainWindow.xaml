@@ -30,7 +30,7 @@
         <DataTemplate x:Key="ValueWithBar" DataType="{x:Type local:Gauge}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock x:Name="Value" Text="{Binding Display}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <Image x:Name="Meter" Visibility="Collapsed" Width="{x:Static local:NativeMeterConverter.DisplayWidth}" Height="{x:Static local:NativeMeterConverter.DisplayHeight}" Margin="8,0,0,0" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                <Image x:Name="Meter" Visibility="Collapsed" Cursor="Hand" ToolTip="Clique para ver o gráfico" MouseLeftButtonUp="Meter_Click" Width="{x:Static local:NativeMeterConverter.DisplayWidth}" Height="{x:Static local:NativeMeterConverter.DisplayHeight}" Margin="8,0,0,0" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderOptions.BitmapScalingMode="NearestNeighbor">
                     <Image.Source>
                         <MultiBinding Converter="{StaticResource NativeMeter}">
                             <Binding Path="Fraction" />
@@ -89,6 +89,7 @@
                                             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ValueWithBar}" />
                                         </StackPanel>
                                         <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" />
+                                        <local:TempGraph Source="{Binding}" Margin="0,10,0,0" Visibility="{Binding IsGraphOpen, Converter={StaticResource BoolToVisibility}}" />
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -202,8 +203,14 @@
                                                         <ColumnDefinition Width="240" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
                                                     <TextBlock Text="{Binding Name}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                                                     <ContentPresenter Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource ValueWithBar}" />
+                                                    <local:TempGraph Grid.Row="1" Grid.ColumnSpan="2" Source="{Binding}" Margin="0,8,0,8"
+                                                                     Visibility="{Binding IsGraphOpen, Converter={StaticResource BoolToVisibility}}" />
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
