@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensora: hardware e temperaturas do seu PC</title>
+<meta name="description" content="Sensora mostra o hardware e as temperaturas do seu PC com Windows. Grátis, para Windows 10 e 11 de 64 bits.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/Sensora.ico" sizes="any">
+<link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<style>
+  :root {
+    --bg: #17191F;
+    --surface: #1E2129;
+    --line: #2C303A;
+    --text: #E8EAEE;
+    --muted: #9BA1AD;
+    --red: #EF4444;
+    --amber: #FFA31A;
+    --green: #30C46C;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 56px 32px 40px;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .brand img { width: 64px; height: 64px; border-radius: 12px; display: block; }
+  h1 {
+    font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1;
+    margin: 0;
+    letter-spacing: -.01em;
+  }
+  .pitch { font-size: 1.15rem; color: var(--muted); margin: 0 0 28px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--text);
+    color: var(--bg);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;
+    padding: 13px 24px;
+    border-radius: 8px;
+    transition: background-color .12s ease;
+  }
+  .btn:hover { background: #FFFFFF; }
+  .btn:active { background: #D4D7DD; }
+  .btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .req { margin: 12px 0 0; font-size: .88rem; color: var(--muted); }
+
+  .features {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .features li {
+    position: relative;
+    padding-left: 18px;
+    margin: 0 0 8px;
+    font-size: .95rem;
+  }
+  .features li::before {
+    content: "";
+    position: absolute; left: 0; top: .6em;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+  }
+  .features li:nth-child(1)::before { background: var(--red); }
+  .features li:nth-child(2)::before { background: var(--amber); }
+  .features li:nth-child(3)::before { background: var(--green); }
+
+  .install {
+    margin: 18px 0 0;
+    font-size: .88rem;
+    color: var(--muted);
+  }
+  .install b { color: var(--text); font-weight: 600; }
+
+  .shot {
+    margin: 0;
+    aspect-ratio: 986 / 713;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid #343844;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 16px 32px;
+    font-size: .78rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  footer p { margin: 0; }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; gap: 36px; padding: 36px 20px 32px; }
+    .btn { width: 100%; justify-content: center; }
+    footer { padding: 16px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<main>
+  <div>
+    <div class="brand">
+      <img src="assets/Sensora-256.png" alt="" width="64" height="64">
+      <h1>Sensora</h1>
+    </div>
+    <p class="pitch">O hardware e as temperaturas do seu PC, em uma tela só.</p>
+    <a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">
+      <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M7.25 1.75a.75.75 0 0 1 1.5 0v7.69l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 1.06-1.06l2.72 2.72V1.75ZM2 13.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z"/></svg>
+      Baixar para Windows
+    </a>
+    <p class="req">Windows 10 e 11 · 64 bits · grátis</p>
+
+    <ul class="features">
+      <li>Temperaturas em verde, âmbar e vermelho, com medidor ao lado.</li>
+      <li>Resumo do PC e uma página para cada peça: Sistema, Processador, Memória, Placa-mãe, Placa de vídeo e Armazenamento.</li>
+      <li>Driver de sensores (PawnIO) já incluso no instalador.</li>
+      <li>Atualizações pelo botão “Baixar atualização”, só quando você quiser.</li>
+    </ul>
+
+    <p class="install"><b>Como instalar:</b> baixe, abra o instalador e aceite o aviso de administrador do Windows (necessário para ler todas as temperaturas).</p>
+  </div>
+
+  <figure class="shot">
+    <img src="assets/app.png" alt="Janela do Sensora mostrando o resumo do PC com medidores de temperatura" width="986" height="713">
+  </figure>
+</main>
+
+<footer>
+  <p>Ícones: Fugue Icons, de Yusuke Kamiyamane (CC BY 3.0) · ícone do Windows por Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO</p>
+</footer>
+
+</body>
+</html>
