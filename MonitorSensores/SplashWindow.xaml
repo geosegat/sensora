@@ -1,0 +1,50 @@
+<Window x:Class="MonitorSensores.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sensora" Width="300" Height="330"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        ShowInTaskbar="True" Topmost="True" WindowStartupLocation="CenterScreen"
+        Icon="/Assets/Sensora.ico">
+    <!-- Opening screen, on its own like the installer's: the S tile fills from the bottom (cool, green) to the top (hot, red) -->
+    <Grid x:Name="Root" Opacity="0">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="Zoom" ScaleX="0.94" ScaleY="0.94" CenterX="150" CenterY="135" />
+        </Grid.RenderTransform>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="220" Height="220" CornerRadius="44" Background="#17191F">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.45" Color="Black" />
+                </Border.Effect>
+                <Viewbox Width="220" Height="220">
+                    <Canvas Width="256" Height="256">
+                        <Canvas.Resources>
+                            <Style TargetType="Path">
+                                <Setter Property="Data" Value="M82,172 C88,194 106,206 128,206 C156,206 176,190 176,166 C176,142 152,134 128,128 C104,122 80,114 80,90 C80,66 100,50 128,50 C150,50 168,62 174,84" />
+                                <Setter Property="StrokeThickness" Value="32" />
+                                <Setter Property="StrokeStartLineCap" Value="Round" />
+                                <Setter Property="StrokeEndLineCap" Value="Round" />
+                            </Style>
+                        </Canvas.Resources>
+                        <!-- empty S -->
+                        <Path Stroke="#2E333B" />
+                        <!-- coloured S, revealed from the bottom up by the rising clip -->
+                        <Grid Width="256" Height="256">
+                            <Grid.Clip>
+                                <RectangleGeometry x:Name="Level" Rect="0,256,256,256" />
+                            </Grid.Clip>
+                            <Path Stroke="#30C46C"><Path.Clip><RectangleGeometry Rect="0,152,256,104" /></Path.Clip></Path>
+                            <Path Stroke="#FFA31A"><Path.Clip><RectangleGeometry Rect="0,104,256,48" /></Path.Clip></Path>
+                            <Path Stroke="#EF4444"><Path.Clip><RectangleGeometry Rect="0,0,256,104" /></Path.Clip></Path>
+                        </Grid>
+                    </Canvas>
+                </Viewbox>
+            </Border>
+            <TextBlock x:Name="Caption" Text="Lendo os sensores…" Foreground="#C8CCD2" FontSize="13"
+                       HorizontalAlignment="Center" Margin="0,18,0,0">
+                <TextBlock.Effect>
+                    <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.8" Color="Black" />
+                </TextBlock.Effect>
+            </TextBlock>
+        </StackPanel>
+    </Grid>
+</Window>

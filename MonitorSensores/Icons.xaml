@@ -1,0 +1,20 @@
+<!--
+  Section icons, referenced by key "Icon.<name>" through IconConverter.
+  Fugue Icons by Yusuke Kamiyamane (https://p.yusukekamiyamane.com), CC BY 3.0,
+  2x versions from https://github.com/chrisjbillington/fugue-2x-icons. Credit is in THIRD-PARTY.txt.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <BitmapImage x:Key="Icon.summary" UriSource="/Assets/Icons/clipboard-list.png" />
+    <BitmapImage x:Key="Icon.os" UriSource="/Assets/Icons/windows.png" />
+    <BitmapImage x:Key="Icon.cpu" UriSource="/Assets/Icons/processor-clock.png" />
+    <BitmapImage x:Key="Icon.ram" UriSource="/Assets/Icons/memory.png" />
+    <BitmapImage x:Key="Icon.board" UriSource="/Assets/Icons/processor.png" />
+    <BitmapImage x:Key="Icon.gpu" UriSource="/Assets/Icons/graphic-card.png" />
+    <BitmapImage x:Key="Icon.disk" UriSource="/Assets/Icons/drive.png" />
+    <BitmapImage x:Key="Icon.optical" UriSource="/Assets/Icons/disc.png" />
+    <BitmapImage x:Key="Icon.audio" UriSource="/Assets/Icons/speaker-volume.png" />
+    <BitmapImage x:Key="Icon.peripherals" UriSource="/Assets/Icons/mouse.png" />
+    <BitmapImage x:Key="Icon.network" UriSource="/Assets/Icons/network-ethernet.png" />
+    <BitmapImage x:Key="Icon.sensor" UriSource="/Assets/Icons/thermometer.png" />
+</ResourceDictionary>

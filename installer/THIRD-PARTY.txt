@@ -1,0 +1,27 @@
+﻿Sensora usa componentes de terceiros, distribuídos sem modificações:
+
+LibreHardwareMonitorLib
+  Licença: Mozilla Public License 2.0
+  Código-fonte: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+
+PawnIO (driver usado para ler os sensores do processador e da placa-mãe)
+  Licença: GNU General Public License v2.0
+  Código-fonte: https://github.com/namazso/PawnIO
+  Instalador: https://github.com/namazso/PawnIO.Setup
+  O instalador do PawnIO incluído aqui é o arquivo oficial, sem alterações.
+  Ao desinstalar o Sensora, o PawnIO continua instalado (outros programas podem usá-lo).
+  Para removê-lo, use "Adicionar ou remover programas" > PawnIO.
+
+.NET Runtime e Windows Desktop Runtime
+  Licença: MIT
+  Código-fonte: https://github.com/dotnet/runtime e https://github.com/dotnet/wpf
+
+Fugue Icons (ícones das seções)
+  Autor: Yusuke Kamiyamane — https://p.yusukekamiyamane.com
+  Licença: Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Versão 2x: https://github.com/chrisjbillington/fugue-2x-icons
+
+Ícone do Windows (seção Sistema)
+  Autor: Kyo-Tux (Asher), pacote Aeon — https://icon-icons.com/pt/icone/janelas/284
+  Licença: Free for commercial use — https://icon-icons.com/licenses/free-commercial
+  O logotipo do Windows é marca registrada da Microsoft Corporation.

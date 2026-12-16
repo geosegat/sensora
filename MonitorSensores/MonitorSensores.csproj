@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- asInvoker: Program.cs asks for admin itself, so the installer and updater can start the exe without a prompt. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The Fluent theme (ThemeMode) is flagged as experimental in some SDKs. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+
+    <AssemblyName>Sensora</AssemblyName>
+    <Product>Sensora</Product>
+    <AssemblyTitle>Sensora</AssemblyTitle>
+    <Description>Informações e sensores do PC</Description>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\Sensora.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <!-- Our own Main (Program.cs) starts Velopack before WPF, so App.xaml is a plain page, not the entry point. -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <!-- Shipped next to the exe: the app itself installs PawnIO when it is missing (it already runs as admin). -->
+  <ItemGroup>
+    <None Include="..\installer\deps\PawnIO_setup.exe" Link="PawnIO_setup.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\installer\THIRD-PARTY.txt" Link="THIRD-PARTY.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Sensora.ico" />
+    <Resource Include="Assets\Sensora-64.png" />
+    <Resource Include="Assets\Icons\*.png" />
+  </ItemGroup>
+
+</Project>

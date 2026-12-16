@@ -1,0 +1,8 @@
+﻿bin/
+obj/
+installer/deps/
+installer/output/
+installer/releases/
+publish/
+*.user
+.vs/
