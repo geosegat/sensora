@@ -7,19 +7,24 @@
 <meta name="description" content="Sensora: monitor de hardware e temperaturas para Windows 10 e 11. Grátis e de código aberto (MIT).">
 <meta property="og:title" content="Sensora">
 <meta property="og:description" content="Monitor de hardware e temperaturas para Windows. Grátis e de código aberto.">
-<meta property="og:image" content="assets/resumo.png">
+<meta property="og:image" content="assets/Sensora-256.png">
 <link rel="icon" href="assets/Sensora.ico" sizes="any">
 <link rel="icon" href="assets/Sensora-256.png" type="image/png">
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: light-dark(#FFFFFF, #0F1115);
-    --ink: light-dark(#15171C, #EDEEF1);
-    --soft: light-dark(#5B616E, #A0A6B2);
-    --rule: light-dark(#E6E8EC, #252932);
-    --panel: light-dark(#F4F5F7, #171A20);
-    --btn: light-dark(#15171C, #EDEEF1);
-    --btn-ink: light-dark(#FFFFFF, #0F1115);
+    --bg: #F2F3F5;
+    --ink: #14161B;
+    --soft: #5A606C;
+    --rule: #DCDFE4;
+    /* the app's own dark Windows 11 palette */
+    --win: #202020;
+    --win-2: #2B2B2B;
+    --win-line: #3A3A3A;
+    --win-ink: #FFFFFF;
+    --win-soft: #A8A8A8;
+    --accent: #60CDFF;
+    --select: #0F5A8E;
+    --gold: #E8C410;
   }
   * { box-sizing: border-box; min-width: 0; }
   html, body { height: 100%; }
@@ -44,61 +49,92 @@
 
   main {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 80px);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(32px, 4vw, 72px);
     align-items: center;
-    padding-top: clamp(16px, 3vh, 40px);
+    padding-top: clamp(8px, 2vh, 32px);
     padding-bottom: clamp(24px, 4vh, 48px);
   }
 
   h1 {
     font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-    font-size: clamp(34px, 3.8vw, 52px);
-    line-height: 1.05;
-    font-weight: 650;
-    letter-spacing: -0.02em;
+    font-size: clamp(34px, 3.6vw, 52px);
+    line-height: 1.05; font-weight: 650; letter-spacing: -0.02em;
     margin: 0 0 18px;
   }
-  .lede { font-size: 17px; color: var(--soft); max-width: 46ch; margin: 0 0 30px; }
+  .lede { font-size: 17px; color: var(--soft); max-width: 42ch; margin: 0 0 30px; }
 
-  .get { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .get { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn {
     display: inline-flex; align-items: center; gap: 10px;
     min-height: 48px; padding: 0 22px; border-radius: 8px;
     font-weight: 600; font-size: 16px; text-decoration: none;
   }
   .btn svg { width: 18px; height: 18px; flex: none; }
-  .primary { background: var(--btn); color: var(--btn-ink); }
-  .primary:hover { opacity: .88; }
-  .secondary { border: 1px solid var(--rule); }
-  .secondary:hover { background: var(--panel); }
+  .primary { background: var(--ink); color: #FFFFFF; }
+  .primary:hover { background: #2A2D35; }
+  .secondary { border: 1px solid var(--rule); background: #FFFFFF; }
+  .secondary:hover { border-color: #C5C9D0; }
   .btn:focus-visible, header a:focus-visible, footer a:focus-visible { outline: 2px solid #FFA31A; outline-offset: 3px; }
   .fine { font-size: 14px; color: var(--soft); margin: 14px 0 0; }
 
-  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 40px 0 0; padding-top: 22px; border-top: 1px solid var(--rule); }
-  dt { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
-  dd { margin: 0; font-size: 14px; color: var(--soft); }
+  dl { display: grid; gap: 14px; margin: 36px 0 0; padding-top: 22px; border-top: 1px solid var(--rule); }
+  dl div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; font-size: 15px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--soft); }
 
-  figure { margin: 0; }
-  figure img {
-    display: block; width: 100%; height: auto;
-    border-radius: 10px;
-    border: 1px solid light-dark(#D9DCE1, #2A2E37);
-    box-shadow: 0 30px 60px -24px rgba(15, 17, 21, .35), 0 8px 20px -8px rgba(15, 17, 21, .2);
+  /* ---------- The app window, built in HTML ---------- */
+  .window {
+    background: var(--win);
+    color: var(--win-ink);
+    border-radius: 9px;
+    border: 1px solid #0000004d;
+    box-shadow: 0 32px 64px -16px rgba(20, 22, 27, .38), 0 2px 6px rgba(20, 22, 27, .18);
+    overflow: hidden;
+    font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    user-select: none;
   }
+  .titlebar { height: 34px; display: flex; align-items: center; gap: 10px; padding-left: 14px; font-size: 12px; }
+  .titlebar img { width: 16px; height: 16px; }
+  .ctl { margin-left: auto; display: flex; height: 100%; }
+  .ctl span { width: 46px; display: grid; place-items: center; color: #D0D0D0; }
+  .ctl svg { width: 10px; height: 10px; }
+  .body { display: grid; grid-template-columns: 190px minmax(0, 1fr); }
+  .side { padding: 4px 6px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .side div { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 5px; font-size: 13.5px; position: relative; }
+  .side div.on { background: #2D2D2D; }
+  .side div.on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .side img { width: 20px; height: 20px; }
+  .side .ver { margin-top: auto; font-size: 11.5px; color: var(--win-soft); padding-left: 6px; }
+  .content { background: var(--win-2); border-top-left-radius: 8px; border-top: 1px solid var(--win-line); border-left: 1px solid var(--win-line); padding: 18px 22px; overflow: hidden; }
+  .sec { display: grid; grid-template-columns: 30px minmax(0, 1fr); margin-bottom: 12px; }
+  .sec > img { width: 20px; height: 20px; margin-top: 1px; }
+  .sec h4 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 2px; }
+  .muted { color: var(--win-soft); font-size: 12.5px; }
+  .temp { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .meter { width: 12px; height: 13px; image-rendering: pixelated; cursor: pointer; }
+  .graph { width: 100%; height: 112px; display: block; margin: 8px 0 2px; image-rendering: pixelated; }
 
   footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-top: 16px; padding-bottom: 20px; font-size: 13px; color: var(--soft); border-top: 1px solid var(--rule); }
   footer a { text-decoration: underline; text-underline-offset: 2px; }
   footer a:hover { color: var(--ink); }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1000px) {
     html, body { height: auto; }
-    main { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-    dl { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    main { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  }
+  @media (max-width: 620px) {
+    .body { grid-template-columns: 52px minmax(0, 1fr); }
+    .side div span, .side .ver { display: none; }
+    .side div { justify-content: center; padding: 8px 0; }
+    .content { padding: 14px; }
+    .hide-sm { display: none; }
   }
   @media (max-width: 520px) {
     header nav a.hide { display: none; }
     .btn { width: 100%; justify-content: center; }
+    dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }
 </style>
 </head>
@@ -115,7 +151,7 @@
 <main class="pad">
   <div>
     <h1>O hardware e as temperaturas do seu PC, em uma tela só.</h1>
-    <p class="lede">Processador, memória, placa-mãe, vídeo, discos, periféricos e rede, com a temperatura de cada peça ao vivo e o gráfico dos últimos minutos.</p>
+    <p class="lede">Cada peça do computador com seus detalhes e a temperatura ao vivo. Clique no medidor e veja o gráfico dos últimos minutos.</p>
 
     <div class="get">
       <a class="btn primary" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">
@@ -127,34 +163,168 @@
         Código no GitHub
       </a>
     </div>
-    <p class="fine"><span id="ver">Versão mais recente</span> · Windows 10 e 11, 64 bits · 76 MB</p>
+    <p class="fine"><span id="ver">Versão mais recente</span> · Windows 10 e 11, 64 bits</p>
 
     <dl>
       <div><dt>Código aberto</dt><dd>Licença MIT. Leia, modifique e contribua.</dd></div>
       <div><dt>Grátis</dt><dd>Sem anúncios, sem conta, sem rastreamento.</dd></div>
-      <div><dt>Compatível</dt><dd>Funciona com a Integridade da Memória ligada.</dd></div>
+      <div><dt>Compatível</dt><dd>Funciona com a Integridade da Memória do Windows ligada.</dd></div>
     </dl>
   </div>
 
-  <figure>
-    <img src="assets/resumo.png" alt="Janela do Sensora no Resumo, com a temperatura da placa de vídeo e o gráfico aberto" width="1084" height="741">
-  </figure>
+  <div class="window" role="img" aria-label="Janela do Sensora com o resumo do PC, temperaturas e um gráfico de temperatura aberto">
+    <div class="titlebar">
+      <img src="assets/Sensora-256.png" alt="">Sensora
+      <div class="ctl" aria-hidden="true">
+        <span><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></span>
+        <span><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></span>
+        <span><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></span>
+      </div>
+    </div>
+    <div class="body">
+      <div class="side" id="side"></div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
 </main>
 
 <footer class="pad">
-  <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a></span>
+  <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a> · valores de temperatura na janela acima são ilustrativos</span>
   <span>Ícones Fugue (Yusuke Kamiyamane, CC BY 3.0) e Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO</span>
 </footer>
 
 <script>
 {
-  const ver = document.getElementById("ver");
+  // ---------- Sidebar ----------
+  const pages = [
+    ["clipboard-list", "Resumo"], ["windows", "Sistema"], ["processor-clock", "Processador"], ["memory", "Memória"],
+    ["processor", "Placa-mãe"], ["graphic-card", "Placa de vídeo"], ["drive", "Armazenamento"], ["disc", "Unidades ópticas"],
+    ["speaker-volume", "Áudio"], ["mouse", "Periféricos"], ["network-ethernet", "Rede"],
+  ];
+  document.getElementById("side").innerHTML =
+    pages.map(([icon, name], i) => `<div class="${i ? "" : "on"}"><img src="assets/icons/${icon}.png" alt=""><span>${name}</span></div>`).join("") +
+    `<p class="ver" id="appver">Versão 1.0.5</p>`;
+
+  // ---------- Summary, with example readings ----------
+  const parts = [
+    { icon: "windows", title: "Sistema operacional", name: "Windows 11 Pro · 24H2", detail: "Ligado há 3 h 12 min" },
+    { icon: "processor-clock", title: "Processador", name: "Intel Core i5-10600K", detail: "6 núcleos · 12 threads", t: 48 },
+    { icon: "memory", title: "Memória", name: "16 GB DDR4", detail: "2667 MHz · 2 de 4 slots" },
+    { icon: "graphic-card", title: "Placa de vídeo", name: "NVIDIA GeForce RTX 2060", detail: "6 GB · driver 32.0", t: 56, graph: true },
+    { icon: "drive", title: "Armazenamento", name: "Kingston SSD 240 GB", detail: "SATA · SSD", t: 37, cls: "hide-sm" },
+  ];
+  document.getElementById("content").innerHTML = parts.map((p, i) => `
+    <div class="sec ${p.cls || ""}">
+      <img src="assets/icons/${p.icon}.png" alt="">
+      <div>
+        <h4>${p.title}</h4>
+        <div class="row"><span>${p.name}</span>${p.t ? `<span class="temp"><span id="t${i}">${p.t} °C</span><canvas class="meter" id="m${i}" width="12" height="13"></canvas></span>` : ""}</div>
+        <div class="muted">${p.detail}</div>
+        ${p.graph ? `<canvas class="graph" id="graph"></canvas>` : ""}
+      </div>
+    </div>`).join("");
+
+  // ---------- Meter: pixel copy of the app's 12×13 square ----------
+  function meter(canvas, value) {
+    const g = canvas.getContext("2d"), W = 12, H = 13;
+    g.fillStyle = "#003801"; g.fillRect(0, 0, W, H);
+    const rows = Math.max(1, Math.round(Math.min(1, value / 100) * 11));
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const filled = y >= H - 1 - rows;
+      g.fillStyle = filled ? "#00FF00" : (x % 2 === 0 || y % 2 === 0) ? "#003801" : "#007700";
+      g.fillRect(x, y, 1, 1);
+    }
+    g.fillStyle = "#858586"; g.fillRect(0, 0, W, 1); g.fillRect(0, 0, 1, H);
+    g.fillStyle = "#DCDCDC"; g.fillRect(0, H - 1, W, 1); g.fillRect(W - 1, 0, 1, H);
+  }
+
+  // ---------- Graph: tall meter on the left, scrolling chart on the right ----------
+  const graph = document.getElementById("graph");
+  const history = [];
+  function drawGraph(now) {
+    const dpr = window.devicePixelRatio || 1, w = graph.clientWidth, h = graph.clientHeight;
+    if (!w) return;
+    graph.width = Math.round(w * dpr); graph.height = Math.round(h * dpr);
+    const g = graph.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.imageSmoothingEnabled = false;
+    const mw = 50, x0 = mw + 4, cell = 12;
+    g.fillStyle = "#000"; g.fillRect(0, 0, mw, h); g.fillRect(x0, 0, w - x0, h);
+    g.strokeStyle = "#9A9A9A"; g.lineWidth = 1;
+    g.strokeRect(.5, .5, mw - 1, h - 1);
+
+    // tall meter
+    const bottom = h - 22, top = 6, rows = Math.floor((bottom - top) / 3), lit = Math.round(rows * now / 100);
+    for (let i = 0; i < rows; i++) {
+      g.fillStyle = i < lit ? "#00FF00" : "#004400";
+      const y = bottom - (i + 1) * 3;
+      g.fillRect(11, y, 13, 2); g.fillRect(26, y, 13, 2);
+    }
+    g.fillStyle = "#00FF00"; g.font = "11px 'Segoe UI', system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText(`${Math.round(now)} °C`, mw / 2, h - 7);
+
+    // grid
+    g.strokeStyle = "#0B6E4F";
+    g.beginPath();
+    for (let x = w - cell; x > x0; x -= cell) { g.moveTo(Math.floor(x) + .5, 1); g.lineTo(Math.floor(x) + .5, h - 1); }
+    for (let y = cell; y < h; y += cell) { g.moveTo(x0 + 1, y + .5); g.lineTo(w - 1, y + .5); }
+    g.stroke();
+    g.strokeStyle = "#9A9A9A"; g.strokeRect(x0 + .5, .5, w - x0 - 1, h - 1);
+
+    // line, newest at the right
+    g.save(); g.beginPath(); g.rect(x0 + 1, 1, w - x0 - 2, h - 2); g.clip();
+    g.strokeStyle = "#00FF00"; g.lineWidth = 1.5; g.beginPath();
+    const Y = v => h - 2 - v / 100 * (h - 4);
+    for (let i = 0; i < history.length; i++) {
+      const x = w - 2 - (history.length - 1 - i) * 3, y = Y(history[i]);
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke(); g.restore();
+
+    // stats
+    if (history.length) {
+      const min = Math.min(...history), max = Math.max(...history), avg = history.reduce((a, b) => a + b, 0) / history.length;
+      const text = `mín ${Math.round(min)} °C   ·   média ${Math.round(avg)} °C   ·   máx ${Math.round(max)} °C`;
+      g.font = "11px 'Segoe UI', system-ui, sans-serif"; g.textAlign = "left";
+      g.fillStyle = "#000"; g.fillRect(x0 + 6, 4, g.measureText(text).width + 8, 16);
+      g.fillStyle = "#6FB86F"; g.fillText(text, x0 + 10, 16);
+    }
+  }
+
+  // ---------- Example readings that drift like real sensors ----------
+  const live = parts.map(p => p.t ?? null);
+  const gpu = parts.findIndex(p => p.graph);
+  for (let i = 0; i < 260; i++) {
+    const base = 52 + 5 * Math.sin(i / 30) + (i > 180 ? 3 : 0);
+    history.push(base + Math.random() * 1.5);
+  }
+  live[gpu] = history[history.length - 1];
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tick() {
+    live.forEach((v, i) => {
+      if (v === null) return;
+      const target = parts[i].t + (i === gpu ? 2 * Math.sin(Date.now() / 9000) : 0);
+      live[i] = Math.max(25, Math.min(90, v + (target - v) * .25 + (Math.random() - .5) * 1.2));
+      document.getElementById("t" + i).textContent = `${Math.round(live[i])} °C`;
+      meter(document.getElementById("m" + i), live[i]);
+    });
+    history.push(live[gpu]); if (history.length > 600) history.shift();
+    drawGraph(live[gpu]);
+  }
+  tick();
+  if (!reduce) setInterval(tick, 1000);
+  const ro = new ResizeObserver(() => drawGraph(live[gpu]));
+  ro.observe(graph);
+
+  // ---------- Latest version from GitHub ----------
   fetch("https://api.github.com/repos/geosegat/sensora/releases/latest")
     .then(r => r.ok ? r.json() : null)
     .then(r => {
       if (!r || !r.tag_name) return;
-      const d = new Date(r.published_at);
-      ver.textContent = "Versão " + r.tag_name.replace(/^v/, "") + ", de " + d.toLocaleDateString("pt-BR");
+      const v = r.tag_name.replace(/^v/, "");
+      document.getElementById("ver").textContent = "Versão " + v + ", de " + new Date(r.published_at).toLocaleDateString("pt-BR");
+      document.getElementById("appver").textContent = "Versão " + v;
     })
     .catch(() => {});
 }
