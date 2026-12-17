@@ -22,7 +22,7 @@ public sealed class SpeedTest : Observable
 
     static SpeedTest() => Http.DefaultRequestHeaders.UserAgent.ParseAdd("Sensora");
 
-    private string _ping = "—", _download = "—", _upload = "—", _status = "Mede a velocidade da sua internet (servidores da Cloudflare). Leva uns 20 segundos.";
+    private string _ping = "—", _download = "—", _upload = "—", _status = L.T("Mede a velocidade da sua internet (servidores da Cloudflare). Leva uns 20 segundos.");
     private bool _running;
     private double _progress;
 
@@ -38,7 +38,7 @@ public sealed class SpeedTest : Observable
         private set { if (Set(ref _running, value)) Notify(nameof(ButtonText)); }
     }
 
-    public string ButtonText => IsRunning ? "Testando…" : Download == "—" ? "Testar velocidade" : "Testar de novo";
+    public string ButtonText => L.T(IsRunning ? "Testando…" : Download == "—" ? "Testar velocidade" : "Testar de novo");
 
     public async Task RunAsync()
     {
@@ -48,24 +48,24 @@ public sealed class SpeedTest : Observable
         Progress = 0;
         try
         {
-            Status = "Medindo a latência…";
+            Status = L.T("Medindo a latência…");
             Ping = $"{await MeasurePingAsync():0} ms";
             Progress = 0.1;
 
-            Status = "Medindo o download…";
+            Status = L.T("Medindo o download…");
             double down = await MeasureAsync(DownloadStreamAsync, mbps => Download = Format(mbps), 0.1, 0.55);
             Download = Format(down);
 
-            Status = "Medindo o upload…";
+            Status = L.T("Medindo o upload…");
             double up = await MeasureAsync(UploadStreamAsync, mbps => Upload = Format(mbps), 0.55, 1.0);
             Upload = Format(up);
 
             Progress = 1;
-            Status = $"Concluído às {DateTime.Now:HH:mm}. Servidor: Cloudflare.";
+            Status = L.T($"Concluído às {DateTime.Now:HH:mm}. Servidor: Cloudflare.");
         }
         catch (Exception ex)
         {
-            Status = $"Não foi possível concluir o teste: {Short(ex)}";
+            Status = L.T($"Não foi possível concluir o teste: {Short(ex)}");
         }
         finally
         {
@@ -77,7 +77,7 @@ public sealed class SpeedTest : Observable
     private static string Format(double mbps) => mbps >= 100 ? $"{mbps:0} Mbps" : $"{mbps:0.0} Mbps";
 
     private static string Short(Exception ex) => ex is HttpRequestException or TaskCanceledException
-        ? "sem conexão com o servidor de teste."
+        ? L.T("sem conexão com o servidor de teste.")
         : ex.Message;
 
     private static async Task<double> MeasurePingAsync()

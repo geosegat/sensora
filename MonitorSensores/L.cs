@@ -1,0 +1,171 @@
+using System.Globalization;
+using System.Windows.Markup;
+
+namespace MonitorSensores;
+
+/// <summary>
+/// Language and units. The app is written in Portuguese; in English, T() swaps whole phrases from the table
+/// below and, for text put together at run time ("12 GB livres de 16 GB"), the Portuguese pieces inside it.
+/// The language is read once at start; changing it reopens the app.
+/// </summary>
+public static class L
+{
+    public static bool English { get; private set; }
+    public static CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("pt-BR");
+
+    public static void Init(string language)
+    {
+        English = language == "en";
+        Culture = CultureInfo.GetCultureInfo(English ? "en-US" : "pt-BR");
+    }
+
+    public static string T(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || !English) return text ?? "";
+        if (Phrases.TryGetValue(text, out string? en)) return en;
+        string result = text;
+        foreach (var (pt, enPiece) in Pieces)
+            if (result.Contains(pt, StringComparison.Ordinal)) result = result.Replace(pt, enPiece, StringComparison.Ordinal);
+        return result;
+    }
+
+    // ---------- temperature unit ----------
+
+    public static bool Fahrenheit => Settings.Current.Unit == TempUnit.Fahrenheit;
+    public static double FromCelsius(double c) => Fahrenheit ? c * 9 / 5 + 32 : c;
+    public static string UnitSymbol => Fahrenheit ? "°F" : "°C";
+    /// <summary>A Celsius reading in the chosen unit, e.g. "48 °C" or "118 °F".</summary>
+    public static string Temp(double celsius) => $"{FromCelsius(celsius).ToString("0", Culture)} {UnitSymbol}";
+
+    // ---------- English table ----------
+
+    private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
+    {
+        // pages and sections
+        ["Resumo"] = "Summary", ["Sistema"] = "Operating System", ["Sistema operacional"] = "Operating System",
+        ["Processador"] = "CPU", ["Memória"] = "RAM", ["Memória RAM"] = "RAM", ["Placa-mãe"] = "Motherboard",
+        ["Placa de vídeo"] = "Graphics", ["Armazenamento"] = "Storage", ["Unidades ópticas"] = "Optical Drives",
+        ["Áudio"] = "Audio", ["Periféricos"] = "Peripherals", ["Rede"] = "Network", ["Opções"] = "Options",
+
+        // common values
+        ["Sim"] = "Yes", ["Não"] = "No", ["Ligada"] = "On", ["Desligada"] = "Off", ["Ligado"] = "On", ["Desligado"] = "Off",
+        ["Boa"] = "Good", ["Ruim"] = "Bad", ["Atenção"] = "Warning", ["Nenhum"] = "None", ["Nenhum encontrado"] = "None found",
+        ["Desconhecido"] = "Unknown", ["Padrão"] = "Default", ["Conectado"] = "Connected", ["Desconectado"] = "Disconnected",
+        ["Funcionando"] = "Working", ["Pareado"] = "Paired", ["Livre"] = "Free", ["Ocupado"] = "In use", ["Em uso"] = "In use",
+        ["Ligada na BIOS"] = "Enabled in BIOS", ["Desligada na BIOS"] = "Disabled in BIOS", ["Legado (BIOS)"] = "Legacy (BIOS)",
+        ["Disco inserido"] = "Disc inserted", ["Nenhuma unidade óptica"] = "No optical drive",
+        ["Nenhuma unidade óptica encontrada"] = "No optical drive found", ["Vazio, sem pente instalado"] = "Empty, no module installed",
+        ["Com fio (USB)"] = "Wired (USB)", ["Sem fio (receptor USB 2.4 GHz)"] = "Wireless (2.4 GHz USB receiver)",
+        ["PS/2 ou interna"] = "PS/2 or built-in", ["Interna (PCI)"] = "Internal (PCI)",
+        ["Saúde boa"] = "Healthy", ["Saúde ruim"] = "Unhealthy", ["Saúde: atenção"] = "Health: warning",
+        ["Também aparece no Windows como teclado, por causa dos botões extras"] = "Also shows in Windows as a keyboard, because of its extra buttons",
+
+        // labels
+        ["Arquitetura"] = "Architecture", ["Edição"] = "Edition", ["Versão"] = "Version", ["Instalado em"] = "Installed on",
+        ["Ligado desde"] = "Up since", ["Nome do computador"] = "Computer name", ["Pasta do Windows"] = "Windows folder",
+        ["Idioma"] = "Language", ["Segurança"] = "Security", ["Antivírus"] = "Antivirus", ["Integridade da memória"] = "Memory integrity",
+        ["Modo de inicialização"] = "Boot mode", ["Virtualização"] = "Virtualization", ["Fabricante"] = "Manufacturer",
+        ["Modelo"] = "Model", ["Núcleos"] = "Cores", ["Frequência base"] = "Base clock", ["Frequência agora (Windows)"] = "Current clock (Windows)",
+        ["Soquete"] = "Socket", ["Família / modelo / stepping"] = "Family / model / stepping", ["Revisão"] = "Revision",
+        ["ID do processador"] = "Processor ID", ["Instruções suportadas"] = "Instructions", ["Cache L1 (total)"] = "L1 cache (total)",
+        ["Cache L2 (total)"] = "L2 cache (total)", ["Memória física"] = "Physical memory", ["Memória virtual"] = "Virtual memory",
+        ["Arquivo de paginação"] = "Page file", ["Slots na placa"] = "Slots on board", ["Slots ocupados"] = "Slots used",
+        ["Slots livres"] = "Free slots", ["Máximo suportado"] = "Maximum supported", ["Canais"] = "Channels",
+        ["Frequência DRAM"] = "DRAM frequency", ["Velocidade efetiva"] = "Effective speed", ["Capacidade"] = "Capacity",
+        ["Tipo"] = "Type", ["Formato"] = "Form factor", ["Banco"] = "Bank", ["Modelo (part number)"] = "Part number",
+        ["Voltagem"] = "Voltage", ["Fabricado em"] = "Manufactured", ["Data"] = "Date", ["Versão SMBIOS"] = "SMBIOS version",
+        ["Dispositivos da placa"] = "Onboard devices", ["Slots PCI Express"] = "PCI Express slots", ["Memória de vídeo"] = "Video memory",
+        ["Data do driver"] = "Driver date", ["Resolução atual"] = "Current resolution", ["Taxa de atualização"] = "Refresh rate",
+        ["Profundidade de cor"] = "Color depth", ["Saídas e entradas"] = "Outputs and inputs", ["Conexão"] = "Connection",
+        ["Rotação"] = "Spindle speed", ["Setor lógico / físico"] = "Logical / physical sector", ["Saúde (Windows)"] = "Health (Windows)",
+        ["Vida útil restante"] = "Life left", ["Tempo ligado"] = "Power-on time", ["Vezes ligado"] = "Power cycles",
+        ["Temperatura máxima registrada"] = "Highest recorded temperature", ["Erros não corrigidos"] = "Uncorrected errors",
+        ["Partições"] = "Partitions", ["Letra"] = "Letter", ["Unidade óptica"] = "Optical drive", ["Dispositivo de áudio"] = "Audio device",
+        ["Dispositivos de áudio"] = "Audio devices", ["Estado"] = "Status", ["Funções"] = "Functions", ["Observação"] = "Note",
+        ["Identificação"] = "Identification", ["Fabricante (código)"] = "Manufacturer (ID)", ["Outros dispositivos USB"] = "Other USB devices",
+        ["Câmera"] = "Camera", ["Impressoras"] = "Printers", ["Teclado"] = "Keyboard", ["Dispositivo USB"] = "USB device",
+        ["Dispositivo de entrada (HID)"] = "Input device (HID)", ["Controle de luzes RGB"] = "RGB lighting controller",
+        ["Controle de videogame"] = "Game controller", ["Adaptador de rede"] = "Network adapter", ["Adaptadores de rede"] = "Network adapters",
+        ["Endereço MAC"] = "MAC address", ["Máscara"] = "Subnet mask", ["Velocidade"] = "Speed", ["ID do dispositivo"] = "Device ID",
+        ["Tamanho"] = "Size", ["Tamanho total"] = "Total size", ["Frequência"] = "Frequency", ["Geral"] = "General",
+        ["Memória do sistema"] = "System memory", ["Conjuntos"] = "Sets", ["Disco"] = "Disk",
+
+        // sensors
+        ["Clock médio dos núcleos"] = "Average core clock", ["Pacote da CPU"] = "CPU Package", ["Núcleo mais quente"] = "Hottest core",
+        ["Média dos núcleos"] = "Core average", ["Uso total"] = "Total load", ["Núcleo mais usado"] = "Busiest core",
+        ["Núcleo da GPU"] = "GPU Core", ["Ponto mais quente"] = "Hot spot", ["Memória da GPU"] = "GPU Memory",
+        ["Controlador de memória"] = "Memory controller", ["Decodificação de vídeo"] = "Video engine", ["Consumo da placa"] = "Board power",
+        ["Ventoinha da GPU"] = "GPU Fan", ["Consumo dos núcleos"] = "Cores power", ["Consumo da memória"] = "Memory power",
+        ["Consumo da plataforma"] = "Platform power", ["Memória em uso"] = "Memory used", ["Temperatura"] = "Temperature",
+        ["Espaço usado"] = "Used space", ["Atividade do disco"] = "Disk activity", ["Soquete da CPU"] = "CPU socket",
+
+        // app texts
+        ["Clique para ver o gráfico"] = "Click to see the graph", ["Teste de velocidade"] = "Speed test", ["Latência (ping)"] = "Latency (ping)",
+        ["Testar velocidade"] = "Test speed", ["Testar de novo"] = "Test again", ["Testando…"] = "Testing…",
+        ["Medindo a latência…"] = "Measuring latency…", ["Medindo o download…"] = "Measuring download…", ["Medindo o upload…"] = "Measuring upload…",
+        ["Mede a velocidade da sua internet (servidores da Cloudflare). Leva uns 20 segundos."] = "Measures your internet speed (Cloudflare servers). Takes about 20 seconds.",
+        ["sem conexão com o servidor de teste."] = "no connection to the test server.", ["nenhum dado transferido"] = "no data transferred",
+        ["Instalar driver"] = "Install driver", ["Procurar atualizações"] = "Check for updates", ["Procurando…"] = "Checking…",
+        ["Você já tem a versão mais recente."] = "You have the latest version.", ["Só funciona no Sensora instalado."] = "Only works in the installed Sensora.",
+        ["Não deu pra procurar. Confira a internet."] = "Couldn't check. Check your internet.", ["Reiniciar para atualizar"] = "Restart to update",
+        ["Não deu pra baixar"] = "Download failed", ["Atualização pronta"] = "Update ready", ["Reiniciar agora"] = "Restart now", ["Depois"] = "Later",
+        ["Se preferir, ela é instalada sozinha quando você fechar o app."] = "Or it installs by itself when you close the app.",
+        ["Abrir o Sensora"] = "Open Sensora", ["Sair"] = "Exit", ["O Sensora continua aberto"] = "Sensora is still running",
+        ["A temperatura fica no ícone da bandeja. Para fechar de vez, clique nele com o botão direito e escolha Sair."] =
+            "The temperature stays on the tray icon. To close it for good, right-click it and choose Exit.",
+        // options, widget, report, tray
+        ["Geral"] = "General", ["Temperatura em"] = "Temperature in", ["Tema"] = "Theme", ["Atualizar as leituras"] = "Refresh readings",
+        ["Iniciar com o Windows"] = "Start with Windows", ["Abre escondido na bandeja ao ligar o PC"] = "Opens hidden in the tray when the PC starts",
+        ["Igual ao Windows"] = "Same as Windows", ["Claro"] = "Light", ["Escuro"] = "Dark",
+        ["A cada 1 segundo"] = "Every second", ["A cada 2 segundos"] = "Every 2 seconds", ["A cada 5 segundos"] = "Every 5 seconds",
+        ["O Windows não deixou mudar isso: "] = "Windows didn't allow this change: ",
+        ["Uma janelinha no canto da tela com as temperaturas. Arraste para mudar de lugar; clique com o botão direito para as opções."] =
+            "A small window in a corner of the screen with the temperatures. Drag it to move it; right-click it for options.",
+        ["Mostrar o widget na tela"] = "Show the widget on screen", ["Sempre por cima das janelas"] = "Always on top of other windows",
+        ["O que mostrar"] = "What to show", ["Temperatura do processador"] = "CPU temperature",
+        ["Temperatura da placa de vídeo"] = "Graphics card temperature", ["Disco mais quente"] = "Hottest disk",
+        ["Uso do processador"] = "CPU load", ["Uso da placa de vídeo"] = "GPU load", ["Fechar o widget"] = "Close the widget",
+        ["Escolha o que mostrar em Opções."] = "Choose what to show in Options.", ["Widget na tela"] = "Widget on screen",
+        ["Informações do PC"] = "PC information",
+        ["Tudo o que o Sensora mostra, em texto, para guardar ou mandar num fórum, no Discord ou para a assistência técnica."] =
+            "Everything Sensora shows, as text, to keep or to send to a forum, Discord or a repair shop.",
+        ["Copiar"] = "Copy", ["Salvar em arquivo…"] = "Save to file…", ["Copiado. É só colar onde quiser."] = "Copied. Paste it anywhere.",
+        ["Salvo em "] = "Saved to ", ["Texto"] = "Text", ["Sensores"] = "Sensors", ["Média"] = "Average",
+        ["Lendo os sensores…"] = "Reading sensors…",
+        ["Instalando o PawnIO…"] = "Installing PawnIO…", ["O PawnIO não foi instalado. Tente de novo."] = "PawnIO wasn't installed. Try again.",
+        ["Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece."] =
+            "The PawnIO driver is missing, so the CPU and motherboard temperatures don't show.",
+    };
+
+    /// <summary>Portuguese pieces of text built at run time, longest first.</summary>
+    private static readonly (string Pt, string En)[] Pieces = new (string, string)[]
+    {
+        (" livres de ", " free of "), ("% usado", "% used"), (" no Windows)", " in Windows)"), (" horas (cerca de ", " hours (about "),
+        (" anos", " years"), (" meses", " months"), (" dias", " days"), (" de leitura", " read"), (" de escrita", " write"),
+        (" núcleos", " cores"), (" pentes estão no canal ", " modules are in channel "), ("Single channel: os ", "Single channel: "),
+        ("Dual channel (canais ", "Dual channel (channels "), (" · vazio", " · empty"), (" em uso)", " in use)"), ("semana ", "week "),
+        ("Ligado há ", "Up for "), ("Concluído às ", "Done at "), (". Servidor: ", ". Server: "), ("Não foi possível concluir o teste: ", "Couldn't finish the test: "),
+        ("Baixando… ", "Downloading… "), ("Baixar atualização ", "Download update "), ("A versão ", "Version "),
+        (" já foi baixada. Reinicie o Sensora para terminar de atualizar.", " is downloaded. Restart Sensora to finish updating."),
+        ("A atualização não foi baixada. Confira a internet e tente de novo.", "The update wasn't downloaded. Check your internet and try again."),
+        ("Falha na última leitura dos sensores: ", "The last sensor reading failed: "), ("Não deu pra instalar o PawnIO: ", "Couldn't install PawnIO: "),
+        ("Algo deu errado no Sensora:", "Something went wrong in Sensora:"), ("Processador: ", "CPU: "), ("Placa de vídeo: ", "Graphics: "),
+        (" pentes", " modules"), (" pente", " module"), (" de 0", " · 0"), (" de 1", " · 1"), (" de 2", " · 2"), (" de 3", " · 3"),
+        ("Nenhum", "None"), ("Saúde boa", "Healthy"), ("Saúde ruim", "Unhealthy"), ("Saúde: atenção", "Health: warning"), ("botões programáveis (macros)", "programmable buttons (macros)"), ("teclas de mídia e atalhos", "media keys and shortcuts"),
+        ("movimento e cliques", "movement and clicks"), ("receptor sem fio", "wireless receiver"), ("receptor genérico", "generic receiver"),
+        ("controle genérico", "generic controller"), ("áudio USB", "USB audio"), ("usado por ", "used by "), (" e outras", " and others"),
+    };
+
+    static L()
+    {
+        // Longest pieces first, so "de" alone never cuts into a longer phrase.
+        Array.Sort(Pieces, (a, b) => b.Pt.Length.CompareTo(a.Pt.Length));
+    }
+}
+
+/// <summary>XAML: Text="{local:T Resumo}" shows the text in the chosen language.</summary>
+public sealed class TExtension(string text) : MarkupExtension
+{
+    public string Text { get; set; } = text;
+    public override object ProvideValue(IServiceProvider serviceProvider) => L.T(Text);
+}

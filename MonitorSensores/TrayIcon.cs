@@ -1,94 +1,121 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using Forms = System.Windows.Forms;
 
 namespace MonitorSensores;
 
 /// <summary>
-/// Icon in the Windows notification area that shows the processor temperature as a number on a dark tile,
-/// coloured like in the app (gold, amber, red), so it can be read without opening the window.
+/// Icon in the Windows notification area: the Sensora S, filled from the bottom like a thermometer up to the
+/// average temperature, in green (cool), amber (warm) or red (hot). The exact numbers are in its tooltip.
 /// </summary>
 public sealed class TrayIcon : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
+    private readonly Forms.ToolStripMenuItem _widgetItem;
     private IntPtr _handle;
     private string _drawn = "";
 
     public event Action? OpenRequested;
     public event Action? ExitRequested;
     public event Action? CheckUpdatesRequested;
+    public event Action? WidgetToggleRequested;
+
+    // Same S and colours as the app icon and the opening screen (SplashWindow.xaml), on a 256 grid.
+    private static readonly Color Tile = Color.FromArgb(0x17, 0x19, 0x1F);
+    private static readonly Color Empty = Color.FromArgb(0x3A, 0x40, 0x4A);
+    public static readonly Color Cool = Color.FromArgb(0x30, 0xC4, 0x6C);
+    public static readonly Color Warm = Color.FromArgb(0xFF, 0xA3, 0x1A);
+    public static readonly Color Hot = Color.FromArgb(0xEF, 0x44, 0x44);
 
     public TrayIcon()
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Abrir o Sensora", null, (_, _) => OpenRequested?.Invoke());
-        menu.Items.Add("Procurar atualizações", null, (_, _) => CheckUpdatesRequested?.Invoke());
+        menu.Items.Add(L.T("Abrir o Sensora"), null, (_, _) => OpenRequested?.Invoke());
+        _widgetItem = new Forms.ToolStripMenuItem(L.T("Widget na tela"), null, (_, _) => WidgetToggleRequested?.Invoke());
+        menu.Items.Add(_widgetItem);
+        menu.Items.Add(L.T("Procurar atualizações"), null, (_, _) => CheckUpdatesRequested?.Invoke());
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Sair", null, (_, _) => ExitRequested?.Invoke());
+        menu.Items.Add(L.T("Sair"), null, (_, _) => ExitRequested?.Invoke());
 
         _icon = new Forms.NotifyIcon { ContextMenuStrip = menu, Text = "Sensora", Visible = true };
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) OpenRequested?.Invoke(); };
         _icon.BalloonTipClicked += (_, _) => OpenRequested?.Invoke();
-        Update(null, HeatLevel.None, "Sensora");
+        Update(null, "Sensora");
     }
 
-    /// <summary>Redraws the number when it changes and refreshes the tooltip (Windows cuts it at 127 characters).</summary>
-    public void Update(double? temperature, HeatLevel level, string tooltip)
+    public bool WidgetChecked { set => _widgetItem.Checked = value; }
+
+    /// <summary>Green below 50 °C, amber from 50, red from 80.</summary>
+    public static Color ColorFor(double celsius) => celsius >= 80 ? Hot : celsius >= 50 ? Warm : Cool;
+
+    /// <summary>Redraws when the level changes and refreshes the tooltip (Windows cuts it at 127 characters).</summary>
+    public void Update(double? celsius, string tooltip)
     {
         _icon.Text = tooltip.Length > 127 ? tooltip[..127] : tooltip;
-        string text = temperature is double t ? Math.Round(t).ToString("0") : "S";
-        string key = text + level;
+
+        Size size = Forms.SystemInformation.SmallIconSize;
+        // Redraw only when a pixel row or the colour would change.
+        int rows = celsius is double c ? (int)Math.Round(Math.Clamp(c / 100, 0, 1) * size.Height) : -1;
+        string key = $"{rows}-{(celsius is double t ? ColorFor(t).ToArgb() : 0)}";
         if (key == _drawn) return;
         _drawn = key;
 
-        Size size = Forms.SystemInformation.SmallIconSize;
-        using var bmp = new Bitmap(size.Width, size.Height);
-        using (var g = Graphics.FromImage(bmp))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.Clear(Color.Transparent);
-
-            float r = size.Width * 0.2f;
-            using (var tile = RoundedRect(new RectangleF(0, 0, size.Width - 0.5f, size.Height - 0.5f), r))
-            using (var fill = new SolidBrush(Color.FromArgb(0x1F, 0x21, 0x26)))
-                g.FillPath(fill, tile);
-
-            Color color = level switch
-            {
-                HeatLevel.Warm => Color.FromArgb(0xF2, 0xB3, 0x3D),
-                HeatLevel.Hot => Color.FromArgb(0xE5, 0x48, 0x4D),
-                HeatLevel.Ok => Color.FromArgb(0xE8, 0xC4, 0x10),
-                _ => Color.FromArgb(0xE8, 0xEA, 0xEE),
-            };
-            // As large as fits on one line inside the tile.
-            using var format = new StringFormat(StringFormat.GenericTypographic)
-            {
-                Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center,
-                FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip,
-            };
-            float em = size.Height * 0.8f;
-            Font font = new("Segoe UI", em, FontStyle.Bold, GraphicsUnit.Pixel);
-            while (em > 6 && g.MeasureString(text, font, int.MaxValue, format).Width > size.Width * 0.94f)
-            {
-                font.Dispose();
-                em -= 0.5f;
-                font = new Font("Segoe UI", em, FontStyle.Bold, GraphicsUnit.Pixel);
-            }
-            using (font)
-            using (var brush = new SolidBrush(color))
-                g.DrawString(text, font, brush, new RectangleF(0, 0, size.Width, size.Height + 1), format);
-        }
-
+        using var bmp = Draw(size.Width, celsius);
         IntPtr old = _handle;
         _handle = bmp.GetHicon();
         _icon.Icon = Icon.FromHandle(_handle);
         if (old != IntPtr.Zero) DestroyIcon(old);
     }
 
-    public void ShowHint(string title, string text) => _icon.ShowBalloonTip(4000, title, text, Forms.ToolTipIcon.None);
+    /// <summary>The S tile at any size, filled up to the temperature (empty when there is none).</summary>
+    public static Bitmap Draw(int px, double? celsius)
+    {
+        var bmp = new Bitmap(px, px);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.Clear(Color.Transparent);
+        float k = px / 256f;
+
+        using (var tile = RoundedRect(new RectangleF(0, 0, px - 0.5f, px - 0.5f), 44 * k))
+        using (var brush = new SolidBrush(Tile))
+            g.FillPath(brush, tile);
+
+        using var s = SPath(k);
+        // Thicker than the big logo, so the S still reads at 16 pixels.
+        float width = Math.Max(32 * k * 1.3f, 2.4f);
+        using (var pen = StrokePen(Empty, width)) g.DrawPath(pen, s);
+
+        if (celsius is double c)
+        {
+            // The S spans rows 34..222 of 256; fill that span in proportion, never quite empty.
+            float sTop = 34 * k, sBottom = 222 * k;
+            float top = (float)(sBottom - Math.Clamp(c / 100, 0.1, 1) * (sBottom - sTop));
+            g.SetClip(new RectangleF(0, top, px, px - top));
+            using var pen = StrokePen(ColorFor(c), width);
+            g.DrawPath(pen, s);
+            g.ResetClip();
+        }
+        return bmp;
+    }
+
+    private static GraphicsPath SPath(float k)
+    {
+        PointF P(float x, float y) => new(x * k, y * k);
+        var p = new GraphicsPath();
+        p.AddBezier(P(82, 172), P(88, 194), P(106, 206), P(128, 206));
+        p.AddBezier(P(128, 206), P(156, 206), P(176, 190), P(176, 166));
+        p.AddBezier(P(176, 166), P(176, 142), P(152, 134), P(128, 128));
+        p.AddBezier(P(128, 128), P(104, 122), P(80, 114), P(80, 90));
+        p.AddBezier(P(80, 90), P(80, 66), P(100, 50), P(128, 50));
+        p.AddBezier(P(128, 50), P(150, 50), P(168, 62), P(174, 84));
+        return p;
+    }
+
+    private static Pen StrokePen(Color color, float width) =>
+        new(color, width) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+
+    public void ShowHint(string title, string text) => _icon.ShowBalloonTip(4000, L.T(title), L.T(text), Forms.ToolTipIcon.None);
 
     public void Dispose()
     {

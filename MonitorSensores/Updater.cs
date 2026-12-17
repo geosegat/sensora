@@ -41,13 +41,13 @@ public sealed class Updater : Observable
 
     public string NewVersion => _pending?.TargetFullRelease.Version.ToString() ?? "";
 
-    public string ButtonText => State switch
+    public string ButtonText => L.T(State switch
     {
         UpdateState.Available => $"Baixar atualização {NewVersion}",
         UpdateState.Downloading => $"Baixando… {Progress}%",
         UpdateState.Ready => "Reiniciar para atualizar",
         _ => "",
-    };
+    });
 
     /// <summary>Silent check; does nothing when the app wasn't installed by the Sensora installer (e.g. running from Visual Studio).</summary>
     public async Task CheckAsync()
@@ -72,7 +72,7 @@ public sealed class Updater : Observable
     /// <summary>Answer to the last manual check, shown under the version number.</summary>
     public string CheckResult { get => _checkResult; private set => Set(ref _checkResult, value); }
 
-    public string CheckText => IsChecking ? "Procurando…" : "Procurar atualizações";
+    public string CheckText => L.T(IsChecking ? "Procurando…" : "Procurar atualizações");
 
     /// <summary>The "Procurar atualizações" link: checks right away and says what it found.</summary>
     public async Task CheckNowAsync()
@@ -80,7 +80,7 @@ public sealed class Updater : Observable
         if (IsChecking || State is UpdateState.Downloading or UpdateState.Ready) return;
         if (!_manager.IsInstalled)
         {
-            CheckResult = "Só funciona no Sensora instalado.";
+            CheckResult = L.T("Só funciona no Sensora instalado.");
             return;
         }
 
@@ -91,11 +91,11 @@ public sealed class Updater : Observable
             _pending = await _manager.CheckForUpdatesAsync();
             Notify(nameof(NewVersion));
             State = _pending is null ? UpdateState.Hidden : UpdateState.Available;
-            CheckResult = _pending is null ? "Você já tem a versão mais recente." : "";
+            CheckResult = _pending is null ? L.T("Você já tem a versão mais recente.") : "";
         }
         catch (Exception)
         {
-            CheckResult = "Não deu pra procurar. Confira a internet.";
+            CheckResult = L.T("Não deu pra procurar. Confira a internet.");
         }
         finally
         {

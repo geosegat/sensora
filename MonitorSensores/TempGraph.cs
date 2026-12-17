@@ -68,7 +68,7 @@ public sealed class TempGraph : FrameworkElement
         dc.DrawRectangle(Black, null, meter);
         dc.DrawRectangle(null, Frame, Half(meter));
 
-        var label = Text($"{current.ToString("0", CultureInfo.GetCultureInfo("pt-BR"))} °C", 11, lit);
+        var label = Text(L.Temp(current), 11, lit);
         double barsBottom = h - label.Height - 8, barsTop = 8;
         int rows = (int)((barsBottom - barsTop) / 3);
         int litRows = (int)Math.Round(rows * Math.Clamp(current / 100, 0, 1));
@@ -113,7 +113,10 @@ public sealed class TempGraph : FrameworkElement
                 dc.DrawGeometry(null, new Pen(lit, 1.5), line);
 
             double min = values.Min(), max = values.Max(), avg = values.Average();
-            var stats = Text($"mín {min:0} °C   ·   média {avg:0} °C   ·   máx {max:0} °C   ·   últimos {Duration(values.Length)}", 11, Muted);
+            string stats0 = L.English
+                ? $"min {L.Temp(min)}   ·   avg {L.Temp(avg)}   ·   max {L.Temp(max)}   ·   last {Duration(values.Length * Settings.Current.RefreshSeconds)}"
+                : $"mín {L.Temp(min)}   ·   média {L.Temp(avg)}   ·   máx {L.Temp(max)}   ·   últimos {Duration(values.Length * Settings.Current.RefreshSeconds)}";
+            var stats = Text(stats0, 11, Muted);
             dc.DrawRectangle(Black, null, new Rect(x0 + 6, 5, stats.Width + 8, stats.Height + 2));
             dc.DrawText(stats, new Point(x0 + 10, 6));
         }

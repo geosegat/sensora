@@ -17,4 +17,6 @@
     <BitmapImage x:Key="Icon.peripherals" UriSource="/Assets/Icons/mouse.png" />
     <BitmapImage x:Key="Icon.network" UriSource="/Assets/Icons/network-ethernet.png" />
     <BitmapImage x:Key="Icon.sensor" UriSource="/Assets/Icons/thermometer.png" />
+    <BitmapImage x:Key="Icon.options" UriSource="/Assets/Icons/gear.png" />
+    <BitmapImage x:Key="Icon.widget" UriSource="/Assets/Icons/dashboard.png" />
 </ResourceDictionary>

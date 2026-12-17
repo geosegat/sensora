@@ -4,7 +4,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 using LibreHardwareMonitor.Hardware;
 
@@ -14,13 +13,16 @@ public partial class MainWindow : Window
 {
     private readonly ObservableCollection<Page> _pages = [];
     private readonly Dictionary<string, CategoryPage> _categories = [];
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(Settings.Current.RefreshSeconds) };
     private SummaryPage? _summary;
+    private OptionsPage? _options;
     private SystemInfo? _info;
     private SensorService? _service;
+    private IReadOnlyList<HardwareReading> _last = [];
     private bool _busy;
 
     private TrayIcon? _tray;
+    private WidgetWindow? _widget;
     private bool _exiting;      // true once the app is really closing, not just going to the tray
     private bool _hintShown;
 
@@ -37,12 +39,14 @@ public partial class MainWindow : Window
             .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
         if (!admin)
         {
-            ShowWarning("O Sensora está aberto sem permissão de administrador, então algumas temperaturas não aparecem. " +
-                        "Feche e abra de novo, aceitando o aviso do Windows.");
+            ShowWarning(L.English
+                ? "Sensora is running without administrator rights, so some temperatures don't show. Close it and open it again, accepting the Windows prompt."
+                : "O Sensora está aberto sem permissão de administrador, então algumas temperaturas não aparecem. " +
+                  "Feche e abra de novo, aceitando o aviso do Windows.");
         }
         else if (!SensorService.IsPawnIoInstalled())
         {
-            ShowWarning("Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece.");
+            ShowWarning(L.T("Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece."));
             PawnIoButton.Visibility = File.Exists(PawnIoSetupPath) ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -68,6 +72,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _tray?.Dispose();
+            _widget?.Close();
             _timer.Stop();
             _updateTimer.Stop();
             _service?.Dispose();
@@ -94,15 +99,15 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await ShowDialogAsync("", "Não deu pra baixar",
-                $"A atualização não foi baixada. Confira a internet e tente de novo.\n\n{ex.Message}", "Ok");
+            await ShowDialogAsync("", L.T("Não deu pra baixar"),
+                L.T("A atualização não foi baixada. Confira a internet e tente de novo.") + $"\n\n{ex.Message}", "Ok");
             return;
         }
 
-        bool restart = await ShowDialogAsync("", "Atualização pronta",
-            $"A versão {_updater.NewVersion} já foi baixada. Reinicie o Sensora para terminar de atualizar.\n\n" +
-            "Se preferir, ela é instalada sozinha quando você fechar o app.",
-            "Reiniciar agora", "Depois");
+        bool restart = await ShowDialogAsync("", L.T("Atualização pronta"),
+            L.T($"A versão {_updater.NewVersion} já foi baixada. Reinicie o Sensora para terminar de atualizar.") + "\n\n" +
+            L.T("Se preferir, ela é instalada sozinha quando você fechar o app."),
+            L.T("Reiniciar agora"), L.T("Depois"));
         if (restart)
         {
             _exiting = true;
@@ -167,7 +172,7 @@ public partial class MainWindow : Window
     private async void PawnIoButton_Click(object sender, RoutedEventArgs e)
     {
         PawnIoButton.IsEnabled = false;
-        WarningText.Text = "Instalando o PawnIO…";
+        WarningText.Text = L.T("Instalando o PawnIO…");
         try
         {
             // The app already runs as administrator, so the driver installer needs no extra prompt.
@@ -176,21 +181,20 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            WarningText.Text = $"Não deu pra instalar o PawnIO: {ex.Message}";
+            WarningText.Text = L.T($"Não deu pra instalar o PawnIO: {ex.Message}");
             PawnIoButton.IsEnabled = true;
             return;
         }
 
         if (!SensorService.IsPawnIoInstalled())
         {
-            WarningText.Text = "O PawnIO não foi instalado. Tente de novo.";
+            WarningText.Text = L.T("O PawnIO não foi instalado. Tente de novo.");
             PawnIoButton.IsEnabled = true;
             return;
         }
 
         // The sensor library only picks the driver up at start, so reopen the app.
-        System.Diagnostics.Process.Start(Environment.ProcessPath!);
-        ExitApp();
+        Restart();
     }
 
     /// <summary>Reads the system and starts the sensors. Called by Program while the opening screen is up.</summary>
@@ -201,6 +205,7 @@ public partial class MainWindow : Window
             (_info, _service) = await Task.Run(() => (SystemInfo.Load(), new SensorService()));
             BuildPages(_info);
             StartTray();
+            if (Settings.Current.WidgetOn) ShowWidget();
             _timer.Tick += async (_, _) => await RefreshAsync();
             await RefreshAsync();
             _timer.Start();
@@ -226,13 +231,57 @@ public partial class MainWindow : Window
         AddCategory(new CategoryPage("peripherals", "Periféricos", "peripherals", info.PeripheralLines));
         AddCategory(new CategoryPage("network", "Rede", "network", info.NetworkLines) { Speed = new SpeedTest() });
 
-        // Parts without sensors go at the end of the summary, like Speccy's.
-        _summary.Items.Add(Static(new SummaryItem("optical", "Unidades ópticas", "optical", info.OpticalSummary, "")));
-        if (info.AudioSummary.Length > 0)
-            _summary.Items.Add(Static(new SummaryItem("audio", "Áudio", "audio", info.AudioSummary, "")));
-        if (info.NetworkSummary.Length > 0)
-            _summary.Items.Add(Static(new SummaryItem("network", "Rede", "network", info.NetworkSummary, info.NetworkDetail)));
+        _options = new OptionsPage(
+            unitChanged: () => Apply(_last),
+            refreshChanged: () => _timer.Interval = TimeSpan.FromSeconds(Settings.Current.RefreshSeconds),
+            widgetChanged: SyncWidget,
+            languageChanged: ChangeLanguage);
+        _pages.Add(_options);
+
+        BuildSummary(info);
         Nav.SelectedIndex = 0;
+    }
+
+    /// <summary>One section per part, one line per device, like Speccy's summary.</summary>
+    private void BuildSummary(SystemInfo info)
+    {
+        var s = _summary!.Sections;
+        SummarySection Section(string key, string name) { var sec = new SummarySection(key, name); s.Add(sec); return sec; }
+        void Detail(SummarySection sec, string text) { if (!string.IsNullOrWhiteSpace(text)) sec.Add("", text); }
+
+        var cpu = Section("cpu", "Processador");
+        cpu.Add("cpu", Or(info.CpuName, L.T("Processador")));
+        Detail(cpu, info.CpuDetail);
+
+        var ram = Section("ram", "Memória");
+        ram.Add("", Or(info.RamSummary, L.T("Memória RAM")));
+        Detail(ram, info.RamDetail);
+
+        var board = Section("board", "Placa-mãe");
+        board.Add("", Or(info.BoardName, L.T("Placa-mãe")));
+        Detail(board, info.BiosDetail);
+
+        var gpu = Section("gpu", "Placa de vídeo");
+        for (int i = 0; i < info.MonitorSummaries.Count; i++)
+        {
+            // Windows gives one current resolution; it belongs to the monitor only when there is just one.
+            string res = info.MonitorSummaries.Count == 1 && info.Resolution.Length > 0 ? $" ({info.Resolution})" : "";
+            gpu.Add("", info.MonitorSummaries[i] + res);
+        }
+        if (info.GpuName.Length > 0)
+            gpu.Add("gpu", info.GpuMemory.Length > 0 ? $"{info.GpuName} ({info.GpuMemory})" : info.GpuName);
+
+        var disk = Section("disk", "Armazenamento");
+        foreach (var (model, text) in info.DiskSummaries) disk.Add("disk:" + model.Trim(), text);
+
+        Section("optical", "Unidades ópticas").Add("", info.OpticalSummary);
+        if (info.AudioSummary.Length > 0) Section("audio", "Áudio").Add("", info.AudioSummary);
+        if (info.NetworkSummary.Length > 0)
+        {
+            var net = Section("network", "Rede");
+            net.Add("", info.NetworkSummary);
+            Detail(net, info.NetworkDetail);
+        }
     }
 
     /// <summary>Clicking a temperature's meter opens or closes its graph, like Speccy.</summary>
@@ -260,11 +309,12 @@ public partial class MainWindow : Window
         try
         {
             IReadOnlyList<HardwareReading> readings = await Task.Run(_service.Read);
+            _last = readings;
             Apply(readings);
         }
         catch (Exception ex)
         {
-            ShowWarning($"Falha na última leitura dos sensores: {ex.Message}");
+            ShowWarning(L.T($"Falha na última leitura dos sensores: {ex.Message}"));
         }
         finally
         {
@@ -280,7 +330,7 @@ public partial class MainWindow : Window
         if (_info.BootTime is DateTime boot)
         {
             TimeSpan up = DateTime.Now - boot;
-            _summary.Uptime = $"Ligado há {(int)up.TotalHours} h {up.Minutes:00} min";
+            _summary.Uptime = L.T($"Ligado há {(int)up.TotalHours} h {up.Minutes:00} min");
         }
 
         foreach (HardwareReading hw in readings)
@@ -294,7 +344,65 @@ public partial class MainWindow : Window
             UpdateCard(_categories[category], hw, rows, headline, caption);
             UpdateSummary(category, hw, headline);
         }
-        UpdateTray();
+
+        var values = Values(readings);
+        double? average = AverageTemp(values);
+        UpdateTray(values, average);
+        _widget?.Update(values, average);
+    }
+
+    /// <summary>What the widget and the tray use: temperatures in °C and usages in %.</summary>
+    private static Dictionary<string, double> Values(IReadOnlyList<HardwareReading> readings)
+    {
+        var v = new Dictionary<string, double>();
+        foreach (HardwareReading hw in readings)
+        {
+            switch (Presentation.CategoryOf(hw))
+            {
+                case "cpu":
+                    if (Presentation.Headline(hw).Reading.Bar is double cpuT && !v.ContainsKey("cpu-temp")) v["cpu-temp"] = Celsius(hw);
+                    if (Load(hw, "CPU Total") is double cpuL) v.TryAdd("cpu-load", cpuL);
+                    break;
+                case "gpu":
+                    if (Presentation.Headline(hw).Reading.Bar is not null && !v.ContainsKey("gpu-temp")) v["gpu-temp"] = Celsius(hw);
+                    if (Load(hw, "GPU Core") is double gpuL) v.TryAdd("gpu-load", gpuL);
+                    break;
+                case "ram":
+                    if (Load(hw, "Memory") is double ramL) v.TryAdd("ram-load", ramL);
+                    break;
+                case "disk":
+                    if (Presentation.Headline(hw).Reading.Bar is not null)
+                    {
+                        double t = Celsius(hw);
+                        v["disk-temp"] = v.TryGetValue("disk-temp", out double max) ? Math.Max(max, t) : t;
+                    }
+                    break;
+            }
+        }
+        return v;
+    }
+
+    /// <summary>The card's headline temperature, in °C (the Reading's text may be in °F).</summary>
+    private static double Celsius(HardwareReading hw)
+    {
+        string[] preferred = hw.Type switch
+        {
+            HardwareType.Cpu => ["CPU Package", "Core Max"],
+            _ => ["GPU Core", "Temperature"],
+        };
+        var temps = hw.Sensors.Where(s => s.Type == SensorType.Temperature && Presentation.Show(hw, s, true)).ToList();
+        SensorReading? s = preferred.Select(n => temps.FirstOrDefault(t => t.Name == n)).FirstOrDefault(t => t is not null) ?? temps.FirstOrDefault();
+        return s?.Value ?? 0;
+    }
+
+    private static double? Load(HardwareReading hw, string name) =>
+        hw.Sensors.FirstOrDefault(s => s.Type == SensorType.Load && s.Name == name)?.Value;
+
+    /// <summary>Average of the processor and graphics card temperatures (whichever exist).</summary>
+    private static double? AverageTemp(IReadOnlyDictionary<string, double> v)
+    {
+        var temps = new[] { "cpu-temp", "gpu-temp" }.Where(v.ContainsKey).Select(k => v[k]).ToList();
+        return temps.Count > 0 ? temps.Average() : null;
     }
 
     // ---------- tray ----------
@@ -304,14 +412,22 @@ public partial class MainWindow : Window
         _tray = new TrayIcon();
         _tray.OpenRequested += ShowFromTray;
         _tray.ExitRequested += ExitApp;
+        _tray.WidgetToggleRequested += () =>
+        {
+            Settings.Current.WidgetOn = !Settings.Current.WidgetOn;
+            Settings.Save();
+            SyncWidget();
+            _options?.Refresh();
+        };
         _tray.CheckUpdatesRequested += async () =>
         {
             ShowFromTray();
             await _updater.CheckNowAsync();
         };
+        _tray.WidgetChecked = Settings.Current.WidgetOn;
     }
 
-    private void ShowFromTray()
+    public void ShowFromTray()
     {
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
@@ -324,18 +440,112 @@ public partial class MainWindow : Window
         Application.Current.Shutdown();
     }
 
-    /// <summary>Processor temperature on the tray icon (graphics card if the processor has none); both in the tooltip.</summary>
-    private void UpdateTray()
+    private void Restart()
     {
-        if (_tray is null || _summary is null) return;
-        SummaryItem? cpu = _summary.Items.FirstOrDefault(i => i.Key == "cpu" && i.HasBar);
-        SummaryItem? gpu = _summary.Items.FirstOrDefault(i => i.Key == "gpu" && i.HasBar);
-        SummaryItem? shown = cpu ?? gpu;
-        var lines = new List<string> { "Sensora" };
-        if (cpu is not null) lines.Add($"Processador: {cpu.Display}");
-        if (gpu is not null) lines.Add($"Placa de vídeo: {gpu.Display}");
-        _tray.Update(shown?.Bar, shown?.Level ?? HeatLevel.None, string.Join("\n", lines));
+        System.Diagnostics.Process.Start(Environment.ProcessPath!);
+        ExitApp();
     }
+
+    private void UpdateTray(IReadOnlyDictionary<string, double> v, double? average)
+    {
+        if (_tray is null) return;
+        var lines = new List<string> { "Sensora" };
+        if (v.TryGetValue("cpu-temp", out double cpu)) lines.Add($"{L.T("Processador")}: {L.Temp(cpu)}");
+        if (v.TryGetValue("gpu-temp", out double gpu)) lines.Add($"{L.T("Placa de vídeo")}: {L.Temp(gpu)}");
+        if (average is double a && lines.Count > 2) lines.Add($"{L.T("Média")}: {L.Temp(a)}");
+        _tray.Update(average, string.Join("\n", lines));
+    }
+
+    // ---------- widget ----------
+
+    /// <summary>Opens, closes or updates the widget to match the options.</summary>
+    private void SyncWidget()
+    {
+        if (Settings.Current.WidgetOn) ShowWidget();
+        else if (_widget is not null)
+        {
+            _widget.Close();
+            _widget = null;
+        }
+        _widget?.ApplySettings();
+        if (_widget is not null)
+        {
+            var values = Values(_last);
+            _widget.Update(values, AverageTemp(values));
+        }
+        if (_tray is not null) _tray.WidgetChecked = Settings.Current.WidgetOn;
+    }
+
+    private void ShowWidget()
+    {
+        if (_widget is not null) return;
+        _widget = new WidgetWindow();
+        _widget.OpenRequested += ShowFromTray;
+        _widget.OnTopChanged += () => _options?.Refresh();
+        _widget.ClosedByUser += () =>
+        {
+            Settings.Current.WidgetOn = false;
+            Settings.Save();
+            SyncWidget();
+            _options?.Refresh();
+        };
+        _widget.Show();
+    }
+
+    // ---------- options ----------
+
+    private async void ChangeLanguage(string language)
+    {
+        bool now = await ShowDialogAsync("", language == "en" ? "Change to English?" : "Mudar para português?",
+            language == "en" ? "Sensora reopens in English." : "O Sensora reabre em português.",
+            language == "en" ? "Reopen now" : "Reabrir agora", language == "en" ? "Cancel" : "Cancelar");
+        if (!now) return;
+        Settings.Current.Language = language;
+        Settings.Save();
+        Restart();
+    }
+
+    private string ReportText() => Report.Build(_pages, _updater.CurrentVersion);
+
+    private void CopyReport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(ReportText());
+            _options!.ReportNote = L.T("Copiado. É só colar onde quiser.");
+        }
+        catch (Exception ex)
+        {
+            _options!.ReportNote = ex.Message;
+        }
+    }
+
+    private void SaveReport_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            FileName = $"Sensora {DateTime.Now:yyyy-MM-dd HH-mm}.txt",
+            Filter = L.T("Texto") + " (*.txt)|*.txt",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, ReportText(), new System.Text.UTF8Encoding(true));
+            _options!.ReportNote = L.T("Salvo em ") + dialog.FileName;
+        }
+        catch (Exception ex)
+        {
+            _options!.ReportNote = ex.Message;
+        }
+    }
+
+    private void Nav_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (Nav.SelectedItem is OptionsPage options) options.SyncAutostart();
+    }
+
+    // ---------- pages ----------
 
     private void UpdateCard(CategoryPage page, HardwareReading hw, List<(string Key, string Name, Reading Reading)> rows,
                             Reading headline, string caption)
@@ -343,8 +553,8 @@ public partial class MainWindow : Window
         HardwareCard? card = page.Cards.FirstOrDefault(c => c.Key == hw.Key);
         if (card is null)
         {
-            string subtitle = hw.Type == HardwareType.Storage ? _info!.DiskDetailFor(hw.Name) : "";
-            card = new HardwareCard(hw.Key, hw.Type == HardwareType.Memory ? "Memória RAM" : hw.Name.Trim(), subtitle);
+            string subtitle = hw.Type == HardwareType.Storage ? L.T(_info!.DiskDetailFor(hw.Name)) : "";
+            card = new HardwareCard(hw.Key, hw.Type == HardwareType.Memory ? L.T("Memória RAM") : hw.Name.Trim(), subtitle);
             page.Cards.Add(card);
         }
 
@@ -368,44 +578,23 @@ public partial class MainWindow : Window
             card.Rows.Remove(stale);
     }
 
-    private static readonly string[] SummaryOrder = ["cpu", "ram", "board", "gpu", "disk", "optical", "audio", "network"];
-
+    /// <summary>Puts the live temperature on the processor, graphics card and disk lines of the summary.</summary>
     private void UpdateSummary(string category, HardwareReading hw, Reading headline)
     {
-        SystemInfo info = _info!;
-        string key = category == "disk" ? hw.Key : category;
+        if (category is not ("cpu" or "gpu" or "disk")) return;   // the board probe is the socket, not the board
+        SummarySection? section = _summary!.Sections.FirstOrDefault(s => s.Key == category);
+        if (section is null) return;
 
-        SummaryItem? item = _summary!.Items.FirstOrDefault(i => i.Key == key);
-        if (item is null)
+        SummaryLine? line = category == "disk"
+            ? section.Lines.FirstOrDefault(l => l.Key.Equals("disk:" + hw.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+              ?? section.Lines.FirstOrDefault(l => l.Key.StartsWith("disk:") && hw.Name.Contains(l.Key[5..], StringComparison.OrdinalIgnoreCase))
+            : section.Lines.FirstOrDefault(l => l.Key == category);
+        if (line is null)
         {
-            item = category switch
-            {
-                "cpu" => new SummaryItem(key, "Processador", "cpu", Or(info.CpuName, hw.Name), info.CpuDetail),
-                "ram" => new SummaryItem(key, "Memória", "ram", Or(info.RamSummary, "Memória RAM"), info.RamDetail),
-                "board" => new SummaryItem(key, "Placa-mãe", "board", Or(info.BoardName, hw.Name), info.BiosDetail),
-                "gpu" => new SummaryItem(key, "Placa de vídeo", "gpu", Or(info.GpuName, hw.Name), info.GpuDetail),
-                _ => new SummaryItem(key, "Armazenamento", "disk", hw.Name.Trim(), info.DiskDetailFor(hw.Name)),
-            };
-            int rank = Array.IndexOf(SummaryOrder, category);
-            int index = _summary.Items.TakeWhile(i => Array.IndexOf(SummaryOrder, CategoryKey(i)) <= rank).Count();
-            _summary.Items.Insert(index, item);
+            // A device the system info didn't list (a second graphics card, a USB disk): add it.
+            line = section.Add(category == "disk" ? "disk:" + hw.Name.Trim() : category + ":" + hw.Key, hw.Name.Trim());
         }
-
-        // The Super I/O "CPU Core" probe is the socket, not the board itself, so the board row shows no number.
-        item.Apply(category == "board" ? new Reading("", null, HeatLevel.None) : headline);
-    }
-
-    private static string CategoryKey(SummaryItem item) => item.Category switch
-    {
-        "Processador" => "cpu", "Memória" => "ram", "Placa-mãe" => "board", "Placa de vídeo" => "gpu",
-        "Unidades ópticas" => "optical", "Áudio" => "audio", "Rede" => "network", _ => "disk",
-    };
-
-    /// <summary>A summary row with no live reading (no dash, no meter).</summary>
-    private static SummaryItem Static(SummaryItem item)
-    {
-        item.Apply(new Reading("", null, HeatLevel.None));
-        return item;
+        line.Apply(headline);
     }
 
     private static string Or(string value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback.Trim() : value;

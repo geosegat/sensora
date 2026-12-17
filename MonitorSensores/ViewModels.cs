@@ -88,7 +88,7 @@ public sealed class SensorRow(string key, string name) : Gauge
 public sealed class HardwareCard(string key, string title, string subtitle) : Gauge
 {
     public string Key { get; } = key;
-    public string Title { get; } = title;
+    public string Title { get; } = L.T(title);
     public string Subtitle { get; } = subtitle;
 
     private string _caption = "";
@@ -97,25 +97,40 @@ public sealed class HardwareCard(string key, string title, string subtitle) : Ga
     public ObservableCollection<SensorRow> Rows { get; } = [];
 }
 
-public sealed class SummaryItem(string key, string category, string glyph, string title, string detail) : Gauge
+/// <summary>A section of the summary, like Speccy's: icon, name, and one line per device under it.</summary>
+public sealed class SummarySection(string key, string category) : Observable
 {
     public string Key { get; } = key;
-    public string Category { get; } = category;
-    public string Glyph { get; } = glyph;
-    public string Title { get; } = title;
-    public string Detail { get; } = detail;
+    public string Glyph => Key;
+    public string Category { get; } = L.T(category);
+    public ObservableCollection<SummaryLine> Lines { get; } = [];
+
+    public SummaryLine Add(string key, string text)
+    {
+        var line = new SummaryLine(key, text);
+        line.Apply(new Reading("", null, HeatLevel.None));   // no reading until a sensor gives one
+        Lines.Add(line);
+        return line;
+    }
+}
+
+/// <summary>One line of a summary section; the ones with a sensor show its temperature and meter.</summary>
+public sealed class SummaryLine(string key, string text) : Gauge
+{
+    public string Key { get; } = key;
+    public string Text { get; } = L.T(text);
 }
 
 public abstract class Page(string title, string glyph) : Observable
 {
-    public string Title { get; } = title;
+    public string Title { get; } = L.T(title);
     public string Glyph { get; } = glyph;
 }
 
 public sealed class SummaryPage(SystemInfo info) : Page("Resumo", "summary")
 {
     public string OsName { get; } = info.OsName;
-    public ObservableCollection<SummaryItem> Items { get; } = [];
+    public ObservableCollection<SummarySection> Sections { get; } = [];
 
     private string _uptime = "";
     public string Uptime { get => _uptime; set => Set(ref _uptime, value); }
@@ -160,7 +175,7 @@ public sealed class InfoGroup(string title, IReadOnlyList<InfoLine> lines, bool 
         void Flush()
         {
             if (lines.Count > 0)
-                groups.Add(new InfoGroup(title, lines.ToList(), !StartClosed.Any(s => title.StartsWith(s, StringComparison.Ordinal))));
+                groups.Add(new InfoGroup(title, lines.ToList(), !StartClosed.Any(s => title.StartsWith(L.T(s), StringComparison.Ordinal))));
             lines.Clear();
         }
         foreach (var line in info)
@@ -176,7 +191,7 @@ public sealed class InfoGroup(string title, IReadOnlyList<InfoLine> lines, bool 
 /// <summary>Decides what each piece of hardware shows and how values are labelled and coloured.</summary>
 public static partial class Presentation
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static CultureInfo PtBr => L.Culture;
 
     [GeneratedRegex(@"^CPU Core #\d+$")]
     private static partial Regex PerCoreName();
@@ -224,7 +239,7 @@ public static partial class Presentation
             var clocks = hw.Sensors.Where(s => s.Type == SensorType.Clock && PerCoreName().IsMatch(s.Name) && s.Value is > 0)
                                    .Select(s => s.Value!.Value).ToList();
             if (clocks.Count > 0)
-                yield return ("cpu-clock-avg", "Clock médio dos núcleos", ReadingFor(hw.Type, SensorType.Clock, clocks.Average()));
+                yield return ("cpu-clock-avg", L.T("Clock médio dos núcleos"), ReadingFor(hw.Type, SensorType.Clock, clocks.Average()));
         }
 
         foreach (SensorReading s in hw.Sensors.Where(s => Show(hw, s, detailed)).OrderBy(s => s.Type))
@@ -255,7 +270,7 @@ public static partial class Presentation
 
     public static Reading ReadingFor(HardwareType hw, SensorType type, float v) => type switch
     {
-        SensorType.Temperature => new($"{v.ToString("0", PtBr)} °C", Math.Clamp(v, 0, 100), HeatFor(hw, v)),
+        SensorType.Temperature => new(L.Temp(v), Math.Clamp(v, 0, 100), HeatFor(hw, v)),
         SensorType.Load => new($"{v.ToString("0", PtBr)} %", null, HeatLevel.None),
         SensorType.Clock => new($"{v.ToString("0", PtBr)} MHz", null, HeatLevel.None),
         SensorType.Fan => new($"{v.ToString("0", PtBr)} RPM", null, HeatLevel.None),
@@ -270,7 +285,8 @@ public static partial class Presentation
         return celsius >= hot ? HeatLevel.Hot : celsius >= warm ? HeatLevel.Warm : HeatLevel.Ok;
     }
 
-    private static string Translate(string name) => name switch
+    // Sensor names come in English from the sensor library; only Portuguese needs them translated.
+    private static string Translate(string name) => L.English ? name : name switch
     {
         "CPU Package" => "Pacote da CPU",
         "Core Max" => "Núcleo mais quente",

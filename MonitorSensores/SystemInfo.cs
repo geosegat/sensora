@@ -14,7 +14,7 @@ public sealed record InfoLine(string Label, string Value, bool IsHeader = false)
 /// </summary>
 public sealed class SystemInfo
 {
-    private static readonly CultureInfo PtBr = CultureInfo.GetCultureInfo("pt-BR");
+    private static CultureInfo PtBr => L.Culture;
 
     public string OsName { get; private set; } = "Windows";
     public DateTime? BootTime { get; private set; }
@@ -46,6 +46,11 @@ public sealed class SystemInfo
 
     /// <summary>Disk model → "224 GB · SSD · SATA", used to describe storage sensors.</summary>
     public Dictionary<string, string> DiskDetails { get; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Summary lines, like Speccy: "LG ULTRAWIDE (2560 × 1080 @ 60 Hz)", "240 GB KINGSTON SUV400S37240G (SATA · SSD)".</summary>
+    public List<string> MonitorSummaries { get; } = [];
+    public List<(string Model, string Text)> DiskSummaries { get; } = [];
+    public string GpuMemory { get; private set; } = "";
+    public string Resolution { get; private set; } = "";
 
     public static SystemInfo Load()
     {
@@ -613,6 +618,9 @@ public sealed class SystemInfo
 
             // AdapterRAM is a 32-bit field and tops out at 4 GB, so prefer the driver's own figure.
             double bytes = vram.TryGetValue(name, out double regBytes) ? regBytes : Num(gpu["AdapterRAM"]);
+            if (GpuName == name && GpuMemory == "" && bytes > 0) GpuMemory = Gb(bytes);
+            if (Resolution == "" && gpu["CurrentHorizontalResolution"] is { } rw)
+                Resolution = $"{rw} × {gpu["CurrentVerticalResolution"]} @ {gpu["CurrentRefreshRate"]} Hz";
             string pnp = Str(gpu, "PNPDeviceID") ?? "";
 
             Header(GpuLines, name);
@@ -646,6 +654,7 @@ public sealed class SystemInfo
         {
             i++;
             string name = Text(m["UserFriendlyName"]) ?? "Monitor";
+            MonitorSummaries.Add(name);
             Header(GpuLines, $"Monitor {i} · {name}");
             Add(GpuLines, "Fabricante (código)", Text(m["ManufacturerName"]));
             Add(GpuLines, "Tamanho", sizes.GetValueOrDefault(Str(m, "InstanceName") ?? ""));
@@ -668,6 +677,7 @@ public sealed class SystemInfo
             string size = bytes >= 1e12 ? $"{bytes / 1e12:0.#} TB" : $"{bytes / 1e9:0} GB";
             string? health = Convert.ToInt32(disk["HealthStatus"] ?? 5) switch { 0 => "Saúde boa", 1 => "Saúde: atenção", 2 => "Saúde ruim", _ => null };
             DiskDetails[model] = Join(size, media, bus, health);
+            DiskSummaries.Add((model, $"{size} {model.Trim()} ({Join(bus, media)})"));
 
             // SMART-based counters (wear, hours on, errors). Windows only hands them to administrators.
             ManagementBaseObject? smart = null;
@@ -710,7 +720,7 @@ public sealed class SystemInfo
         if (Val("StartStopCycleCount") is double cycles and > 0)
             Add(DiskLines, "Vezes ligado", cycles.ToString("N0", PtBr));
         if (Val("TemperatureMax") is double tmax and > 0 and < 120)
-            Add(DiskLines, "Temperatura máxima registrada", $"{tmax:0} °C");
+            Add(DiskLines, "Temperatura máxima registrada", L.Temp(tmax));
         double read = Val("ReadErrorsUncorrected") ?? 0, write = Val("WriteErrorsUncorrected") ?? 0;
         if (s["ReadErrorsUncorrected"] is not null || s["WriteErrorsUncorrected"] is not null)
             Add(DiskLines, "Erros não corrigidos", read + write == 0 ? "Nenhum" : $"{read:0} de leitura · {write:0} de escrita");
@@ -733,11 +743,11 @@ public sealed class SystemInfo
 
     // ---------- helpers ----------
 
-    private static void Header(List<InfoLine> list, string title) => list.Add(new(title, "", IsHeader: true));
+    private static void Header(List<InfoLine> list, string title) => list.Add(new(L.T(title), "", IsHeader: true));
 
     private static void Add(List<InfoLine> list, string label, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value)) list.Add(new(label, value.Trim()));
+        if (!string.IsNullOrWhiteSpace(value)) list.Add(new(L.T(label), L.T(value.Trim())));
     }
 
     private static string Join(params string?[] parts) => string.Join(" · ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));

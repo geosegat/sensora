@@ -4,7 +4,8 @@
         xmlns:local="clr-namespace:MonitorSensores"
         Title="Sensora"
         Icon="/Assets/Sensora.ico"
-        Width="1000" Height="720" MinWidth="720" MinHeight="420"
+        Width="960" Height="660" MinWidth="680" MinHeight="400"
+        FontSize="12.5"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -14,23 +15,33 @@
         <local:LevelToBrushConverter x:Key="LevelToBrush" />
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-        <!-- Section heading: icon + name in the accent colour, like a tree node -->
+        <!-- Section heading in Speccy's light blue (SectionBrush follows the theme, see Appearance) -->
         <Style x:Key="SectionTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource SectionBrush}" />
         </Style>
 
         <Style x:Key="Muted" TargetType="TextBlock">
             <Setter Property="Opacity" Value="0.65" />
         </Style>
 
-        <!-- Readout like Speccy: the value, then a small meter square to its right drawn with Windows'
-             copied from Task Manager's tray icon (green normal, yellow warm, red hot). Temperatures only. -->
+        <Style x:Key="Icon16" TargetType="Image">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+        </Style>
+
+        <Style x:Key="OptionLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="190" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+
+        <!-- Readout like Speccy: the value, then a small meter square to its right. Temperatures only. -->
         <DataTemplate x:Key="ValueWithBar" DataType="{x:Type local:Gauge}">
             <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="Value" Text="{Binding Display}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                <Image x:Name="Meter" Visibility="Collapsed" Cursor="Hand" ToolTip="Clique para ver o gráfico" MouseLeftButtonUp="Meter_Click" Width="{x:Static local:NativeMeterConverter.DisplayWidth}" Height="{x:Static local:NativeMeterConverter.DisplayHeight}" Margin="8,0,0,0" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                <TextBlock x:Name="Value" Text="{Binding Display}" VerticalAlignment="Center" />
+                <Image x:Name="Meter" Visibility="Collapsed" Cursor="Hand" ToolTip="{local:T 'Clique para ver o gráfico'}" MouseLeftButtonUp="Meter_Click" Width="{x:Static local:NativeMeterConverter.DisplayWidth}" Height="{x:Static local:NativeMeterConverter.DisplayHeight}" Margin="6,0,0,0" VerticalAlignment="Center" SnapsToDevicePixels="True" UseLayoutRounding="True" RenderOptions.BitmapScalingMode="NearestNeighbor">
                     <Image.Source>
                         <MultiBinding Converter="{StaticResource NativeMeter}">
                             <Binding Path="Fraction" />
@@ -43,7 +54,6 @@
                 <DataTrigger Binding="{Binding HasBar}" Value="True">
                     <Setter TargetName="Meter" Property="Visibility" Value="Visible" />
                 </DataTrigger>
-                
                 <DataTrigger Binding="{Binding Level}" Value="Ok">
                     <Setter TargetName="Value" Property="Foreground" Value="{Binding Level, Converter={StaticResource LevelToBrush}}" />
                 </DataTrigger>
@@ -56,40 +66,49 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
-        <!-- Summary: one section per component, text-first like Speccy's main screen -->
+        <!-- Summary: one section per part, one line per device under it, like Speccy's main screen -->
         <DataTemplate DataType="{x:Type local:SummaryPage}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="24,20,24,24">
-                    <Grid Margin="0,0,0,18">
+                <StackPanel Margin="16,14,16,16">
+                    <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="34" />
+                            <ColumnDefinition Width="24" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Image Source="{StaticResource Icon.os}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <Image Source="{StaticResource Icon.os}" Style="{StaticResource Icon16}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0" />
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="Sistema operacional" Style="{StaticResource SectionTitle}" />
-                            <TextBlock Text="{Binding OsName}" Margin="0,4,0,0" />
-                            <TextBlock Text="{Binding Uptime}" Style="{StaticResource Muted}" />
+                            <TextBlock Text="{local:T 'Sistema operacional'}" Style="{StaticResource SectionTitle}" />
+                            <StackPanel Margin="20,2,0,0">
+                                <TextBlock Text="{Binding OsName}" />
+                                <TextBlock Text="{Binding Uptime}" />
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
 
-                    <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl ItemsSource="{Binding Sections}">
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="{x:Type local:SummaryItem}">
-                                <Grid Margin="0,0,0,18">
+                            <DataTemplate DataType="{x:Type local:SummarySection}">
+                                <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="34" />
+                                        <ColumnDefinition Width="24" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                                    <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Style="{StaticResource Icon16}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0" />
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Category}" Style="{StaticResource SectionTitle}" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                            <TextBlock Text="{Binding Title}" Margin="0,0,16,0" VerticalAlignment="Center" />
-                                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ValueWithBar}" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" />
-                                        <local:TempGraph Source="{Binding}" Margin="0,10,0,0" Visibility="{Binding IsGraphOpen, Converter={StaticResource BoolToVisibility}}" />
+                                        <ItemsControl ItemsSource="{Binding Lines}" Margin="20,2,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type local:SummaryLine}">
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Text}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                                                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ValueWithBar}" />
+                                                        </StackPanel>
+                                                        <local:TempGraph Source="{Binding}" Margin="0,6,0,6" Visibility="{Binding IsGraphOpen, Converter={StaticResource BoolToVisibility}}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -102,28 +121,27 @@
         <!-- Detail page: label / value list, grouped under headings -->
         <DataTemplate DataType="{x:Type local:CategoryPage}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="24,20,24,24">
-                    <StackPanel Visibility="{Binding HasInfo, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,18">
+                <StackPanel Margin="16,14,16,16">
+                    <StackPanel Visibility="{Binding HasInfo, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,12">
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
                         </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Groups}" Margin="34,6,0,0">
+                        <ItemsControl ItemsSource="{Binding Groups}" Margin="24,4,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type local:InfoGroup}">
-                                    <StackPanel Margin="0,0,0,6">
+                                    <StackPanel Margin="0,0,0,4">
                                         <!-- Group header: blue triangle + title; click to open or close -->
-                                        <ToggleButton x:Name="Toggle" IsChecked="{Binding IsExpanded}" Cursor="Hand" Margin="-18,8,0,3"
+                                        <ToggleButton x:Name="Toggle" IsChecked="{Binding IsExpanded}" Cursor="Hand" Margin="-16,6,0,2"
                                                       HorizontalAlignment="Left" Visibility="{Binding HasTitle, Converter={StaticResource BoolToVisibility}}">
                                             <ToggleButton.Template>
                                                 <ControlTemplate TargetType="ToggleButton">
                                                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                                                        <Path x:Name="Arrow" Data="M0,0 L8,0 L4,5 Z" Width="8" Height="5" Margin="0,0,10,0" VerticalAlignment="Center"
-                                                              Fill="{DynamicResource AccentTextFillColorPrimaryBrush}" RenderTransformOrigin="0.5,0.5">
+                                                        <Path x:Name="Arrow" Data="M0,0 L8,0 L4,5 Z" Width="8" Height="5" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                              Fill="{DynamicResource SectionBrush}" RenderTransformOrigin="0.5,0.5">
                                                             <Path.RenderTransform><RotateTransform Angle="0" /></Path.RenderTransform>
                                                         </Path>
-                                                        <TextBlock x:Name="Caption" Text="{Binding Title}" FontWeight="SemiBold"
-                                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                        <TextBlock x:Name="Caption" Text="{Binding Title}" Foreground="{DynamicResource SectionBrush}" />
                                                     </StackPanel>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsChecked" Value="False">
@@ -139,9 +157,9 @@
                                         <ItemsControl ItemsSource="{Binding Lines}" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="{x:Type local:InfoLine}">
-                                                    <Grid Margin="0,2">
+                                                    <Grid Margin="0,1">
                                                         <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="240" />
+                                                            <ColumnDefinition Width="210" />
                                                             <ColumnDefinition Width="*" />
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
@@ -158,29 +176,29 @@
 
                     <!-- Internet speed test (network page only) -->
                     <Border DataContext="{Binding Speed}" Visibility="{Binding DataContext.HasSpeed, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BoolToVisibility}}"
-                            Margin="0,0,0,18" Padding="18,14" CornerRadius="8"
+                            Margin="0,0,0,12" Padding="14,10" CornerRadius="6"
                             Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                         <StackPanel>
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Click="SpeedTest_Click" Padding="16,6" Style="{DynamicResource AccentButtonStyle}" />
+                                <Button DockPanel.Dock="Right" Content="{Binding ButtonText}" Click="SpeedTest_Click" Padding="14,5" Style="{DynamicResource AccentButtonStyle}" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Teste de velocidade" FontWeight="SemiBold" FontSize="15" />
+                                    <TextBlock Text="{local:T 'Teste de velocidade'}" Style="{StaticResource SectionTitle}" />
                                     <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,12,0" />
                                 </StackPanel>
                             </DockPanel>
-                            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="4" Margin="0,12,0,10" />
+                            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="3" Margin="0,10,0,8" />
                             <UniformGrid Columns="3">
                                 <StackPanel>
                                     <TextBlock Text="Download" Style="{StaticResource Muted}" />
-                                    <TextBlock Text="{Binding Download}" FontSize="24" FontWeight="SemiBold" Foreground="#E8C410" />
+                                    <TextBlock Text="{Binding Download}" FontSize="20" FontWeight="SemiBold" Foreground="#E8C410" />
                                 </StackPanel>
                                 <StackPanel>
                                     <TextBlock Text="Upload" Style="{StaticResource Muted}" />
-                                    <TextBlock Text="{Binding Upload}" FontSize="24" FontWeight="SemiBold" Foreground="#E8C410" />
+                                    <TextBlock Text="{Binding Upload}" FontSize="20" FontWeight="SemiBold" Foreground="#E8C410" />
                                 </StackPanel>
                                 <StackPanel>
-                                    <TextBlock Text="Latência (ping)" Style="{StaticResource Muted}" />
-                                    <TextBlock Text="{Binding Ping}" FontSize="24" FontWeight="SemiBold" />
+                                    <TextBlock Text="{local:T 'Latência (ping)'}" Style="{StaticResource Muted}" />
+                                    <TextBlock Text="{Binding Ping}" FontSize="20" FontWeight="SemiBold" />
                                 </StackPanel>
                             </UniformGrid>
                         </StackPanel>
@@ -189,18 +207,18 @@
                     <ItemsControl ItemsSource="{Binding Cards}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:HardwareCard}">
-                                <StackPanel Margin="0,0,0,18">
+                                <StackPanel Margin="0,0,0,12">
                                     <StackPanel Orientation="Horizontal">
-                                        <Image Source="{StaticResource Icon.sensor}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <Image Source="{StaticResource Icon.sensor}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
-                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" Margin="10,0,0,0" VerticalAlignment="Bottom" />
+                                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Bottom" />
                                     </StackPanel>
-                                    <ItemsControl ItemsSource="{Binding Rows}" Margin="34,6,0,0">
+                                    <ItemsControl ItemsSource="{Binding Rows}" Margin="24,4,0,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type local:SensorRow}">
-                                                <Grid Margin="0,2">
+                                                <Grid Margin="0,1">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="240" />
+                                                        <ColumnDefinition Width="210" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
                                                     <Grid.RowDefinitions>
@@ -209,7 +227,7 @@
                                                     </Grid.RowDefinitions>
                                                     <TextBlock Text="{Binding Name}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                                                     <ContentPresenter Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource ValueWithBar}" />
-                                                    <local:TempGraph Grid.Row="1" Grid.ColumnSpan="2" Source="{Binding}" Margin="0,8,0,8"
+                                                    <local:TempGraph Grid.Row="1" Grid.ColumnSpan="2" Source="{Binding}" Margin="0,6,0,6"
                                                                      Visibility="{Binding IsGraphOpen, Converter={StaticResource BoolToVisibility}}" />
                                                 </Grid>
                                             </DataTemplate>
@@ -222,20 +240,95 @@
                 </StackPanel>
             </ScrollViewer>
         </DataTemplate>
+
+        <!-- Options -->
+        <DataTemplate DataType="{x:Type local:OptionsPage}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,14,16,16">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Image Source="{StaticResource Icon.options}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{local:T 'Geral'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <StackPanel Margin="24,0,0,16">
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="{local:T 'Idioma'}" Style="{StaticResource OptionLabel}" />
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" Width="200" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="{local:T 'Temperatura em'}" Style="{StaticResource OptionLabel}" />
+                            <RadioButton Content="Celsius (°C)" IsChecked="{Binding Celsius}" GroupName="Unit" Margin="0,0,16,0" MinWidth="0" />
+                            <RadioButton Content="Fahrenheit (°F)" IsChecked="{Binding Fahrenheit}" GroupName="Unit" MinWidth="0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="{local:T 'Tema'}" Style="{StaticResource OptionLabel}" />
+                            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="200" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="{local:T 'Atualizar as leituras'}" Style="{StaticResource OptionLabel}" />
+                            <ComboBox ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}" Width="200" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="{local:T 'Iniciar com o Windows'}" Style="{StaticResource OptionLabel}" />
+                            <CheckBox IsChecked="{Binding StartWithWindows}" MinWidth="0">
+                                <TextBlock Text="{local:T 'Abre escondido na bandeja ao ligar o PC'}" />
+                            </CheckBox>
+                        </StackPanel>
+                        <TextBlock Text="{Binding AutostartNote}" Foreground="#E0A000" TextWrapping="Wrap" Margin="190,2,0,0"
+                                   Visibility="{Binding HasAutostartNote, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Image Source="{StaticResource Icon.widget}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Widget" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <StackPanel Margin="24,0,0,16">
+                        <TextBlock Text="{local:T 'Uma janelinha no canto da tela com as temperaturas. Arraste para mudar de lugar; clique com o botão direito para as opções.'}"
+                                   Style="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,0,6" />
+                        <CheckBox IsChecked="{Binding WidgetOn}" Content="{local:T 'Mostrar o widget na tela'}" Margin="0,2" MinWidth="0" />
+                        <CheckBox IsChecked="{Binding WidgetOnTop}" Content="{local:T 'Sempre por cima das janelas'}" Margin="0,2" MinWidth="0" />
+                        <TextBlock Text="{local:T 'O que mostrar'}" Style="{StaticResource Muted}" Margin="0,8,0,2" />
+                        <ItemsControl ItemsSource="{Binding WidgetItems}" Margin="0,0,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="2" HorizontalAlignment="Left" Width="560" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:WidgetOption}">
+                                    <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Label}" Margin="0,1" MinWidth="0" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Image Source="{StaticResource Icon.summary}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{local:T 'Informações do PC'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <StackPanel Margin="24,0,0,16">
+                        <TextBlock Text="{local:T 'Tudo o que o Sensora mostra, em texto, para guardar ou mandar num fórum, no Discord ou para a assistência técnica.'}"
+                                   Style="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="{local:T 'Copiar'}" Click="CopyReport_Click" Padding="14,5" Margin="0,0,8,0" />
+                            <Button Content="{local:T 'Salvar em arquivo…'}" Click="SaveReport_Click" Padding="14,5" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ReportNote}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="190" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- Side menu -->
-        <DockPanel Margin="10,16,8,12">
+        <DockPanel Margin="8,10,6,10">
 
             <!-- Update corner: hidden until a new version exists; the user decides when to download and restart -->
             <StackPanel x:Name="UpdatePanel" DockPanel.Dock="Bottom" Margin="4,8,4,0">
-                <Button x:Name="UpdateButton" Click="UpdateButton_Click" Padding="12,8" HorizontalAlignment="Stretch"
+                <Button x:Name="UpdateButton" Click="UpdateButton_Click" Padding="10,6" HorizontalAlignment="Stretch"
                         Content="{Binding ButtonText}" FontWeight="SemiBold" Foreground="White"
                         Background="{DynamicResource AccentFillColorDefaultBrush}">
                     <Button.Style>
@@ -263,8 +356,10 @@
                         </Style>
                     </ProgressBar.Style>
                 </ProgressBar>
-                <TextBlock Text="{Binding CurrentVersion, StringFormat=Versão {0}}" Style="{StaticResource Muted}" FontSize="12" Margin="4,8,0,0" />
-                <TextBlock FontSize="12" Margin="4,2,0,0">
+                <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="4,8,0,0">
+                    <Run Text="{local:T 'Versão'}" /> <Run Text="{Binding CurrentVersion, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock FontSize="11.5" Margin="4,2,0,0">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -275,48 +370,53 @@
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>
-                    <Hyperlink Click="CheckUpdates_Click" TextDecorations="None"
-                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">
+                    <Hyperlink Click="CheckUpdates_Click" TextDecorations="None" Foreground="{DynamicResource SectionBrush}">
                         <Run Text="{Binding CheckText, Mode=OneWay}" />
                     </Hyperlink>
                 </TextBlock>
-                <TextBlock Text="{Binding CheckResult}" Style="{StaticResource Muted}" FontSize="12" Margin="4,2,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CheckResult}" Style="{StaticResource Muted}" FontSize="11.5" Margin="4,2,0,0" TextWrapping="Wrap" />
             </StackPanel>
 
-            <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="Nav_SelectionChanged">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                         <Setter Property="MinHeight" Value="0" />
-                        <Setter Property="Padding" Value="10,6" />
-                        <Setter Property="Margin" Value="0,1" />
+                        <Setter Property="Padding" Value="8,4" />
+                        <Setter Property="Margin" Value="0,0" />
                     </Style>
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type local:Page}">
                         <StackPanel Orientation="Horizontal" Margin="2,0">
-                            <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" Margin="0,0,12,0" />
-                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                            <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Style="{StaticResource Icon16}" VerticalAlignment="Center" Margin="0,0,9,0" />
+                            <TextBlock x:Name="Label" Text="{Binding Title}" VerticalAlignment="Center" Foreground="{DynamicResource SectionBrush}" />
                         </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
         </DockPanel>
 
         <!-- One content panel, like Speccy's right pane -->
-        <Grid Grid.Column="1" Margin="0,12,12,12">
+        <Grid Grid.Column="1" Margin="0,10,10,10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Border x:Name="WarningBanner" Visibility="Collapsed" CornerRadius="6" Padding="12,10" Margin="0,0,0,10"
+            <Border x:Name="WarningBanner" Visibility="Collapsed" CornerRadius="6" Padding="10,8" Margin="0,0,0,8"
                     Background="#33FFB900" BorderBrush="#66FFB900" BorderThickness="1">
                 <DockPanel>
-                    <Button x:Name="PawnIoButton" DockPanel.Dock="Right" Content="Instalar driver" Margin="12,0,0,0"
-                            Padding="12,6" VerticalAlignment="Center" Visibility="Collapsed" Click="PawnIoButton_Click" />
+                    <Button x:Name="PawnIoButton" DockPanel.Dock="Right" Content="{local:T 'Instalar driver'}" Margin="12,0,0,0"
+                            Padding="12,5" VerticalAlignment="Center" Visibility="Collapsed" Click="PawnIoButton_Click" />
                     <TextBlock x:Name="WarningText" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>
-            <Border Grid.Row="1" CornerRadius="8" BorderThickness="1"
+            <Border Grid.Row="1" CornerRadius="6" BorderThickness="1"
                     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                 <ContentControl Content="{Binding SelectedItem, ElementName=Nav}" />
@@ -326,25 +426,25 @@
 
         <!-- In-app dialog: dims the window and shows a card with up to two buttons (see ShowDialogAsync) -->
         <Grid x:Name="DialogLayer" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#99000000">
-            <Border x:Name="DialogCard" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    CornerRadius="12" BorderThickness="1" Padding="24,22,24,20"
+            <Border x:Name="DialogCard" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    CornerRadius="10" BorderThickness="1" Padding="22,20,22,18"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                 <Border.RenderTransform>
                     <TranslateTransform x:Name="DialogShift" />
                 </Border.RenderTransform>
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <Border Width="36" Height="36" CornerRadius="18" Margin="0,0,12,0"
+                        <Border Width="32" Height="32" CornerRadius="16" Margin="0,0,12,0"
                                 Background="{DynamicResource AccentFillColorDefaultBrush}">
-                            <TextBlock x:Name="DialogGlyph" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="White"
+                            <TextBlock x:Name="DialogGlyph" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="White"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock x:Name="DialogTitle" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DialogTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock x:Name="DialogText" TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,22" />
+                    <TextBlock x:Name="DialogText" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,20" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="DialogSecondary" Padding="16,8" MinWidth="96" Margin="0,0,8,0" Click="DialogSecondary_Click" />
-                        <Button x:Name="DialogPrimary" Padding="16,8" MinWidth="120" FontWeight="SemiBold" Foreground="White"
+                        <Button x:Name="DialogSecondary" Padding="14,6" MinWidth="90" Margin="0,0,8,0" Click="DialogSecondary_Click" />
+                        <Button x:Name="DialogPrimary" Padding="14,6" MinWidth="110" FontWeight="SemiBold" Foreground="White"
                                 Background="{DynamicResource AccentFillColorDefaultBrush}" Click="DialogPrimary_Click" />
                     </StackPanel>
                 </StackPanel>
