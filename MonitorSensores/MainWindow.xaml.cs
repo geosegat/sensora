@@ -299,6 +299,17 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Clicking a part in the summary opens its page, like Speccy.</summary>
+    private void SummaryGo_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is string key && _categories.TryGetValue(key, out CategoryPage? page))
+        {
+            Nav.SelectedItem = page;
+            Nav.ScrollIntoView(page);
+            e.Handled = true;
+        }
+    }
+
     /// <summary>Clicking a temperature's meter opens or closes its graph, like Speccy.</summary>
     private void Meter_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {

@@ -53,6 +53,17 @@
             </Setter>
         </Style>
 
+        <!-- Summary titles open their page; underlined under the mouse so they read as links -->
+        <Style x:Key="SummaryLink" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="TextDecorations" Value="Underline" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="Muted" TargetType="TextBlock">
             <Setter Property="Opacity" Value="0.65" />
         </Style>
@@ -109,7 +120,7 @@
                         </Grid.ColumnDefinitions>
                         <Image Source="{StaticResource Icon.os}" Style="{StaticResource Icon16}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0" />
                         <StackPanel Grid.Column="1">
-                            <TextBlock Text="{local:T 'Sistema operacional'}" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{local:T 'Sistema operacional'}" Style="{StaticResource SummaryLink}" Tag="os" MouseLeftButtonUp="SummaryGo_Click" />
                             <StackPanel Margin="20,2,0,0">
                                 <TextBlock Text="{Binding OsName}" />
                                 <TextBlock Text="{Binding Uptime}" />
@@ -127,13 +138,14 @@
                                     </Grid.ColumnDefinitions>
                                     <Image Source="{Binding Glyph, Converter={StaticResource IconOf}}" Style="{StaticResource Icon16}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0" />
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{Binding Category}" Style="{StaticResource SectionTitle}" />
+                                        <TextBlock Text="{Binding Category}" Style="{StaticResource SummaryLink}" Tag="{Binding Key}" MouseLeftButtonUp="SummaryGo_Click" />
                                         <ItemsControl ItemsSource="{Binding Lines}" Margin="20,2,0,0">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="{x:Type local:SummaryLine}">
                                                     <StackPanel>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding Text}" Margin="0,0,14,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Text}" Margin="0,0,14,0" VerticalAlignment="Center" Cursor="Hand"
+                                                                       Tag="{Binding DataContext.Key, RelativeSource={RelativeSource AncestorType=ItemsControl}}" MouseLeftButtonUp="SummaryGo_Click" />
                                                             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ValueWithBar}" />
                                                         </StackPanel>
                                                         <local:TempGraph Source="{Binding}" Margin="0,6,0,6" Visibility="{Binding IsGraphOpen, Converter={StaticResource BoolToVisibility}}" />
