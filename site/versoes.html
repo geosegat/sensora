@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versões do Sensora</title>
+<meta name="description" content="O que mudou em cada versão do Sensora, monitor de hardware e temperaturas para Windows.">
+<link rel="icon" href="assets/Sensora.ico" sizes="any">
+<link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<style>
+  :root {
+    --bg: #F2F3F5;
+    --ink: #14161B;
+    --soft: #5A606C;
+    --rule: #DCDFE4;
+    --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    overflow-x: clip;
+  }
+  a { color: inherit; }
+  .pad { padding-left: max(5vw, 16px); padding-right: max(5vw, 16px); }
+
+  header { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .name { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; }
+  .name img { width: 28px; height: 28px; border-radius: 7px; }
+  header nav { display: flex; gap: 22px; font-size: 15px; }
+  header nav a { text-decoration: none; color: var(--soft); padding: 4px 0; border-bottom: 2px solid transparent; }
+  header nav a:hover { color: var(--ink); }
+  header nav a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+  header a:focus-visible, .btn:focus-visible, footer a:focus-visible { outline: 2px solid #FFA31A; outline-offset: 3px; }
+
+  main { max-width: 860px; margin: 0 auto; padding-top: clamp(24px, 5vh, 56px); padding-bottom: 64px; }
+  h1 {
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: clamp(32px, 4vw, 44px); line-height: 1.05; font-weight: 650; letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .lede { color: var(--soft); max-width: 60ch; margin: 0 0 36px; }
+
+  article { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 28px; padding: 28px 0; border-top: 1px solid var(--rule); }
+  .when b { display: block; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+  .when span { color: var(--soft); font-size: 14px; }
+  .when .tag { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--ink); color: #FFFFFF; }
+  h2 { font-size: 18px; margin: 0 0 6px; font-weight: 600; }
+  .why { color: var(--soft); margin: 0 0 14px; }
+  ul { margin: 0; padding-left: 1.15em; display: grid; gap: 8px; }
+  li::marker { color: #9AA0AB; }
+  li b { font-weight: 600; }
+  .dl { display: inline-block; margin-top: 16px; font-size: 14px; color: var(--soft); }
+  .dl:hover { color: var(--ink); }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; background: var(--ink); color: #FFFFFF; margin-top: 18px; }
+  .btn:hover { background: #2A2D35; }
+  .btn svg { width: 16px; height: 16px; }
+
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding-top: 16px; padding-bottom: 20px; font-size: 13px; color: var(--soft); border-top: 1px solid var(--rule); }
+  footer a { text-decoration: underline; text-underline-offset: 2px; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 620px) {
+    article { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .when b { display: inline; margin-right: 8px; }
+    .when .tag { margin-top: 0; vertical-align: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="pad">
+  <a class="name" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <nav>
+    <a href="./">Início</a>
+    <a href="versoes.html" aria-current="page">Versões</a>
+    <a href="https://github.com/geosegat/sensora">GitHub</a>
+  </nav>
+</header>
+
+<main class="pad">
+  <h1>Versões</h1>
+  <p class="lede">O que mudou em cada versão. Quem já tem o Sensora não precisa baixar de novo: quando sai uma versão nova, aparece o botão “Baixar atualização” no canto do menu, e só a diferença é baixada.</p>
+  <div id="list"></div>
+</main>
+
+<footer class="pad">
+  <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a></span>
+  <span>Todas as versões também ficam no <a href="https://github.com/geosegat/sensora/releases">GitHub</a></span>
+</footer>
+
+<script>
+{
+  const versions = [
+    {
+      v: "1.0.5", date: "17/12/2026",
+      title: "Gráfico de temperatura",
+      why: "Pra ver se uma peça está esquentando aos poucos ou se a temperatura já estabilizou, não só o valor de agora.",
+      changes: [
+        "<b>Clique no medidor</b> ao lado de qualquer temperatura e abre um gráfico logo embaixo, como no Speccy: uma barra alta com o valor atual e a linha dos últimos minutos numa grade verde.",
+        "O gráfico mostra a <b>mínima, a média e a máxima</b> do período e guarda até 10 minutos de histórico desde que o app abriu.",
+        "A cor acompanha a temperatura: verde normal, âmbar quente, vermelho acima do limite.",
+      ],
+    },
+    {
+      v: "1.0.4", date: "16/12/2026",
+      title: "Periféricos de verdade e teste de velocidade",
+      why: "O Windows lista cada função de um aparelho como se fosse um teclado separado, então apareciam quatro teclados num PC com um só.",
+      changes: [
+        "<b>Periféricos agrupados por aparelho:</b> teclado, mouse e receptores sem fio aparecem uma vez só, com o nome que o próprio aparelho informa, o fabricante, o tipo de conexão e as funções (por exemplo, mouse com botões de macro).",
+        "Controles de luz RGB e outros dispositivos USB aparecem separados, em “Outros dispositivos USB”.",
+        "<b>Teste de velocidade</b> na página Rede: download, upload e latência com um clique, usando os servidores da Cloudflare.",
+      ],
+    },
+    {
+      v: "1.0.3", date: "16/12/2026",
+      title: "Mais seções e abertura corrigida",
+      why: "Pra cobrir o resto do PC, como os monitores clássicos, e porque o S da abertura ficava na tela junto com o app.",
+      changes: [
+        "Novas páginas: <b>Unidades ópticas, Áudio, Periféricos e Rede</b>, também listadas no fim do Resumo.",
+        "A tela de abertura agora some antes de a janela principal aparecer.",
+        "Menu lateral mais compacto, pra caber tudo sem rolar.",
+      ],
+    },
+    {
+      v: "1.0.2", date: "16/12/2026",
+      title: "Nova tela de abertura",
+      why: "A leitura dos sensores leva alguns segundos ao abrir, e antes isso era uma tela parada.",
+      changes: [
+        "Enquanto os sensores carregam, aparece o <b>S do Sensora se enchendo</b> de baixo pra cima, como um termômetro, na mesma linha visual do instalador.",
+      ],
+    },
+    {
+      v: "1.0.1", date: "16/12/2026",
+      title: "Visual mais próximo do Speccy",
+      why: "Pra ler as temperaturas de relance e navegar melhor nas páginas com muita informação.",
+      changes: [
+        "Número da temperatura em <b>dourado</b> e medidor quadradinho em verde.",
+        "<b>Grupos que abrem e fecham</b> nas páginas de cada peça; os mais longos já começam fechados.",
+        "A memória mostra <b>todos os slots</b>, inclusive os vazios.",
+      ],
+    },
+    {
+      v: "1.0.0", date: "16/12/2026",
+      title: "Primeira versão",
+      why: "Pra ver hardware e temperaturas no Windows 11 sem desligar a Integridade da Memória, o que muitos programas antigos exigem.",
+      changes: [
+        "Resumo do PC e uma página para cada peça: Sistema, Processador, Memória, Placa-mãe, Placa de vídeo e Armazenamento.",
+        "Temperaturas ao vivo com medidor, usando o driver PawnIO, que já vem no instalador.",
+        "Atualizações pelo botão “Baixar atualização”, só quando você quiser.",
+      ],
+    },
+  ];
+
+  const icon = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M7.25 1.75a.75.75 0 0 1 1.5 0v7.69l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 1.06-1.06l2.72 2.72V1.75ZM2 13.25a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1-.75-.75Z"/></svg>';
+
+  document.getElementById("list").innerHTML = versions.map((r, i) => `
+    <article id="v${r.v}">
+      <div class="when"><b>${r.v}</b><span>${r.date}</span>${i === 0 ? '<br><span class="tag">Atual</span>' : ""}</div>
+      <div>
+        <h2>${r.title}</h2>
+        <p class="why">${r.why}</p>
+        <ul>${r.changes.map(c => `<li>${c}</li>`).join("")}</ul>
+        ${i === 0
+          ? `<a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">${icon}Baixar a ${r.v}</a>`
+          : `<a class="dl" href="https://github.com/geosegat/sensora/releases/download/v${r.v}/Sensora-win-Setup.exe">Instalador da ${r.v}</a>`}
+      </div>
+    </article>`).join("");
+}
+</script>
+</body>
+</html>

@@ -44,7 +44,8 @@
   .name { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; }
   .name img { width: 28px; height: 28px; border-radius: 7px; }
   header nav { display: flex; gap: 22px; font-size: 15px; }
-  header nav a { text-decoration: none; color: var(--soft); }
+  header nav a { text-decoration: none; color: var(--soft); padding: 4px 0; border-bottom: 2px solid transparent; }
+  header nav a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
   header nav a:hover { color: var(--ink); }
 
   main {
@@ -143,7 +144,8 @@
 <header class="pad">
   <a class="name" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
   <nav>
-    <a class="hide" href="https://github.com/geosegat/sensora/releases">Versões</a>
+    <a class="hide" href="./" aria-current="page">Início</a>
+    <a href="versoes.html">Versões</a>
     <a href="https://github.com/geosegat/sensora">GitHub</a>
   </nav>
 </header>
@@ -163,7 +165,7 @@
         Código no GitHub
       </a>
     </div>
-    <p class="fine"><span id="ver">Versão mais recente</span> · Windows 10 e 11, 64 bits</p>
+    <p class="fine"><a href="versoes.html" id="ver">Versão mais recente</a> · Windows 10 e 11, 64 bits</p>
 
     <dl>
       <div><dt>Código aberto</dt><dd>Licença MIT. Leia, modifique e contribua.</dd></div>
