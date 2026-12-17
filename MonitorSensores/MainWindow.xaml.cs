@@ -515,6 +515,14 @@ public partial class MainWindow : Window
         foreach (var item in _widgetItems) item.IsChecked = s.WidgetItems.Contains((string)item.Tag);
     }
 
+    private void MenuItem_Loaded(object sender, RoutedEventArgs e)
+    {
+        var item = (System.Windows.Controls.MenuItem)sender;
+        item.ApplyTemplate();
+        if (item.Template?.FindName("PART_Popup", item) is System.Windows.Controls.Primitives.Popup popup)
+            popup.PopupAnimation = System.Windows.Controls.Primitives.PopupAnimation.None;
+    }
+
     private readonly List<System.Windows.Controls.MenuItem> _widgetItems = [];
 
     /// <summary>One tick per thing the widget can show, under "O que mostrar".</summary>

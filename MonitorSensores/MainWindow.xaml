@@ -288,6 +288,12 @@
         <!-- Menu bar like Speccy's File / View / Help. Check marks are refreshed each time a menu opens (Menu_Opened). -->
         <Menu x:Name="TopMenu" Grid.ColumnSpan="2" Margin="6,2,0,0" Padding="0" Background="Transparent" FontSize="12.5"
               MenuItem.SubmenuOpened="Menu_Opened">
+            <Menu.Resources>
+                <!-- Submenus (Temperatura, Tema…) open at once too, without the fade -->
+                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                    <EventSetter Event="Loaded" Handler="MenuItem_Loaded" />
+                </Style>
+            </Menu.Resources>
             <MenuItem Header="{local:T 'Arquivo'}" Style="{StaticResource TopMenuItem}">
                 <MenuItem Header="{local:T 'Copiar informações do PC'}" Click="CopyReport_Click" InputGestureText="Ctrl+Shift+C" />
                 <MenuItem Header="{local:T 'Salvar informações do PC…'}" Click="SaveReport_Click" InputGestureText="Ctrl+S" />

@@ -88,13 +88,29 @@ public sealed class TrayIcon : IDisposable
 
         if (celsius is double c)
         {
-            // The S spans rows 34..222 of 256; fill that span in proportion, never quite empty.
-            float sTop = 34 * k, sBottom = 222 * k;
-            float top = (float)(sBottom - Math.Clamp(c / 100, 0.1, 1) * (sBottom - sTop));
-            g.SetClip(new RectangleF(0, top, px, px - top));
-            using var pen = StrokePen(ColorFor(c), width);
-            g.DrawPath(pen, s);
-            g.ResetClip();
+            // Like the logo: the S is three bands, green at the bottom, amber in the middle, red on top.
+            // It fills from the bottom; each band keeps its own colour, so amber only shows from 50 °C
+            // and red only from 80 °C. The S spans rows 34..222 of 256.
+            float sTop = 34 * k, sBottom = 222 * k, third = (sBottom - sTop) / 3;
+            double level = c < 50 ? c / 50 / 3
+                         : c < 80 ? (1 + (c - 50) / 30) / 3
+                         : (2 + Math.Min(c - 80, 20) / 20) / 3;
+            float top = (float)(sBottom - Math.Clamp(level, 0.1, 1) * (sBottom - sTop));
+            (Color color, float from, float to)[] bands =
+            [
+                (Cool, sBottom - third, px),          // the bottom band also covers the round cap below the S
+                (Warm, sTop + third, sBottom - third),
+                (Hot, 0, sTop + third),               // and the top band the cap above it
+            ];
+            foreach (var (color, from, to) in bands)
+            {
+                float y = Math.Max(from, top);
+                if (y >= to) continue;
+                g.SetClip(new RectangleF(0, y, px, to - y));
+                using var pen = StrokePen(color, width);
+                g.DrawPath(pen, s);
+                g.ResetClip();
+            }
         }
         return bmp;
     }
