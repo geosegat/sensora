@@ -152,9 +152,9 @@ public sealed class OptionsPage : Page
     public bool HasAutostartNote => _autostartNote.Length > 0;
 
     /// <summary>Brings the box in line with Windows, in case the task was removed outside the app.</summary>
-    public void SyncAutostart()
+    public async Task SyncAutostartAsync()
     {
-        bool on = Autostart.IsOn();
+        bool on = await Task.Run(Autostart.IsOn);   // runs schtasks.exe, so keep it off the UI thread
         if (on == _startWithWindows) return;
         _startWithWindows = on;
         Settings.Current.StartWithWindows = on;

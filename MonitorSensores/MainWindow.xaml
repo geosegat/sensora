@@ -32,13 +32,10 @@
                                 <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
                             </Border>
                             <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                   Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
                                 <Border Margin="0,2,8,8" Padding="4" CornerRadius="6" BorderThickness="1"
                                         Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
                                         BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-                                    <Border.Effect>
-                                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.35" Color="Black" />
-                                    </Border.Effect>
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True" />
                                 </Border>
                             </Popup>

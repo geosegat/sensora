@@ -96,6 +96,15 @@
 {
   const versions = [
     {
+      v: "1.3.3", date: "17/12/2026",
+      title: "Menu do topo mais rápido",
+      why: "Os menus Arquivo, Opções, Widget e Ajuda demoravam um pouco pra abrir.",
+      changes: [
+        "Os menus abrem na hora, sem a animação de fade.",
+        "O app não consulta mais o Agendador de Tarefas do Windows a cada abertura do menu Opções. Agora consulta uma vez, em segundo plano, quando o app abre.",
+      ],
+    },
+    {
       v: "1.3.2", date: "17/12/2026",
       title: "Barra de atualização de verdade",
       why: "A barra parava em 70% e depois pulava direto pro fim, porque a biblioteca de atualização só informa o andamento do download.",

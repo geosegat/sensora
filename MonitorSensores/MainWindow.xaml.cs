@@ -206,6 +206,7 @@ public partial class MainWindow : Window
             BuildPages(_info);
             StartTray();
             if (Settings.Current.WidgetOn) ShowWidget();
+            _ = _options!.SyncAutostartAsync();
             _timer.Tick += async (_, _) => await RefreshAsync();
             await RefreshAsync();
             _timer.Start();
@@ -508,8 +509,6 @@ public partial class MainWindow : Window
         Refresh1.IsChecked = s.RefreshSeconds == 1;
         Refresh2.IsChecked = s.RefreshSeconds == 2;
         Refresh5.IsChecked = s.RefreshSeconds == 5;
-        if (e.OriginalSource is System.Windows.Controls.MenuItem { Items.Count: > 0 } opened && opened.Items.Contains(AutostartItem))
-            _options?.SyncAutostart();
         AutostartItem.IsChecked = s.StartWithWindows;
         WidgetShowItem.IsChecked = s.WidgetOn;
         WidgetTopItem.IsChecked = s.WidgetOnTop;
