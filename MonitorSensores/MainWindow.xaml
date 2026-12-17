@@ -151,6 +151,44 @@
         </DataTemplate>
 
         <!-- Detail page: label / value list, grouped under headings -->
+        <!-- History: the last minutes or hours as a chart, with min / average / max per part -->
+        <DataTemplate DataType="{x:Type local:HistoryPage}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,14,16,16">
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="{StaticResource Icon.sensor}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberPath="Text" MinWidth="130" Margin="0,0,8,0" />
+                            <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range}" DisplayMemberPath="Text" MinWidth="170" />
+                        </StackPanel>
+                    </DockPanel>
+                    <local:HistoryChart Page="{Binding}" Version="{Binding Version}" Height="300" />
+                    <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Legend}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22" />
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="12" Height="3" Background="{Binding Brush}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Label}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Text}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"
+                               Text="{local:T 'Guarda as últimas 12 horas enquanto o Sensora está aberto, também quando ele fica só na bandeja. Cada ponto é o maior valor de 5 segundos.'}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type local:CategoryPage}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="16,14,16,16">
@@ -320,6 +358,13 @@
                     <MenuItem x:Name="Refresh2" Header="{local:T 'A cada 2 segundos'}" IsCheckable="True" Click="Refresh_Click" Tag="2" />
                     <MenuItem x:Name="Refresh5" Header="{local:T 'A cada 5 segundos'}" IsCheckable="True" Click="Refresh_Click" Tag="5" />
                 </MenuItem>
+                <MenuItem x:Name="AlertMenu" Header="{local:T 'Alerta de temperatura'}">
+                    <MenuItem x:Name="Alert0" Header="{local:T 'Desligado'}" IsCheckable="True" Click="Alert_Click" Tag="0" />
+                    <MenuItem x:Name="Alert80" IsCheckable="True" Click="Alert_Click" Tag="80" />
+                    <MenuItem x:Name="Alert85" IsCheckable="True" Click="Alert_Click" Tag="85" />
+                    <MenuItem x:Name="Alert90" IsCheckable="True" Click="Alert_Click" Tag="90" />
+                    <MenuItem x:Name="Alert95" IsCheckable="True" Click="Alert_Click" Tag="95" />
+                </MenuItem>
                 <Separator />
                 <MenuItem x:Name="AutostartItem" Header="{local:T 'Iniciar com o Windows'}" IsCheckable="True" Click="Autostart_Click"
                           ToolTip="{local:T 'Abre escondido na bandeja ao ligar o PC'}" />
@@ -327,6 +372,13 @@
             <MenuItem Header="Widget" Style="{StaticResource TopMenuItem}">
                 <MenuItem x:Name="WidgetShowItem" Header="{local:T 'Mostrar o widget na tela'}" IsCheckable="True" Click="WidgetShow_Click" />
                 <MenuItem x:Name="WidgetTopItem" Header="{local:T 'Sempre por cima das janelas'}" IsCheckable="True" Click="WidgetTop_Click" />
+                <MenuItem x:Name="WidgetGameItem" Header="{local:T 'Modo jogo (transparente, o mouse passa através)'}" IsCheckable="True" Click="WidgetGame_Click" />
+                <MenuItem Header="{local:T 'Fundo'}">
+                    <MenuItem x:Name="Back90" Header="{local:T 'Sólido'}" IsCheckable="True" Click="WidgetBack_Click" Tag="90" />
+                    <MenuItem x:Name="Back60" Header="{local:T 'Meio transparente'}" IsCheckable="True" Click="WidgetBack_Click" Tag="60" />
+                    <MenuItem x:Name="Back30" Header="{local:T 'Quase transparente'}" IsCheckable="True" Click="WidgetBack_Click" Tag="30" />
+                    <MenuItem x:Name="Back0" Header="{local:T 'Transparente'}" IsCheckable="True" Click="WidgetBack_Click" Tag="0" />
+                </MenuItem>
                 <Separator />
                 <MenuItem x:Name="WidgetItemsHeader" Header="{local:T 'O que mostrar'}" IsEnabled="False" />
             </MenuItem>

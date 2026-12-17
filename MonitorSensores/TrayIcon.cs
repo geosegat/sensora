@@ -34,6 +34,8 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(L.T("Abrir o Sensora"), null, (_, _) => OpenRequested?.Invoke());
         _widgetItem = new Forms.ToolStripMenuItem(L.T("Widget na tela"), null, (_, _) => WidgetToggleRequested?.Invoke());
         menu.Items.Add(_widgetItem);
+        _gameItem = new Forms.ToolStripMenuItem(L.T("Modo jogo do widget"), null, (_, _) => GameModeToggleRequested?.Invoke());
+        menu.Items.Add(_gameItem);
         menu.Items.Add(L.T("Procurar atualizações"), null, (_, _) => CheckUpdatesRequested?.Invoke());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(L.T("Sair"), null, (_, _) => ExitRequested?.Invoke());
@@ -45,6 +47,9 @@ public sealed class TrayIcon : IDisposable
     }
 
     public bool WidgetChecked { set => _widgetItem.Checked = value; }
+    public bool GameModeChecked { set => _gameItem.Checked = value; }
+    public event Action? GameModeToggleRequested;
+    private readonly Forms.ToolStripMenuItem _gameItem;
 
     /// <summary>Green below 50 °C, amber from 50, red from 80.</summary>
     public static Color ColorFor(double celsius) => celsius >= 80 ? Hot : celsius >= 50 ? Warm : Cool;
@@ -132,6 +137,9 @@ public sealed class TrayIcon : IDisposable
         new(color, width) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
 
     public void ShowHint(string title, string text) => _icon.ShowBalloonTip(4000, L.T(title), L.T(text), Forms.ToolTipIcon.None);
+
+    /// <summary>A notification whose text is already translated (it carries readings).</summary>
+    public void ShowAlert(string title, string text) => _icon.ShowBalloonTip(8000, title, text, Forms.ToolTipIcon.Warning);
 
     public void Dispose()
     {

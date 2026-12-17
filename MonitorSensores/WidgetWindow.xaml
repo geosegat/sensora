@@ -17,12 +17,13 @@
             <ContextMenu>
                 <MenuItem x:Name="OpenItem" Click="Open_Click" />
                 <MenuItem x:Name="OnTopItem" IsCheckable="True" Click="OnTop_Click" />
+                <MenuItem x:Name="GameItem" IsCheckable="True" Click="Game_Click" />
                 <Separator />
                 <MenuItem x:Name="CloseItem" Click="Close_Click" />
             </ContextMenu>
         </Border.ContextMenu>
-        <StackPanel>
-            <DockPanel Margin="0,0,0,8">
+        <StackPanel x:Name="Body">
+            <DockPanel x:Name="Header" Margin="0,0,0,8">
                 <Image x:Name="Logo" Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center"
                        RenderOptions.BitmapScalingMode="HighQuality" />
                 <TextBlock Text="Sensora" Foreground="#C8CCD2" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -35,7 +36,7 @@
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" Foreground="{Binding Brush}"
                                            FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="{Binding Label}" Foreground="#AEB4BD" VerticalAlignment="Center"
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource WidgetLabel}" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                             </DockPanel>
                             <Grid Height="3" Margin="0,4,0,0">

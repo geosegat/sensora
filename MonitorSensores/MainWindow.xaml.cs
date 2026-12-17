@@ -22,6 +22,9 @@ public partial class MainWindow : Window
     private bool _busy;
 
     private TrayIcon? _tray;
+    private readonly HistoryStore _history = new();
+    private int _hotReadings;
+    private DateTime _lastAlert = DateTime.MinValue;
     private WidgetWindow? _widget;
     private bool _exiting;      // true once the app is really closing, not just going to the tray
     private bool _hintShown;
@@ -231,6 +234,7 @@ public partial class MainWindow : Window
         AddCategory(new CategoryPage("audio", "Áudio", "audio", info.AudioLines));
         AddCategory(new CategoryPage("peripherals", "Periféricos", "peripherals", info.PeripheralLines));
         AddCategory(new CategoryPage("network", "Rede", "network", info.NetworkLines) { Speed = new SpeedTest() });
+        _pages.Add(new HistoryPage(_history));
 
         _options = new OptionsPage(
             unitChanged: () => Apply(_last),
@@ -312,6 +316,9 @@ public partial class MainWindow : Window
             IReadOnlyList<HardwareReading> readings = await Task.Run(_service.Read);
             _last = readings;
             Apply(readings);
+            var values = Values(readings);
+            _history.Add(values, DateTime.Now);
+            CheckAlert(values);
         }
         catch (Exception ex)
         {
@@ -425,7 +432,9 @@ public partial class MainWindow : Window
             ShowFromTray();
             await _updater.CheckNowAsync();
         };
+        _tray.GameModeToggleRequested += () => SetGameMode(!Settings.Current.WidgetGameMode);
         _tray.WidgetChecked = Settings.Current.WidgetOn;
+        _tray.GameModeChecked = Settings.Current.WidgetGameMode;
     }
 
     public void ShowFromTray()
@@ -483,6 +492,7 @@ public partial class MainWindow : Window
         _widget = new WidgetWindow();
         _widget.OpenRequested += ShowFromTray;
         _widget.OnTopChanged += () => _options?.Refresh();
+        _widget.GameModeChanged += () => { if (_tray is not null) _tray.GameModeChecked = Settings.Current.WidgetGameMode; };
         _widget.ClosedByUser += () =>
         {
             Settings.Current.WidgetOn = false;
@@ -491,6 +501,61 @@ public partial class MainWindow : Window
             _options?.Refresh();
         };
         _widget.Show();
+    }
+
+    // ---------- temperature alert ----------
+
+    /// <summary>
+    /// A notification when the processor or graphics card stays at or above the chosen limit for 5 seconds,
+    /// at most once every 10 minutes so it does not nag during a long match.
+    /// </summary>
+    private void CheckAlert(IReadOnlyDictionary<string, double> v)
+    {
+        int limit = Settings.Current.AlertCelsius;
+        if (limit <= 0 || _tray is null) return;
+        var hot = new[] { ("cpu-temp", "Processador"), ("gpu-temp", "Placa de vídeo") }
+            .Where(p => v.TryGetValue(p.Item1, out double t) && t >= limit)
+            .Select(p => $"{L.T(p.Item2)}: {L.Temp(v[p.Item1])}")
+            .ToList();
+        if (hot.Count == 0) { _hotReadings = 0; return; }
+        if (++_hotReadings * Settings.Current.RefreshSeconds < 5) return;
+        if (DateTime.Now - _lastAlert < TimeSpan.FromMinutes(10)) return;
+        _lastAlert = DateTime.Now;
+        string text = string.Join("\n", hot) + "\n" + (L.English ? $"Above your {L.Temp(limit)} limit." : $"Acima do limite de {L.Temp(limit)} que você escolheu.");
+        _tray.ShowAlert(L.T("Temperatura alta"), text);
+    }
+
+    private void Alert_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.Current.AlertCelsius = int.Parse((string)((FrameworkElement)sender).Tag);
+        Settings.Save();
+        _hotReadings = 0;
+        _lastAlert = DateTime.MinValue;
+    }
+
+    // ---------- widget game mode ----------
+
+    private void SetGameMode(bool on)
+    {
+        Settings.Current.WidgetGameMode = on;
+        if (on)
+        {
+            Settings.Current.WidgetOn = true;
+            if (Settings.Current.WidgetBackground >= 60) Settings.Current.WidgetBackground = 0;
+        }
+        Settings.Save();
+        SyncWidget();
+        _options?.Refresh();
+        if (_tray is not null) _tray.GameModeChecked = on;
+    }
+
+    private void WidgetGame_Click(object sender, RoutedEventArgs e) => SetGameMode(WidgetGameItem.IsChecked);
+
+    private void WidgetBack_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.Current.WidgetBackground = int.Parse((string)((FrameworkElement)sender).Tag);
+        Settings.Save();
+        _widget?.ApplySettings();
     }
 
     // ---------- top menu ----------
@@ -512,6 +577,15 @@ public partial class MainWindow : Window
         AutostartItem.IsChecked = s.StartWithWindows;
         WidgetShowItem.IsChecked = s.WidgetOn;
         WidgetTopItem.IsChecked = s.WidgetOnTop;
+        WidgetGameItem.IsChecked = s.WidgetGameMode;
+        Back90.IsChecked = s.WidgetBackground == 90; Back60.IsChecked = s.WidgetBackground == 60;
+        Back30.IsChecked = s.WidgetBackground == 30; Back0.IsChecked = s.WidgetBackground == 0;
+        foreach (var (item, c) in new[] { (Alert80, 80), (Alert85, 85), (Alert90, 90), (Alert95, 95) })
+        {
+            item.Header = (L.English ? "From " : "A partir de ") + L.Temp(c);
+            item.IsChecked = s.AlertCelsius == c;
+        }
+        Alert0.IsChecked = s.AlertCelsius == 0;
         foreach (var item in _widgetItems) item.IsChecked = s.WidgetItems.Contains((string)item.Tag);
     }
 

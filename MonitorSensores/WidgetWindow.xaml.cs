@@ -66,9 +66,12 @@ public partial class WidgetWindow : Window
     public WidgetWindow()
     {
         InitializeComponent();
+        _cardShadow = Card.Effect;
+        SourceInitialized += (_, _) => SetClickThrough(Settings.Current.WidgetGameMode);
         Rows.ItemsSource = _rows;
         OpenItem.Header = L.T("Abrir o Sensora");
         OnTopItem.Header = L.T("Sempre por cima das janelas");
+        GameItem.Header = L.T("Modo jogo (transparente, o mouse passa através)");
         CloseItem.Header = L.T("Fechar o widget");
         EmptyText.Text = L.T("Escolha o que mostrar em Opções.");
         ApplySettings();
@@ -84,12 +87,27 @@ public partial class WidgetWindow : Window
         Closed += (_, _) => Settings.Save();
     }
 
-    /// <summary>Picks up the item list and "always on top" after a change on the Options page.</summary>
+    /// <summary>Picks up the item list, background, game mode and "always on top" after a change in the menus.</summary>
     public void ApplySettings()
     {
-        Topmost = Settings.Current.WidgetOnTop;
-        OnTopItem.IsChecked = Topmost;
-        var keys = Settings.Current.WidgetItems;
+        var s = Settings.Current;
+        Topmost = s.WidgetOnTop || s.WidgetGameMode;
+        OnTopItem.IsChecked = s.WidgetOnTop;
+        GameItem.IsChecked = s.WidgetGameMode;
+
+        // The card fades with the chosen background; once it is see-through the text gets a dark outline,
+        // so it stays readable over a bright game, like Discord's overlay.
+        byte alpha = (byte)Math.Round(s.WidgetBackground / 100.0 * 255);
+        Card.Background = new SolidColorBrush(Color.FromArgb(alpha, 0x14, 0x16, 0x19));
+        bool solid = s.WidgetBackground >= 60;
+        Card.BorderBrush = solid ? CardBorder : Brushes.Transparent;
+        Card.Effect = solid ? _cardShadow : null;
+        Body.Effect = solid ? null : TextOutline;
+        Resources["WidgetLabel"] = solid ? LabelOnCard : LabelOnGame;
+        Header.Visibility = s.WidgetGameMode ? Visibility.Collapsed : Visibility.Visible;
+        SetClickThrough(s.WidgetGameMode);
+
+        var keys = s.WidgetItems;
         foreach (WidgetRow gone in _rows.Where(r => !keys.Contains(r.Key)).ToList()) _rows.Remove(gone);
         for (int i = 0; i < keys.Count; i++)
         {
@@ -171,6 +189,45 @@ public partial class WidgetWindow : Window
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => ClosedByUser?.Invoke();
+
+    private static readonly Brush LabelOnCard = FrozenBrush(Color.FromRgb(0xAE, 0xB4, 0xBD));
+    private static readonly Brush LabelOnGame = FrozenBrush(Color.FromRgb(0xF2, 0xF3, 0xF5));
+    private static readonly Brush CardBorder = FrozenBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
+    private static readonly System.Windows.Media.Effects.DropShadowEffect TextOutline = FrozenEffect(
+        new() { BlurRadius = 2.5, ShadowDepth = 0, Opacity = 1, Color = Colors.Black, RenderingBias = System.Windows.Media.Effects.RenderingBias.Performance });
+    private System.Windows.Media.Effects.Effect? _cardShadow;
+
+    private static Brush FrozenBrush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+    private static System.Windows.Media.Effects.DropShadowEffect FrozenEffect(System.Windows.Media.Effects.DropShadowEffect e) { e.Freeze(); return e; }
+
+    private const int GWL_EXSTYLE = -20, WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
+
+    /// <summary>In game mode the mouse goes through the widget to the game; turn it off in the Sensora's Widget menu or the tray.</summary>
+    private void SetClickThrough(bool on)
+    {
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;   // not shown yet: SourceInitialized calls again
+        int style = GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+        style = on ? style | WS_EX_TRANSPARENT : style & ~WS_EX_TRANSPARENT;
+        SetWindowLong(hwnd, GWL_EXSTYLE, style);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hwnd, int index);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+
+    public event Action? GameModeChanged;
+
+    private void Game_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.Current.WidgetGameMode = GameItem.IsChecked;
+        if (GameItem.IsChecked && Settings.Current.WidgetBackground >= 60) Settings.Current.WidgetBackground = 0;
+        Settings.Save();
+        ApplySettings();
+        GameModeChanged?.Invoke();
+    }
 
     [System.Runtime.InteropServices.DllImport("gdi32.dll")]
     private static extern bool DeleteObject(IntPtr handle);
