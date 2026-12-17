@@ -44,7 +44,7 @@ public sealed class Updater : Observable
     public string ButtonText => L.T(State switch
     {
         UpdateState.Available => $"Baixar atualização {NewVersion}",
-        UpdateState.Downloading => $"Baixando… {Progress}%",
+        UpdateState.Downloading => IsPreparing ? "Preparando a atualização…" : $"Baixando… {Progress}%",
         UpdateState.Ready => "Reiniciar para atualizar",
         _ => "",
     });
@@ -103,15 +103,48 @@ public sealed class Updater : Observable
         }
     }
 
+    /// <summary>True after the files are downloaded, while Velopack builds the new version from them (no progress is reported then).</summary>
+    private bool _preparing;
+    public bool IsPreparing { get => _preparing; private set { if (Set(ref _preparing, value)) Notify(nameof(ButtonText)); } }
+
+    private string _downloadDetail = "";
+    /// <summary>"3,2 de 11,1 MB" under the button while downloading.</summary>
+    public string DownloadDetail { get => _downloadDetail; private set => Set(ref _downloadDetail, value); }
+
     /// <summary>The button: download when an update is available, restart when it is ready.</summary>
     public async Task<bool> DownloadAsync()
     {
         if (_pending is null || State != UpdateState.Available) return false;
         State = UpdateState.Downloading;
         Progress = 0;
+        IsPreparing = false;
+        DownloadDetail = "";
+
+        // With delta packages Velopack reports the download as 0–70 % and then rebuilds the app files
+        // without reporting anything until 100 %. Show the download as its own 0–100 %, then "preparing".
+        bool deltas = _pending.BaseRelease is not null && _pending.DeltasToTarget.Length > 0;
+        long deltaBytes = _pending.DeltasToTarget.Sum(d => d.Size), fullBytes = _pending.TargetFullRelease.Size;
+
+        void OnProgress(int p)
+        {
+            if (deltas && IsPreparing && p < 70) deltas = false;   // the delta failed: Velopack starts over with the full package
+            if (deltas && p >= 70 && p < 100)
+            {
+                Progress = 100;
+                IsPreparing = true;
+                DownloadDetail = L.T("Montando a nova versão…");
+                return;
+            }
+            int pct = deltas ? (int)Math.Round(Math.Min(p, 70) * 100 / 70.0) : p;
+            IsPreparing = false;
+            Progress = pct;
+            long total = deltas ? deltaBytes : fullBytes;
+            DownloadDetail = total > 0 ? $"{Mb(total * pct / 100.0)} {L.T("de")} {Mb(total)} MB" : "";
+        }
+
         try
         {
-            await _manager.DownloadUpdatesAsync(_pending, p => System.Windows.Application.Current.Dispatcher.Invoke(() => Progress = p));
+            await _manager.DownloadUpdatesAsync(_pending, p => System.Windows.Application.Current.Dispatcher.Invoke(() => OnProgress(p)));
             State = UpdateState.Ready;
             return true;
         }
@@ -120,7 +153,14 @@ public sealed class Updater : Observable
             State = UpdateState.Available; // let the user try again
             throw;
         }
+        finally
+        {
+            IsPreparing = false;
+            DownloadDetail = "";
+        }
     }
+
+    private static string Mb(double bytes) => (bytes / 1_000_000).ToString(bytes < 10_000_000 ? "0.0" : "0", L.Culture);
 
     /// <summary>
     /// Closes the app and lets the updater swap the files quietly (no Velopack progress window),

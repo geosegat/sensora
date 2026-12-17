@@ -135,6 +135,7 @@ public static class L
         ["Copiar informações do PC"] = "Copy PC information", ["Salvar informações do PC…"] = "Save PC information…",
         ["Fechar a janela (continua na bandeja)"] = "Close the window (keeps running in the tray)", ["Sair do Sensora"] = "Exit Sensora",
         ["Novidades de cada versão"] = "What's new in each version", ["Código no GitHub"] = "Source code on GitHub", ["Sobre o Sensora"] = "About Sensora",
+        ["Preparando a atualização…"] = "Preparing the update…", ["Montando a nova versão…"] = "Building the new version…", ["de"] = "of",
         ["Copiado"] = "Copied", ["Não deu pra copiar"] = "Couldn't copy", ["Salvo"] = "Saved", ["Não deu pra salvar"] = "Couldn't save",
         ["Instalando o PawnIO…"] = "Installing PawnIO…", ["O PawnIO não foi instalado. Tente de novo."] = "PawnIO wasn't installed. Try again.",
         ["Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece."] =
