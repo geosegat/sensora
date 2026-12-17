@@ -18,7 +18,7 @@ dotnet run --project MonitorSensores
 
 O app pede permissão de administrador para ler os sensores.
 
-Ícones: Fugue Icons, de Yusuke Kamiyamane (CC BY 3.0) · ícone da placa-mãe do FatCow (CC BY 3.0) · ícone do Windows por Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO.
+Ícones: Fugue Icons, de Yusuke Kamiyamane (CC BY 3.0) · ícone do Windows por Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO.
 
 ## Licença
 
