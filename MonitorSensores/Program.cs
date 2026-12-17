@@ -37,6 +37,9 @@ public static class Program
         if (!first) return;
         using EventWaitHandle showSignal = CreateShowSignal();
 
+        // Drawn by the processor instead of the graphics card: the screens are simple and change once a second,
+        // and this keeps the graphics driver (about 20 MB) out of the Sensora, and the graphics card free for games.
+        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         var app = new App();
         app.InitializeComponent();
         Appearance.ApplyTheme(Settings.Current.Theme);

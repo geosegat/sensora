@@ -11,6 +11,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The Fluent theme (ThemeMode) is flagged as experimental in some SDKs. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Lighter memory: no background GC thread and no tiered profiling, which only pay off in big apps. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
 
     <AssemblyName>Sensora</AssemblyName>
     <Product>Sensora</Product>

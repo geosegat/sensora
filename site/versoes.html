@@ -96,6 +96,17 @@
 {
   const versions = [
     {
+      v: "1.4.1", date: "17/12/2026",
+      title: "Mais leve na memória",
+      why: "O Sensora usava cerca de 115 MB de memória própria. Não atrapalhava, mas dava pra ser mais leve.",
+      changes: [
+        "As telas são desenhadas pelo processador, não pela placa de vídeo: o driver de vídeo não é mais carregado dentro do Sensora e a placa fica toda pro jogo.",
+        "Menos memória reservada pelo .NET.",
+        "Quando a janela vai pra bandeja, o Sensora devolve ao Windows a memória que não está usando.",
+        "No teste: memória própria de ~114 MB para ~83 MB, e na bandeja ocupa cerca de 30 MB da RAM.",
+      ],
+    },
+    {
       v: "1.4.0", date: "17/12/2026",
       title: "Histórico, alerta de temperatura e modo jogo",
       why: "Pra ver como o PC esquentou durante uma partida inteira, ser avisado quando passar do ponto e deixar o widget por cima do jogo sem atrapalhar.",

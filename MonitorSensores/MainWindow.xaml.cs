@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private bool _busy;
 
     private TrayIcon? _tray;
+    private readonly System.Windows.Threading.DispatcherTimer _trimTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private readonly HistoryStore _history = new();
     private int _hotReadings;
     private DateTime _lastAlert = DateTime.MinValue;
@@ -35,6 +36,15 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // Hidden in the tray: give memory back 5 s after hiding, then every 5 minutes.
+        _trimTimer.Tick += (_, _) => { Memory.Trim(); _trimTimer.Interval = TimeSpan.FromMinutes(5); };
+        IsVisibleChanged += (_, _) =>
+        {
+            _trimTimer.Stop();
+            if (IsVisible) return;
+            _trimTimer.Interval = TimeSpan.FromSeconds(5);
+            _trimTimer.Start();
+        };
         Nav.ItemsSource = _pages;
         UpdatePanel.DataContext = _updater;
 
