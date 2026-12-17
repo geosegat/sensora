@@ -83,6 +83,8 @@
   dl div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; font-size: 15px; }
   dt { font-weight: 600; }
   dd { margin: 0; color: var(--soft); }
+  dd a { text-decoration: underline; text-underline-offset: 2px; }
+  dd a:hover { color: var(--ink); }
 
   /* ---------- The app window, built in HTML ---------- */
   .window {
@@ -152,8 +154,8 @@
 
 <main class="pad">
   <div>
-    <h1>O hardware e as temperaturas do seu PC, em uma tela só.</h1>
-    <p class="lede">Cada peça do computador com seus detalhes e a temperatura ao vivo. Clique no medidor e veja o gráfico dos últimos minutos.</p>
+    <h1>Veja o hardware e as temperaturas do seu PC. Grátis e de código aberto.</h1>
+    <p class="lede">O Sensora mostra cada peça do computador e a temperatura ao vivo, numa tela inspirada no Speccy. Todo o código está no GitHub: qualquer pessoa pode baixar, conferir o que ele faz e ajudar com ideias e melhorias.</p>
 
     <div class="get">
       <a class="btn primary" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">
@@ -168,8 +170,9 @@
     <p class="fine"><a href="versoes.html" id="ver">Versão mais recente</a> · Windows 10 e 11, 64 bits</p>
 
     <dl>
-      <div><dt>Código aberto</dt><dd>Licença MIT. Leia, modifique e contribua.</dd></div>
+      <div><dt>Nada escondido</dt><dd>Código aberto sob a licença MIT. Qualquer um pode ler e conferir o que o programa faz.</dd></div>
       <div><dt>Grátis</dt><dd>Sem anúncios, sem conta, sem rastreamento.</dd></div>
+      <div><dt>Aberto a ajuda</dt><dd>Mande uma ideia ou avise de um problema nas <a href="https://github.com/geosegat/sensora/issues">issues do GitHub</a>, ou envie uma melhoria no código.</dd></div>
       <div><dt>Compatível</dt><dd>Funciona com a Integridade da Memória do Windows ligada.</dd></div>
     </dl>
   </div>
@@ -195,6 +198,7 @@
   <div style="display: flex; flex-direction: column; gap: 4px; text-align: right;">
     <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a> · valores de temperatura na janela acima são ilustrativos</span>
     <span>Ícones Fugue (Yusuke Kamiyamane, CC BY 3.0) e Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO</span>
+    <span>Speccy é marca da Piriform/Gen Digital; o Sensora não tem ligação com eles</span>
   </div>
 </footer>
 
