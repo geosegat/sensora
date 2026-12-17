@@ -657,15 +657,27 @@ public sealed class SystemInfo
 
     private void LoadDisks()
     {
-        foreach (var disk in Query("SELECT FriendlyName, Size, MediaType, BusType, FirmwareVersion, HealthStatus, SpindleSpeed, " +
-                                   "LogicalSectorSize, PhysicalSectorSize FROM MSFT_PhysicalDisk", @"root\Microsoft\Windows\Storage"))
+        const string storage = @"root\Microsoft\Windows\Storage";
+        foreach (var disk in Query("SELECT ObjectId, FriendlyName, Size, MediaType, BusType, FirmwareVersion, HealthStatus, SpindleSpeed, " +
+                                   "LogicalSectorSize, PhysicalSectorSize FROM MSFT_PhysicalDisk", storage))
         {
             string model = Str(disk, "FriendlyName") ?? "Disco";
             double bytes = Num(disk["Size"]);
             string media = Convert.ToInt32(disk["MediaType"] ?? 0) switch { 3 => "HD", 4 => "SSD", _ => "" };
             string bus = Convert.ToInt32(disk["BusType"] ?? 0) switch { 7 => "USB", 11 => "SATA", 17 => "NVMe", 8 => "RAID", _ => "" };
             string size = bytes >= 1e12 ? $"{bytes / 1e12:0.#} TB" : $"{bytes / 1e9:0} GB";
-            DiskDetails[model] = Join(size, media, bus);
+            string? health = Convert.ToInt32(disk["HealthStatus"] ?? 5) switch { 0 => "Saúde boa", 1 => "Saúde: atenção", 2 => "Saúde ruim", _ => null };
+            DiskDetails[model] = Join(size, media, bus, health);
+
+            // SMART-based counters (wear, hours on, errors). Windows only hands them to administrators.
+            ManagementBaseObject? smart = null;
+            try
+            {
+                string id = (Str(disk, "ObjectId") ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
+                smart = Query($"ASSOCIATORS OF {{MSFT_PhysicalDisk.ObjectId=\"{id}\"}} WHERE AssocClass = MSFT_PhysicalDiskToStorageReliabilityCounter", storage)
+                    .FirstOrDefault();
+            }
+            catch { /* not elevated or not supported by the drive */ }
 
             Header(DiskLines, model);
             Add(DiskLines, "Capacidade", $"{size} ({Gb(bytes)} no Windows)");
@@ -678,7 +690,30 @@ public sealed class SystemInfo
             {
                 0 => "Boa", 1 => "Atenção", 2 => "Ruim", _ => null,
             });
+            if (smart is not null) AddDiskHealth(smart, media == "SSD");
         }
+    }
+
+    private void AddDiskHealth(ManagementBaseObject s, bool ssd)
+    {
+        double? Val(string p) => s[p] is null ? null : Num(s[p]);
+
+        // Wear is the share of rated life already used (SSDs); 0 often means "not reported".
+        if (ssd && Val("Wear") is double wear and > 0 and <= 100)
+            Add(DiskLines, "Vida útil restante", $"{100 - wear:0}%");
+        if (Val("PowerOnHours") is double hours and > 0)
+        {
+            double days = hours / 24;
+            string span = days >= 365 ? $"{days / 365:0.#} anos" : days >= 30 ? $"{days / 30:0} meses" : $"{days:0} dias";
+            Add(DiskLines, "Tempo ligado", $"{hours.ToString("N0", PtBr)} horas (cerca de {span})");
+        }
+        if (Val("StartStopCycleCount") is double cycles and > 0)
+            Add(DiskLines, "Vezes ligado", cycles.ToString("N0", PtBr));
+        if (Val("TemperatureMax") is double tmax and > 0 and < 120)
+            Add(DiskLines, "Temperatura máxima registrada", $"{tmax:0} °C");
+        double read = Val("ReadErrorsUncorrected") ?? 0, write = Val("WriteErrorsUncorrected") ?? 0;
+        if (s["ReadErrorsUncorrected"] is not null || s["WriteErrorsUncorrected"] is not null)
+            Add(DiskLines, "Erros não corrigidos", read + write == 0 ? "Nenhum" : $"{read:0} de leitura · {write:0} de escrita");
     }
 
     private void LoadVolumes()

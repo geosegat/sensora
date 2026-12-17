@@ -20,6 +20,10 @@ public partial class MainWindow : Window
     private SensorService? _service;
     private bool _busy;
 
+    private TrayIcon? _tray;
+    private bool _exiting;      // true once the app is really closing, not just going to the tray
+    private bool _hintShown;
+
     private readonly Updater _updater = new();
     private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(4) };
 
@@ -48,8 +52,22 @@ public partial class MainWindow : Window
             _updateTimer.Tick += async (_, _) => await _updater.CheckAsync();
             _updateTimer.Start();
         };
+        Closing += (_, e) =>
+        {
+            // Closing the window keeps the Sensora in the tray, with the temperature on its icon.
+            if (_exiting || _tray is null) return;
+            e.Cancel = true;
+            Hide();
+            if (!_hintShown)
+            {
+                _hintShown = true;
+                _tray.ShowHint("O Sensora continua aberto",
+                    "A temperatura fica no ícone da bandeja. Para fechar de vez, clique nele com o botão direito e escolha Sair.");
+            }
+        };
         Closed += (_, _) =>
         {
+            _tray?.Dispose();
             _timer.Stop();
             _updateTimer.Stop();
             _service?.Dispose();
@@ -63,6 +81,7 @@ public partial class MainWindow : Window
     {
         if (_updater.State == UpdateState.Ready)
         {
+            _exiting = true;
             _updater.RestartNow();
             return;
         }
@@ -83,7 +102,10 @@ public partial class MainWindow : Window
             "Se preferir, ela é instalada sozinha quando você fechar o app.",
             "Reiniciar agora", "Depois");
         if (restart)
+        {
+            _exiting = true;
             _updater.RestartNow();
+        }
     }
 
     // ---------- in-app dialog ----------
@@ -166,7 +188,7 @@ public partial class MainWindow : Window
 
         // The sensor library only picks the driver up at start, so reopen the app.
         System.Diagnostics.Process.Start(Environment.ProcessPath!);
-        Application.Current.Shutdown();
+        ExitApp();
     }
 
     /// <summary>Reads the system and starts the sensors. Called by Program while the opening screen is up.</summary>
@@ -176,6 +198,7 @@ public partial class MainWindow : Window
         {
             (_info, _service) = await Task.Run(() => (SystemInfo.Load(), new SensorService()));
             BuildPages(_info);
+            StartTray();
             _timer.Tick += async (_, _) => await RefreshAsync();
             await RefreshAsync();
             _timer.Start();
@@ -269,6 +292,42 @@ public partial class MainWindow : Window
             UpdateCard(_categories[category], hw, rows, headline, caption);
             UpdateSummary(category, hw, headline);
         }
+        UpdateTray();
+    }
+
+    // ---------- tray ----------
+
+    private void StartTray()
+    {
+        _tray = new TrayIcon();
+        _tray.OpenRequested += ShowFromTray;
+        _tray.ExitRequested += ExitApp;
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void ExitApp()
+    {
+        _exiting = true;
+        Application.Current.Shutdown();
+    }
+
+    /// <summary>Processor temperature on the tray icon (graphics card if the processor has none); both in the tooltip.</summary>
+    private void UpdateTray()
+    {
+        if (_tray is null || _summary is null) return;
+        SummaryItem? cpu = _summary.Items.FirstOrDefault(i => i.Key == "cpu" && i.HasBar);
+        SummaryItem? gpu = _summary.Items.FirstOrDefault(i => i.Key == "gpu" && i.HasBar);
+        SummaryItem? shown = cpu ?? gpu;
+        var lines = new List<string> { "Sensora" };
+        if (cpu is not null) lines.Add($"Processador: {cpu.Display}");
+        if (gpu is not null) lines.Add($"Placa de vídeo: {gpu.Display}");
+        _tray.Update(shown?.Bar, shown?.Level ?? HeatLevel.None, string.Join("\n", lines));
     }
 
     private void UpdateCard(CategoryPage page, HardwareReading hw, List<(string Key, string Name, Reading Reading)> rows,

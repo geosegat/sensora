@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <!-- asInvoker: Program.cs asks for admin itself, so the installer and updater can start the exe without a prompt. -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The Fluent theme (ThemeMode) is flagged as experimental in some SDKs. -->
@@ -42,4 +43,8 @@
     <Resource Include="Assets\Icons\*.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 </Project>
