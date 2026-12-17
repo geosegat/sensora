@@ -615,7 +615,7 @@ public partial class MainWindow : Window
         var menu = (System.Windows.Controls.MenuItem)WidgetItemsHeader.Parent;
         foreach (var (key, label) in WidgetOption.All)
         {
-            var item = new System.Windows.Controls.MenuItem { Header = L.T(label), IsCheckable = true, Tag = key };
+            var item = new System.Windows.Controls.MenuItem { Header = L.T(label), IsCheckable = true, Tag = key, StaysOpenOnClick = true };
             item.Click += (_, _) => _options!.WidgetItems.First(w => w.Key == key).IsOn = item.IsChecked;
             _widgetItems.Add(item);
             menu.Items.Add(item);
