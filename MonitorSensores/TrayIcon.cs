@@ -18,11 +18,13 @@ public sealed class TrayIcon : IDisposable
 
     public event Action? OpenRequested;
     public event Action? ExitRequested;
+    public event Action? CheckUpdatesRequested;
 
     public TrayIcon()
     {
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Abrir o Sensora", null, (_, _) => OpenRequested?.Invoke());
+        menu.Items.Add("Procurar atualizações", null, (_, _) => CheckUpdatesRequested?.Invoke());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Sair", null, (_, _) => ExitRequested?.Invoke());
 

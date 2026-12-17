@@ -77,6 +77,8 @@ public partial class MainWindow : Window
 
     // ---------- updates ----------
 
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await _updater.CheckNowAsync();
+
     private async void UpdateButton_Click(object sender, RoutedEventArgs e)
     {
         if (_updater.State == UpdateState.Ready)
@@ -302,6 +304,11 @@ public partial class MainWindow : Window
         _tray = new TrayIcon();
         _tray.OpenRequested += ShowFromTray;
         _tray.ExitRequested += ExitApp;
+        _tray.CheckUpdatesRequested += async () =>
+        {
+            ShowFromTray();
+            await _updater.CheckNowAsync();
+        };
     }
 
     private void ShowFromTray()

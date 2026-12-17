@@ -65,6 +65,44 @@ public sealed class Updater : Observable
         }
     }
 
+    private bool _checking;
+    public bool IsChecking { get => _checking; private set { if (Set(ref _checking, value)) Notify(nameof(CheckText)); } }
+
+    private string _checkResult = "";
+    /// <summary>Answer to the last manual check, shown under the version number.</summary>
+    public string CheckResult { get => _checkResult; private set => Set(ref _checkResult, value); }
+
+    public string CheckText => IsChecking ? "Procurando…" : "Procurar atualizações";
+
+    /// <summary>The "Procurar atualizações" link: checks right away and says what it found.</summary>
+    public async Task CheckNowAsync()
+    {
+        if (IsChecking || State is UpdateState.Downloading or UpdateState.Ready) return;
+        if (!_manager.IsInstalled)
+        {
+            CheckResult = "Só funciona no Sensora instalado.";
+            return;
+        }
+
+        IsChecking = true;
+        CheckResult = "";
+        try
+        {
+            _pending = await _manager.CheckForUpdatesAsync();
+            Notify(nameof(NewVersion));
+            State = _pending is null ? UpdateState.Hidden : UpdateState.Available;
+            CheckResult = _pending is null ? "Você já tem a versão mais recente." : "";
+        }
+        catch (Exception)
+        {
+            CheckResult = "Não deu pra procurar. Confira a internet.";
+        }
+        finally
+        {
+            IsChecking = false;
+        }
+    }
+
     /// <summary>The button: download when an update is available, restart when it is ready.</summary>
     public async Task<bool> DownloadAsync()
     {

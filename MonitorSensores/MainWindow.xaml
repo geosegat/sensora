@@ -264,6 +264,23 @@
                     </ProgressBar.Style>
                 </ProgressBar>
                 <TextBlock Text="{Binding CurrentVersion, StringFormat=Versão {0}}" Style="{StaticResource Muted}" FontSize="12" Margin="4,8,0,0" />
+                <TextBlock FontSize="12" Margin="4,2,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding State}" Value="Hidden">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                    <Hyperlink Click="CheckUpdates_Click" TextDecorations="None"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}">
+                        <Run Text="{Binding CheckText, Mode=OneWay}" />
+                    </Hyperlink>
+                </TextBlock>
+                <TextBlock Text="{Binding CheckResult}" Style="{StaticResource Muted}" FontSize="12" Margin="4,2,0,0" TextWrapping="Wrap" />
             </StackPanel>
 
             <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
