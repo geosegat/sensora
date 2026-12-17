@@ -21,6 +21,10 @@ Fugue Icons (ícones das seções)
   Licença: Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/
   Versão 2x: https://github.com/chrisjbillington/fugue-2x-icons
 
+Ícone da placa-mãe (FatCow Farm-Fresh)
+  Autor: FatCow Web Hosting — https://www.fatcow.com/free-icons
+  Licença: Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/us/
+
 Ícone do Windows (seção Sistema)
   Autor: Kyo-Tux (Asher), pacote Aeon — https://icon-icons.com/pt/icone/janelas/284
   Licença: Free for commercial use — https://icon-icons.com/licenses/free-commercial

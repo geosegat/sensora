@@ -192,15 +192,15 @@
 
 <footer class="pad">
   <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a> · valores de temperatura na janela acima são ilustrativos</span>
-  <span>Ícones Fugue (Yusuke Kamiyamane, CC BY 3.0) e Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO</span>
+  <span>Ícones Fugue (Yusuke Kamiyamane, CC BY 3.0), FatCow (CC BY 3.0) e Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO</span>
 </footer>
 
 <script>
 {
   // ---------- Sidebar ----------
   const pages = [
-    ["clipboard-list", "Resumo"], ["windows", "Sistema"], ["processor-clock", "Processador"], ["memory", "Memória"],
-    ["processor", "Placa-mãe"], ["graphic-card", "Placa de vídeo"], ["drive", "Armazenamento"], ["disc", "Unidades ópticas"],
+    ["clipboard-list", "Resumo"], ["windows", "Sistema"], ["processor", "Processador"], ["memory", "Memória"],
+    ["motherboard", "Placa-mãe"], ["graphic-card", "Placa de vídeo"], ["drive", "Armazenamento"], ["disc", "Unidades ópticas"],
     ["speaker-volume", "Áudio"], ["mouse", "Periféricos"], ["network-ethernet", "Rede"],
   ];
   document.getElementById("side").innerHTML =
@@ -210,7 +210,7 @@
   // ---------- Summary, with example readings ----------
   const parts = [
     { icon: "windows", title: "Sistema operacional", name: "Windows 11 Pro · 24H2", detail: "Ligado há 3 h 12 min" },
-    { icon: "processor-clock", title: "Processador", name: "Intel Core i5-10600K", detail: "6 núcleos · 12 threads", t: 48 },
+    { icon: "processor", title: "Processador", name: "Intel Core i5-10600K", detail: "6 núcleos · 12 threads", t: 48 },
     { icon: "memory", title: "Memória", name: "16 GB DDR4", detail: "2667 MHz · 2 de 4 slots" },
     { icon: "graphic-card", title: "Placa de vídeo", name: "NVIDIA GeForce RTX 2060", detail: "6 GB · driver 32.0", t: 56, graph: true },
     { icon: "drive", title: "Armazenamento", name: "Kingston SSD 240 GB", detail: "SATA · SSD", t: 37, cls: "hide-sm" },
