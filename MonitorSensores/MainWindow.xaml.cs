@@ -236,7 +236,7 @@ public partial class MainWindow : Window
             refreshChanged: () => _timer.Interval = TimeSpan.FromSeconds(Settings.Current.RefreshSeconds),
             widgetChanged: SyncWidget,
             languageChanged: ChangeLanguage);
-        _pages.Add(_options);
+        BuildWidgetMenu();
 
         BuildSummary(info);
         Nav.SelectedIndex = 0;
@@ -492,7 +492,87 @@ public partial class MainWindow : Window
         _widget.Show();
     }
 
-    // ---------- options ----------
+    // ---------- top menu ----------
+
+    /// <summary>Ticks the choices in the menu that just opened, from the current settings.</summary>
+    private void Menu_Opened(object sender, RoutedEventArgs e)
+    {
+        var s = Settings.Current;
+        UnitC.IsChecked = s.Unit == TempUnit.Celsius;
+        UnitF.IsChecked = s.Unit == TempUnit.Fahrenheit;
+        ThemeSystem.IsChecked = s.Theme == "System";
+        ThemeLight.IsChecked = s.Theme == "Light";
+        ThemeDark.IsChecked = s.Theme == "Dark";
+        LangPt.IsChecked = s.Language == "pt";
+        LangEn.IsChecked = s.Language == "en";
+        Refresh1.IsChecked = s.RefreshSeconds == 1;
+        Refresh2.IsChecked = s.RefreshSeconds == 2;
+        Refresh5.IsChecked = s.RefreshSeconds == 5;
+        if (e.OriginalSource is System.Windows.Controls.MenuItem { Items.Count: > 0 } opened && opened.Items.Contains(AutostartItem))
+            _options?.SyncAutostart();
+        AutostartItem.IsChecked = s.StartWithWindows;
+        WidgetShowItem.IsChecked = s.WidgetOn;
+        WidgetTopItem.IsChecked = s.WidgetOnTop;
+        foreach (var item in _widgetItems) item.IsChecked = s.WidgetItems.Contains((string)item.Tag);
+    }
+
+    private readonly List<System.Windows.Controls.MenuItem> _widgetItems = [];
+
+    /// <summary>One tick per thing the widget can show, under "O que mostrar".</summary>
+    private void BuildWidgetMenu()
+    {
+        var menu = (System.Windows.Controls.MenuItem)WidgetItemsHeader.Parent;
+        foreach (var (key, label) in WidgetOption.All)
+        {
+            var item = new System.Windows.Controls.MenuItem { Header = L.T(label), IsCheckable = true, Tag = key };
+            item.Click += (_, _) => _options!.WidgetItems.First(w => w.Key == key).IsOn = item.IsChecked;
+            _widgetItems.Add(item);
+            menu.Items.Add(item);
+        }
+    }
+
+    private void Unit_Click(object sender, RoutedEventArgs e)
+    {
+        if ((string)((FrameworkElement)sender).Tag == "F") _options!.Fahrenheit = true; else _options!.Celsius = true;
+    }
+
+    private void Theme_Click(object sender, RoutedEventArgs e) =>
+        _options!.Theme = _options.Themes.First(t => t.Value == (string)((FrameworkElement)sender).Tag);
+
+    private void Language_Click(object sender, RoutedEventArgs e)
+    {
+        string lang = (string)((FrameworkElement)sender).Tag;
+        if (lang != Settings.Current.Language) ChangeLanguage(lang);
+    }
+
+    private void Refresh_Click(object sender, RoutedEventArgs e) =>
+        _options!.Interval = _options.Intervals.First(t => t.Value == (string)((FrameworkElement)sender).Tag);
+
+    private async void Autostart_Click(object sender, RoutedEventArgs e)
+    {
+        _options!.StartWithWindows = AutostartItem.IsChecked;
+        if (_options.HasAutostartNote)
+            await ShowDialogAsync("", L.T("Iniciar com o Windows"), _options.AutostartNote, "Ok");
+    }
+
+    private void WidgetShow_Click(object sender, RoutedEventArgs e) => _options!.WidgetOn = WidgetShowItem.IsChecked;
+    private void WidgetTop_Click(object sender, RoutedEventArgs e) => _options!.WidgetOnTop = WidgetTopItem.IsChecked;
+
+    private void HideWindow_Click(object sender, RoutedEventArgs e) => Close();
+    private void Exit_Click(object sender, RoutedEventArgs e) => ExitApp();
+
+    private static void OpenLink(string url) =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+
+    private void Versions_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl + "/releases");
+    private void GitHub_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl);
+
+    private async void About_Click(object sender, RoutedEventArgs e) =>
+        await ShowDialogAsync("", "Sensora " + _updater.CurrentVersion,
+            L.English
+                ? "Hardware and temperatures of your PC on one screen. Free and open source (MIT).\n\nSensors by LibreHardwareMonitor and PawnIO. Icons: Fugue (Yusuke Kamiyamane) and Kyo-Tux."
+                : "O hardware e as temperaturas do seu PC em uma tela só. Grátis e de código aberto (MIT).\n\nSensores via LibreHardwareMonitor e PawnIO. Ícones: Fugue (Yusuke Kamiyamane) e Kyo-Tux.",
+            "Ok");
 
     private async void ChangeLanguage(string language)
     {
@@ -507,20 +587,20 @@ public partial class MainWindow : Window
 
     private string ReportText() => Report.Build(_pages, _updater.CurrentVersion);
 
-    private void CopyReport_Click(object sender, RoutedEventArgs e)
+    private async void CopyReport_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             Clipboard.SetText(ReportText());
-            _options!.ReportNote = L.T("Copiado. É só colar onde quiser.");
+            await ShowDialogAsync("", L.T("Copiado"), L.T("Copiado. É só colar onde quiser."), "Ok");
         }
         catch (Exception ex)
         {
-            _options!.ReportNote = ex.Message;
+            await ShowDialogAsync("", L.T("Não deu pra copiar"), ex.Message, "Ok");
         }
     }
 
-    private void SaveReport_Click(object sender, RoutedEventArgs e)
+    private async void SaveReport_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
@@ -532,17 +612,20 @@ public partial class MainWindow : Window
         try
         {
             File.WriteAllText(dialog.FileName, ReportText(), new System.Text.UTF8Encoding(true));
-            _options!.ReportNote = L.T("Salvo em ") + dialog.FileName;
+            await ShowDialogAsync("", L.T("Salvo"), L.T("Salvo em ") + dialog.FileName, "Ok");
         }
         catch (Exception ex)
         {
-            _options!.ReportNote = ex.Message;
+            await ShowDialogAsync("", L.T("Não deu pra salvar"), ex.Message, "Ok");
         }
     }
 
-    private void Nav_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
     {
-        if (Nav.SelectedItem is OptionsPage options) options.SyncAutostart();
+        var mods = System.Windows.Input.Keyboard.Modifiers;
+        if (e.Key == System.Windows.Input.Key.S && mods == System.Windows.Input.ModifierKeys.Control) { SaveReport_Click(this, e); e.Handled = true; }
+        else if (e.Key == System.Windows.Input.Key.C && mods == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)) { CopyReport_Click(this, e); e.Handled = true; }
+        base.OnKeyDown(e);
     }
 
     // ---------- pages ----------

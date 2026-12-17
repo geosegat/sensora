@@ -21,6 +21,41 @@
             <Setter Property="Foreground" Value="{DynamicResource SectionBrush}" />
         </Style>
 
+        <!-- Top-level menu entries, compact like Speccy's menu bar; the menus themselves keep the Fluent look -->
+        <Style x:Key="TopMenuItem" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="Bd" Padding="10,4" CornerRadius="4" Background="Transparent">
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                            </Border>
+                            <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Margin="0,2,8,8" Padding="4" CornerRadius="6" BorderThickness="1"
+                                        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.35" Color="Black" />
+                                    </Border.Effect>
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" Grid.IsSharedSizeScope="True" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="Muted" TargetType="TextBlock">
             <Setter Property="Opacity" Value="0.65" />
         </Style>
@@ -241,90 +276,68 @@
             </ScrollViewer>
         </DataTemplate>
 
-        <!-- Options -->
-        <DataTemplate DataType="{x:Type local:OptionsPage}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="16,14,16,16">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <Image Source="{StaticResource Icon.options}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{local:T 'Geral'}" Style="{StaticResource SectionTitle}" />
-                    </StackPanel>
-                    <StackPanel Margin="24,0,0,16">
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="{local:T 'Idioma'}" Style="{StaticResource OptionLabel}" />
-                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" Width="200" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="{local:T 'Temperatura em'}" Style="{StaticResource OptionLabel}" />
-                            <RadioButton Content="Celsius (°C)" IsChecked="{Binding Celsius}" GroupName="Unit" Margin="0,0,16,0" MinWidth="0" />
-                            <RadioButton Content="Fahrenheit (°F)" IsChecked="{Binding Fahrenheit}" GroupName="Unit" MinWidth="0" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="{local:T 'Tema'}" Style="{StaticResource OptionLabel}" />
-                            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="200" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="{local:T 'Atualizar as leituras'}" Style="{StaticResource OptionLabel}" />
-                            <ComboBox ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}" Width="200" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="{local:T 'Iniciar com o Windows'}" Style="{StaticResource OptionLabel}" />
-                            <CheckBox IsChecked="{Binding StartWithWindows}" MinWidth="0">
-                                <TextBlock Text="{local:T 'Abre escondido na bandeja ao ligar o PC'}" />
-                            </CheckBox>
-                        </StackPanel>
-                        <TextBlock Text="{Binding AutostartNote}" Foreground="#E0A000" TextWrapping="Wrap" Margin="190,2,0,0"
-                                   Visibility="{Binding HasAutostartNote, Converter={StaticResource BoolToVisibility}}" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <Image Source="{StaticResource Icon.widget}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="Widget" Style="{StaticResource SectionTitle}" />
-                    </StackPanel>
-                    <StackPanel Margin="24,0,0,16">
-                        <TextBlock Text="{local:T 'Uma janelinha no canto da tela com as temperaturas. Arraste para mudar de lugar; clique com o botão direito para as opções.'}"
-                                   Style="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,0,6" />
-                        <CheckBox IsChecked="{Binding WidgetOn}" Content="{local:T 'Mostrar o widget na tela'}" Margin="0,2" MinWidth="0" />
-                        <CheckBox IsChecked="{Binding WidgetOnTop}" Content="{local:T 'Sempre por cima das janelas'}" Margin="0,2" MinWidth="0" />
-                        <TextBlock Text="{local:T 'O que mostrar'}" Style="{StaticResource Muted}" Margin="0,8,0,2" />
-                        <ItemsControl ItemsSource="{Binding WidgetItems}" Margin="0,0,0,0">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><UniformGrid Columns="2" HorizontalAlignment="Left" Width="560" /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type local:WidgetOption}">
-                                    <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Label}" Margin="0,1" MinWidth="0" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                        <Image Source="{StaticResource Icon.summary}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{local:T 'Informações do PC'}" Style="{StaticResource SectionTitle}" />
-                    </StackPanel>
-                    <StackPanel Margin="24,0,0,16">
-                        <TextBlock Text="{local:T 'Tudo o que o Sensora mostra, em texto, para guardar ou mandar num fórum, no Discord ou para a assistência técnica.'}"
-                                   Style="{StaticResource Muted}" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,0,8" />
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="{local:T 'Copiar'}" Click="CopyReport_Click" Padding="14,5" Margin="0,0,8,0" />
-                            <Button Content="{local:T 'Salvar em arquivo…'}" Click="SaveReport_Click" Padding="14,5" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding ReportNote}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                    </StackPanel>
-                </StackPanel>
-            </ScrollViewer>
-        </DataTemplate>
     </Window.Resources>
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="190" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
+        <!-- Menu bar like Speccy's File / View / Help. Check marks are refreshed each time a menu opens (Menu_Opened). -->
+        <Menu x:Name="TopMenu" Grid.ColumnSpan="2" Margin="6,2,0,0" Padding="0" Background="Transparent" FontSize="12.5"
+              MenuItem.SubmenuOpened="Menu_Opened">
+            <MenuItem Header="{local:T 'Arquivo'}" Style="{StaticResource TopMenuItem}">
+                <MenuItem Header="{local:T 'Copiar informações do PC'}" Click="CopyReport_Click" InputGestureText="Ctrl+Shift+C" />
+                <MenuItem Header="{local:T 'Salvar informações do PC…'}" Click="SaveReport_Click" InputGestureText="Ctrl+S" />
+                <Separator />
+                <MenuItem Header="{local:T 'Fechar a janela (continua na bandeja)'}" Click="HideWindow_Click" />
+                <MenuItem Header="{local:T 'Sair do Sensora'}" Click="Exit_Click" />
+            </MenuItem>
+            <MenuItem Header="{local:T 'Opções'}" Style="{StaticResource TopMenuItem}">
+                <MenuItem Header="{local:T 'Temperatura'}">
+                    <MenuItem x:Name="UnitC" Header="Celsius (°C)" IsCheckable="True" Click="Unit_Click" Tag="C" />
+                    <MenuItem x:Name="UnitF" Header="Fahrenheit (°F)" IsCheckable="True" Click="Unit_Click" Tag="F" />
+                </MenuItem>
+                <MenuItem Header="{local:T 'Tema'}">
+                    <MenuItem x:Name="ThemeSystem" Header="{local:T 'Igual ao Windows'}" IsCheckable="True" Click="Theme_Click" Tag="System" />
+                    <MenuItem x:Name="ThemeLight" Header="{local:T 'Claro'}" IsCheckable="True" Click="Theme_Click" Tag="Light" />
+                    <MenuItem x:Name="ThemeDark" Header="{local:T 'Escuro'}" IsCheckable="True" Click="Theme_Click" Tag="Dark" />
+                </MenuItem>
+                <MenuItem Header="{local:T 'Idioma'}">
+                    <MenuItem x:Name="LangPt" Header="Português" IsCheckable="True" Click="Language_Click" Tag="pt" />
+                    <MenuItem x:Name="LangEn" Header="English" IsCheckable="True" Click="Language_Click" Tag="en" />
+                </MenuItem>
+                <MenuItem Header="{local:T 'Atualizar as leituras'}">
+                    <MenuItem x:Name="Refresh1" Header="{local:T 'A cada 1 segundo'}" IsCheckable="True" Click="Refresh_Click" Tag="1" />
+                    <MenuItem x:Name="Refresh2" Header="{local:T 'A cada 2 segundos'}" IsCheckable="True" Click="Refresh_Click" Tag="2" />
+                    <MenuItem x:Name="Refresh5" Header="{local:T 'A cada 5 segundos'}" IsCheckable="True" Click="Refresh_Click" Tag="5" />
+                </MenuItem>
+                <Separator />
+                <MenuItem x:Name="AutostartItem" Header="{local:T 'Iniciar com o Windows'}" IsCheckable="True" Click="Autostart_Click"
+                          ToolTip="{local:T 'Abre escondido na bandeja ao ligar o PC'}" />
+            </MenuItem>
+            <MenuItem Header="Widget" Style="{StaticResource TopMenuItem}">
+                <MenuItem x:Name="WidgetShowItem" Header="{local:T 'Mostrar o widget na tela'}" IsCheckable="True" Click="WidgetShow_Click" />
+                <MenuItem x:Name="WidgetTopItem" Header="{local:T 'Sempre por cima das janelas'}" IsCheckable="True" Click="WidgetTop_Click" />
+                <Separator />
+                <MenuItem x:Name="WidgetItemsHeader" Header="{local:T 'O que mostrar'}" IsEnabled="False" />
+            </MenuItem>
+            <MenuItem Header="{local:T 'Ajuda'}" Style="{StaticResource TopMenuItem}">
+                <MenuItem Header="{local:T 'Procurar atualizações'}" Click="CheckUpdates_Click" />
+                <MenuItem Header="{local:T 'Novidades de cada versão'}" Click="Versions_Click" />
+                <MenuItem Header="{local:T 'Código no GitHub'}" Click="GitHub_Click" />
+                <Separator />
+                <MenuItem Header="{local:T 'Sobre o Sensora'}" Click="About_Click" />
+            </MenuItem>
+        </Menu>
+
         <!-- Side menu -->
-        <DockPanel Margin="8,10,6,10">
+        <DockPanel Grid.Row="1" Margin="8,6,6,10">
 
             <!-- Update corner: hidden until a new version exists; the user decides when to download and restart -->
             <StackPanel x:Name="UpdatePanel" DockPanel.Dock="Bottom" Margin="4,8,4,0">
@@ -377,8 +390,7 @@
                 <TextBlock Text="{Binding CheckResult}" Style="{StaticResource Muted}" FontSize="11.5" Margin="4,2,0,0" TextWrapping="Wrap" />
             </StackPanel>
 
-            <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     SelectionChanged="Nav_SelectionChanged">
+            <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                         <Setter Property="MinHeight" Value="0" />
@@ -403,7 +415,7 @@
         </DockPanel>
 
         <!-- One content panel, like Speccy's right pane -->
-        <Grid Grid.Column="1" Margin="0,10,10,10">
+        <Grid Grid.Row="1" Grid.Column="1" Margin="0,6,10,10">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -425,7 +437,7 @@
 
 
         <!-- In-app dialog: dims the window and shows a card with up to two buttons (see ShowDialogAsync) -->
-        <Grid x:Name="DialogLayer" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#99000000">
+        <Grid x:Name="DialogLayer" Grid.RowSpan="2" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#99000000">
             <Border x:Name="DialogCard" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center"
                     CornerRadius="10" BorderThickness="1" Padding="22,20,22,18"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
