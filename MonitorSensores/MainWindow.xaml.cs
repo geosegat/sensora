@@ -610,12 +610,48 @@ public partial class MainWindow : Window
         foreach (var item in _widgetItems) item.IsChecked = s.WidgetItems.Contains((string)item.Tag);
     }
 
+    private readonly HashSet<UIElement> _noSlide = [];
+    private static readonly System.Windows.Media.Animation.DoubleAnimation Still = MakeStill();
+
+    private static System.Windows.Media.Animation.DoubleAnimation MakeStill()
+    {
+        var still = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.Zero);
+        still.Freeze();
+        return still;
+    }
+
     private void MenuItem_Loaded(object sender, RoutedEventArgs e)
     {
         var item = (System.Windows.Controls.MenuItem)sender;
         item.ApplyTemplate();
         if (item.Template?.FindName("PART_Popup", item) is System.Windows.Controls.Primitives.Popup popup)
             popup.PopupAnimation = System.Windows.Controls.Primitives.PopupAnimation.None;
+        // The Fluent theme also slides a submenu down 90 px when it opens (a storyboard in its template).
+        // The theme's transform is frozen, so the storyboard would animate a copy; give the submenu its own
+        // transform and cancel the slide as soon as it starts, so the submenu just appears in place.
+        if (item.Template?.FindName("SubmenuBorder", item) is UIElement border
+            && border.RenderTransform is TranslateTransform && _noSlide.Add(border))
+        {
+            var slide = new TranslateTransform();
+            border.RenderTransform = slide;
+            item.SubmenuOpened += (_, e) =>
+            {
+                if (e.OriginalSource != item) return;
+                int frames = 0;
+                void Cancel(object? s, EventArgs a)
+                {
+                    if (slide.HasAnimatedProperties)
+                    {
+                        // The theme's storyboard can't be removed from here, but it can be replaced by an instant one
+                        slide.BeginAnimation(TranslateTransform.YProperty, Still, System.Windows.Media.Animation.HandoffBehavior.SnapshotAndReplace);
+                        CompositionTarget.Rendering -= Cancel;
+                    }
+                    else if (++frames >= 30) CompositionTarget.Rendering -= Cancel;
+                }
+                Cancel(null, EventArgs.Empty);
+                CompositionTarget.Rendering += Cancel;
+            };
+        }
     }
 
     private readonly List<System.Windows.Controls.MenuItem> _widgetItems = [];
