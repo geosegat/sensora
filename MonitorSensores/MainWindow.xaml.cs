@@ -48,20 +48,14 @@ public partial class MainWindow : Window
         Nav.ItemsSource = _pages;
         UpdatePanel.DataContext = _updater;
 
-        bool admin = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
-            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
-        if (!admin)
+        if (!IsAdmin)
         {
             ShowWarning(L.English
                 ? "Sensora is running without administrator rights, so some temperatures don't show. Close it and open it again, accepting the Windows prompt."
                 : "O Sensora está aberto sem permissão de administrador, então algumas temperaturas não aparecem. " +
                   "Feche e abra de novo, aceitando o aviso do Windows.");
         }
-        else if (!SensorService.IsPawnIoInstalled())
-        {
-            ShowWarning(L.T("Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece."));
-            PawnIoButton.Visibility = File.Exists(PawnIoSetupPath) ? Visibility.Visible : Visibility.Collapsed;
-        }
+        // A missing PawnIO is installed by LoadAsync, before the sensors start.
 
         Loaded += async (_, _) =>
         {
@@ -182,15 +176,35 @@ public partial class MainWindow : Window
 
     private static string PawnIoSetupPath => System.IO.Path.Combine(AppContext.BaseDirectory, "PawnIO_setup.exe");
 
+    private static bool IsAdmin =>
+        new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
+            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+
+    /// <summary>
+    /// Installs PawnIO quietly when it is missing, while the opening screen is up. It must run before the
+    /// sensors start: the sensor library only picks the driver up then. If it fails, the warning offers the button.
+    /// </summary>
+    private async Task EnsurePawnIoAsync()
+    {
+        if (!IsAdmin || SensorService.IsPawnIoInstalled()) return;
+        bool hasSetup = File.Exists(PawnIoSetupPath);
+        if (hasSetup)
+        {
+            try { await SensorService.InstallPawnIoAsync(PawnIoSetupPath); }
+            catch { /* the button below lets the user try again */ }
+            if (SensorService.IsPawnIoInstalled()) return;
+        }
+        ShowWarning(L.T("Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece."));
+        PawnIoButton.Visibility = hasSetup ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private async void PawnIoButton_Click(object sender, RoutedEventArgs e)
     {
         PawnIoButton.IsEnabled = false;
         WarningText.Text = L.T("Instalando o PawnIO…");
         try
         {
-            // The app already runs as administrator, so the driver installer needs no extra prompt.
-            using var setup = System.Diagnostics.Process.Start(PawnIoSetupPath, "-install -silent");
-            await setup!.WaitForExitAsync();
+            await SensorService.InstallPawnIoAsync(PawnIoSetupPath);
         }
         catch (Exception ex)
         {
@@ -215,6 +229,7 @@ public partial class MainWindow : Window
     {
         try
         {
+            await EnsurePawnIoAsync();
             (_info, _service) = await Task.Run(() => (SystemInfo.Load(), new SensorService()));
             BuildPages(_info);
             StartTray();

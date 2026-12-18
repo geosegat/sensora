@@ -57,6 +57,22 @@ public sealed class SensorService : IDisposable
         return key is not null;
     }
 
+    /// <summary>
+    /// Runs the official PawnIO installer with no window. The app already runs as administrator,
+    /// so there is no extra Windows prompt. Gives up after two minutes.
+    /// </summary>
+    public static async Task InstallPawnIoAsync(string setupPath)
+    {
+        using var setup = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(setupPath, "-install -silent")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        })!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        try { await setup.WaitForExitAsync(timeout.Token); }
+        catch (OperationCanceledException) { }
+    }
+
     public void Dispose()
     {
         lock (_gate)
