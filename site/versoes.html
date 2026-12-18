@@ -99,6 +99,16 @@
 {
   const versions = [
     {
+      v: "1.4.5", date: "18/12/2026",
+      title: "Driver de temperatura instalado sozinho",
+      why: "Em PCs sem o driver PawnIO, a temperatura do processador e da placa-mãe só aparecia depois de clicar em \"Instalar driver\".",
+      changes: [
+        "Ao abrir, o Sensora instala o <b>PawnIO</b> sozinho se ele faltar, sem janela e sem aviso extra do Windows.",
+        "As temperaturas já aparecem na primeira abertura, sem precisar reabrir o app.",
+        "Se a instalação falhar, o aviso com o botão <b>Instalar driver</b> continua aparecendo.",
+      ],
+    },
+    {
       v: "1.4.4", date: "17/12/2026",
       title: "Submenus abrem sem deslizar",
       why: "Submenus como Temperatura e Tema ainda desciam com uma animação curta, que parecia travada.",
