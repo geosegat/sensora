@@ -1,0 +1,154 @@
+# Gera e publica uma versão do Sensora no GitHub Releases.
+#
+# Como usar:
+#   git tag v1.4.6 && git push origin v1.4.6      -> gera e publica a 1.4.6
+#   Actions > Release > Run workflow              -> o mesmo pela página do GitHub; com "Só testar" marcado,
+#                                                    gera tudo mas não publica (os arquivos ficam no run)
+#
+# Assinatura (SignPath Foundation): desligada até o SignPath aprovar o projeto. Para ligar, crie em
+# Settings > Secrets and variables > Actions:
+#   secret   SIGNPATH_API_TOKEN
+#   variable SIGNPATH_ORGANIZATION_ID
+# Com eles, o Sensora.exe e o instalador saem assinados.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão (ex.: 1.4.6)'
+        required: true
+      dry_run:
+        description: 'Só testar: gera tudo, mas não publica'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write    # publicar a release
+  actions: read      # o SignPath lê os arquivos enviados ao run
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VELOPACK_VERSION: 1.2.161     # igual ao pacote Velopack em MonitorSensores.csproj
+  PAWNIO_VERSION: 2.2.0
+  SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versão
+        id: v
+        run: |
+          $v = if ('${{ github.event_name }}' -eq 'push') { '${{ github.ref_name }}'.TrimStart('v') } else { '${{ inputs.version }}' }
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Versão inválida: $v" }
+          $publish = '${{ github.event_name }}' -eq 'push' -or '${{ inputs.dry_run }}' -ne 'true'
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "publish=$($publish.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "Versão $v, publicar: $publish, assinar: $env:SIGN"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Instalar o vpk
+        run: dotnet tool install -g vpk --version $env:VELOPACK_VERSION
+
+      # O instalador oficial do PawnIO vai junto do app (installer/deps fica fora do Git).
+      - name: Baixar o PawnIO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $env:PAWNIO_VERSION -R namazso/PawnIO.Setup -p PawnIO_setup.exe -D installer/deps
+          $sig = Get-AuthenticodeSignature installer/deps/PawnIO_setup.exe
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=namazso\.eu') {
+            throw "Assinatura do PawnIO_setup.exe inesperada: $($sig.Status) $($sig.SignerCertificate.Subject)"
+          }
+
+      - name: Compilar
+        run: |
+          dotnet publish MonitorSensores/MonitorSensores.csproj -c Release -r win-x64 --self-contained true `
+            -p:Version=${{ steps.v.outputs.version }} -o publish/Sensora -nologo
+
+      # ---------- Assinatura do app (só com o SignPath ligado) ----------
+      - name: Enviar o app para assinar
+        if: env.SIGN == 'true'
+        id: app_unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unsigned
+          path: publish/Sensora/Sensora.exe
+
+      - name: Assinar o app (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: sensora
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.app_unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: publish/Sensora
+
+      # ---------- Pacotes ----------
+      - name: Baixar a versão anterior (para o pacote delta)
+        run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }} -o installer/releases
+
+      - name: Gerar instalador e pacotes
+        run: |
+          vpk pack --packId Sensora --packVersion ${{ steps.v.outputs.version }} --packDir publish/Sensora `
+            --mainExe Sensora.exe --packTitle Sensora --packAuthors Sensora `
+            --icon MonitorSensores/Assets/Sensora.ico --splashImage MonitorSensores/Assets/Sensora-256.png `
+            --outputDir installer/releases
+
+      # ---------- Assinatura do instalador (só com o SignPath ligado) ----------
+      - name: Enviar o instalador para assinar
+        if: env.SIGN == 'true'
+        id: setup_unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-unsigned
+          path: installer/releases/Sensora-win-Setup.exe
+
+      - name: Assinar o instalador (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: sensora
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.setup_unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: installer/releases
+
+      # ---------- Publicar ou guardar ----------
+      - name: Guardar os arquivos no run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sensora-${{ steps.v.outputs.version }}
+          path: |
+            installer/releases/Sensora-win-Setup.exe
+            installer/releases/Sensora-${{ steps.v.outputs.version }}-*.nupkg
+            installer/releases/releases.win.json
+
+      - name: Publicar no GitHub Releases
+        if: steps.v.outputs.publish == 'true'
+        run: |
+          vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }} `
+            -o installer/releases --publish --releaseName "Sensora ${{ steps.v.outputs.version }}" `
+            --tag v${{ steps.v.outputs.version }}
