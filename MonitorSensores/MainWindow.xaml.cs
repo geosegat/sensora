@@ -845,7 +845,7 @@ public partial class MainWindow : Window
 /// <summary>Green / amber / red for temperatures; the theme's accent colour for everything else.</summary>
 public sealed class LevelToBrushConverter : IValueConverter
 {
-    private static readonly Brush Ok = Freeze(new SolidColorBrush(Color.FromRgb(0xE8, 0xC4, 0x10)));
+    private static Brush Ok => Appearance.HeatOk;
     private static readonly Brush Warm = Freeze(new SolidColorBrush(Color.FromRgb(0xE0, 0x8E, 0x00)));
     private static readonly Brush Hot = Freeze(new SolidColorBrush(Color.FromRgb(0xD1, 0x34, 0x38)));
 

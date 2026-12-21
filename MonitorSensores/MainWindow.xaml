@@ -6,6 +6,7 @@
         Icon="/Assets/Sensora.ico"
         Width="960" Height="660" MinWidth="680" MinHeight="400"
         FontSize="12.5"
+        Background="{DynamicResource WindowBackground}"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
@@ -272,11 +273,11 @@
                             <UniformGrid Columns="3">
                                 <StackPanel>
                                     <TextBlock Text="Download" Style="{StaticResource Muted}" />
-                                    <TextBlock Text="{Binding Download}" FontSize="20" FontWeight="SemiBold" Foreground="#E8C410" />
+                                    <TextBlock Text="{Binding Download}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource HeatOkBrush}" />
                                 </StackPanel>
                                 <StackPanel>
                                     <TextBlock Text="Upload" Style="{StaticResource Muted}" />
-                                    <TextBlock Text="{Binding Upload}" FontSize="20" FontWeight="SemiBold" Foreground="#E8C410" />
+                                    <TextBlock Text="{Binding Upload}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource HeatOkBrush}" />
                                 </StackPanel>
                                 <StackPanel>
                                     <TextBlock Text="{local:T 'Latência (ping)'}" Style="{StaticResource Muted}" />

@@ -24,7 +24,39 @@ public static class Appearance
             ? System.Windows.Media.Color.FromRgb(0x74, 0xB8, 0xEA)
             : System.Windows.Media.Color.FromRgb(0x1A, 0x6B, 0xB0));
         brush.Freeze();
-        Application.Current.Resources["SectionBrush"] = brush;
+        var res = Application.Current.Resources;
+        res["SectionBrush"] = brush;
+
+        // Fluent's light theme is a near-white #F3F3F3 window with a white panel: too bright. Light mode gets
+        // a soft grey window and a slightly lighter panel; dark keeps Fluent's own colours.
+        foreach (var (key, color) in LightOverrides)
+        {
+            if (dark) res.Remove(key);
+            else res[key] = Frozen(color);
+        }
+        // The "normal" temperature yellow is unreadable on a light panel; a darker gold there.
+        HeatOk.Color = dark ? Color(0xE8, 0xC4, 0x10) : Color(0x9C, 0x7A, 0x00);
+        res["HeatOkBrush"] = HeatOk;
+    }
+
+    /// <summary>Shared by the temperature colours and the speed test; changes colour with the theme.</summary>
+    public static readonly System.Windows.Media.SolidColorBrush HeatOk = new(Color(0xE8, 0xC4, 0x10));
+
+    private static readonly (string Key, System.Windows.Media.Color Color)[] LightOverrides =
+    [
+        ("WindowBackground", Color(0xDD, 0xE0, 0xE5)),
+        ("ApplicationBackgroundBrush", Color(0xDD, 0xE0, 0xE5)),
+        ("CardBackgroundFillColorDefaultBrush", Color(0xEA, 0xEC, 0xEF)),
+        ("SolidBackgroundFillColorBaseBrush", Color(0xEA, 0xEC, 0xEF)),
+    ];
+
+    private static System.Windows.Media.Color Color(byte r, byte g, byte b) => System.Windows.Media.Color.FromRgb(r, g, b);
+
+    private static System.Windows.Media.SolidColorBrush Frozen(System.Windows.Media.Color c)
+    {
+        var b = new System.Windows.Media.SolidColorBrush(c);
+        b.Freeze();
+        return b;
     }
 #pragma warning restore WPF0001
 
