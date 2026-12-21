@@ -7,8 +7,7 @@ Hardware e temperaturas do seu PC, em uma tela só. Windows 10 e 11, 64 bits, gr
 ## Pastas
 
 - `MonitorSensores/`: o app (C#, WPF, .NET 10).
-- `.github/workflows/release.yml`: gera e publica a versão no GitHub Releases quando uma tag `v*` é enviada. Ex.: `git tag v1.4.6` e `git push origin v1.4.6`.
-- `installer/release.ps1`: o mesmo, rodando no próprio PC (Velopack). Ex.: `.\installer\release.ps1 -Version 1.0.4 -Upload`.
+- `installer/release.ps1`: gera o instalador e publica a versão no GitHub Releases (Velopack). Ex.: `.\installer\release.ps1 -Version 1.0.4 -Upload`.
 - `site/`: a página de download (HTML estático, sem build).
 
 ## Rodar a partir do código
@@ -23,4 +22,4 @@ O app pede permissão de administrador para ler os sensores.
 
 ## Licença
 
-Código sob a [licença MIT](LICENSE). Assinatura de código: veja a [política de assinatura](CODE_SIGNING_POLICY.md). Contribuições são bem-vindas: faça um fork e abra um pull request. Os ícones mantêm as licenças deles (veja `installer/THIRD-PARTY.txt`).
+Código sob a [licença MIT](LICENSE). Contribuições são bem-vindas: faça um fork e abra um pull request. Os ícones mantêm as licenças deles (veja `installer/THIRD-PARTY.txt`).
