@@ -14,7 +14,7 @@ namespace MonitorSensores;
 public sealed class UsageCounter : IDisposable
 {
     /// <summary>The site's address plus /api/sinal. While empty, nothing is asked and nothing is sent.</summary>
-    private const string Endpoint = "";
+    private const string Endpoint = "https://sensoraspec.netlify.app/api/sinal";
 
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMinutes(10) };
