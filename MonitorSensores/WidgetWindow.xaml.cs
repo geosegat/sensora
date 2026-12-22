@@ -102,10 +102,8 @@ public partial class WidgetWindow : Window
 
         // The card fades with the chosen background; once it is see-through the text gets a dark outline,
         // so it stays readable over a bright game, like Discord's overlay.
-        byte alpha = (byte)Math.Round(s.WidgetBackground / 100.0 * 255);
-        Card.Background = new SolidColorBrush(Color.FromArgb(alpha, 0x14, 0x16, 0x19));
         bool solid = s.WidgetBackground >= 60;
-        Card.BorderBrush = solid ? CardBorder : Brushes.Transparent;
+        PaintCard(Card.IsMouseOver);
         Card.Effect = solid ? _cardShadow : null;
         Body.Effect = solid ? null : TextOutline;
         Resources["WidgetLabel"] = solid ? LabelOnCard : LabelOnGame;
@@ -122,6 +120,24 @@ public partial class WidgetWindow : Window
         }
         EmptyText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    /// <summary>
+    /// Outside game mode the whole card can be dragged. Windows sends clicks on fully transparent pixels to the
+    /// window behind, so the background never goes below alpha 1 (invisible, but clickable), and under the mouse
+    /// the card shows itself, so it is clear where to grab it.
+    /// </summary>
+    private void PaintCard(bool hover)
+    {
+        var s = Settings.Current;
+        hover &= !s.WidgetGameMode;
+        int alpha = (int)Math.Round(s.WidgetBackground / 100.0 * 255);
+        if (!s.WidgetGameMode) alpha = Math.Max(alpha, hover ? 0x80 : 1);
+        Card.Background = new SolidColorBrush(Color.FromArgb((byte)alpha, 0x14, 0x16, 0x19));
+        Card.BorderBrush = hover ? CardBorderHover : s.WidgetBackground >= 60 ? CardBorder : Brushes.Transparent;
+    }
+
+    private void Card_MouseEnter(object sender, MouseEventArgs e) => PaintCard(true);
+    private void Card_MouseLeave(object sender, MouseEventArgs e) => PaintCard(false);
 
     private static string ShortLabel(string key, string label) => key switch
     {
@@ -199,6 +215,7 @@ public partial class WidgetWindow : Window
     private static readonly Brush LabelOnCard = FrozenBrush(Color.FromRgb(0xAE, 0xB4, 0xBD));
     private static readonly Brush LabelOnGame = FrozenBrush(Color.FromRgb(0xF2, 0xF3, 0xF5));
     private static readonly Brush CardBorder = FrozenBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
+    private static readonly Brush CardBorderHover = FrozenBrush(Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF));
     private static readonly System.Windows.Media.Effects.DropShadowEffect TextOutline = FrozenEffect(
         new() { BlurRadius = 2.5, ShadowDepth = 0, Opacity = 1, Color = Colors.Black, RenderingBias = System.Windows.Media.Effects.RenderingBias.Performance });
     private System.Windows.Media.Effects.Effect? _cardShadow;

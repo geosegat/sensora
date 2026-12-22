@@ -9,12 +9,13 @@
     <!-- Small card for a corner of the screen: drag to move, right-click for its menu -->
     <Border x:Name="Card" Width="210" CornerRadius="10" Padding="12,10,12,12" Margin="8"
             Background="#E6141619" BorderBrush="#33FFFFFF" BorderThickness="1"
-            MouseLeftButtonDown="Card_MouseLeftButtonDown">
+            Cursor="SizeAll" MouseLeftButtonDown="Card_MouseLeftButtonDown"
+            MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave">
         <Border.Effect>
             <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.4" Color="Black" />
         </Border.Effect>
         <Border.ContextMenu>
-            <ContextMenu>
+            <ContextMenu Cursor="Arrow">
                 <MenuItem x:Name="OpenItem" Click="Open_Click" />
                 <MenuItem x:Name="OnTopItem" IsCheckable="True" Click="OnTop_Click" />
                 <MenuItem x:Name="GameItem" IsCheckable="True" Click="Game_Click" />
