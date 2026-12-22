@@ -2,6 +2,15 @@
 // o app mostra a entrada depois de atualizar (WhatsNew.cs), e o installer/release.ps1 só publica a versão que estiver no topo.
 const sensoraVersions = [
   {
+    v: "1.7.1", date: "22/12/2026",
+    title: "Widget legível em qualquer fundo",
+    why: "Com o fundo transparente, o texto branco sumia em cima de uma janela ou cena clara.",
+    changes: [
+      "As letras e os números do widget ganharam um <b>contorno escuro</b>, no cartão e nas linhas do modo jogo.",
+      "Ele aparece com o fundo <b>Quase transparente</b> ou <b>Transparente</b>. Nos fundos mais sólidos, nada muda.",
+    ],
+  },
+  {
     v: "1.7.0", date: "22/12/2026",
     title: "Modo jogo em linhas e tela de novidades",
     why: "Pra ocupar menos espaço em cima do jogo e pra você saber o que mudou depois de atualizar.",
