@@ -119,11 +119,12 @@ public partial class WidgetWindow : Window
         GameItem.IsChecked = s.WidgetGameMode;
 
         // The card fades with the chosen background; once it is see-through the text gets a dark outline,
-        // so it stays readable over a bright game, like Discord's overlay.
+        // so it stays readable over any game or a white window, like Discord's overlay.
         bool solid = s.WidgetBackground >= 60;
         PaintCard(Card.IsMouseOver);
         Card.Effect = solid ? _cardShadow : null;
         Body.Effect = solid ? null : TextOutline;
+        Resources["WidgetOutline"] = solid ? null : Outline;
         Resources["WidgetLabel"] = solid ? LabelOnCard : LabelOnGame;
         Header.Visibility = s.WidgetGameMode ? Visibility.Collapsed : Visibility.Visible;
         SetClickThrough(s.WidgetGameMode);
@@ -238,6 +239,7 @@ public partial class WidgetWindow : Window
 
     private static readonly Brush LabelOnCard = FrozenBrush(Color.FromRgb(0xAE, 0xB4, 0xBD));
     private static readonly Brush LabelOnGame = FrozenBrush(Color.FromRgb(0xF2, 0xF3, 0xF5));
+    private static readonly Brush Outline = FrozenBrush(Color.FromArgb(0xE6, 0, 0, 0));
     private static readonly Brush CardBorder = FrozenBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF));
     private static readonly Brush CardBorderHover = FrozenBrush(Color.FromArgb(0x80, 0xFF, 0xFF, 0xFF));
     private static readonly System.Windows.Media.Effects.DropShadowEffect TextOutline = FrozenEffect(
