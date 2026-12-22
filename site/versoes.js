@@ -2,6 +2,16 @@
 // e o installer/release.ps1 só publica a versão que estiver no topo.
 const sensoraVersions = [
   {
+    v: "1.6.1", date: "22/12/2026",
+    title: "Widget mais fácil de arrastar",
+    why: "Com o fundo transparente, só dava pra mover o widget acertando as letras ou as barrinhas.",
+    changes: [
+      "Com o modo jogo desligado, dá pra arrastar o widget clicando em <b>qualquer ponto do cartão</b>, mesmo com o fundo transparente.",
+      "Ao passar o mouse, o cartão <b>aparece com uma borda</b> e o cursor vira o de mover.",
+      "No <b>modo jogo</b> nada muda: o mouse continua passando direto pro jogo.",
+    ],
+  },
+  {
     v: "1.6.0", date: "22/12/2026",
     title: "FPS no widget",
     why: "Pra ver o FPS junto com as temperaturas, sem abrir outro programa.",
