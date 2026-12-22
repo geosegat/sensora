@@ -59,6 +59,24 @@ public sealed class WidgetRow(string key, string label) : Observable
     }
 }
 
+/// <summary>A line of the game mode look: a part's name, then its temperature and usage (either can be missing).</summary>
+public sealed record WidgetLine(string Label, WidgetRow? First, WidgetRow? Second)
+{
+    /// <summary>Groups the chosen values by part, in the order they were chosen, temperatures and usages each in their column.</summary>
+    public static List<WidgetLine> From(IReadOnlyCollection<WidgetRow> rows)
+    {
+        bool anyTemp = rows.Any(r => r.Key.EndsWith("-temp"));
+        return rows.GroupBy(r => r.Key.Split('-')[0]).Select(part =>
+        {
+            WidgetRow? temp = part.FirstOrDefault(r => r.Key.EndsWith("-temp"));
+            WidgetRow? other = part.FirstOrDefault(r => !r.Key.EndsWith("-temp"));
+            string label = part.Key == "disk" ? (L.English ? "DISK" : "DISCO") : part.Key.ToUpperInvariant();
+            // FPS stands alone, so it goes in the first column that has numbers.
+            return part.Key == "fps" && anyTemp ? new WidgetLine(label, other, null) : new WidgetLine(label, temp, other);
+        }).ToList();
+    }
+}
+
 public partial class WidgetWindow : Window
 {
     private readonly ObservableCollection<WidgetRow> _rows = [];
@@ -118,6 +136,12 @@ public partial class WidgetWindow : Window
             string label = WidgetOption.All.FirstOrDefault(a => a.Key == keys[i]).Label ?? keys[i];
             _rows.Insert(Math.Min(i, _rows.Count), new WidgetRow(keys[i], ShortLabel(keys[i], label)));
         }
+
+        bool lines = s.WidgetGameMode && s.WidgetGameLines;
+        Lines.ItemsSource = lines ? WidgetLine.From(_rows) : null;
+        Lines.Visibility = lines ? Visibility.Visible : Visibility.Collapsed;
+        Rows.Visibility = lines ? Visibility.Collapsed : Visibility.Visible;
+        Card.Width = lines && _rows.Count > 0 ? double.NaN : 210;
         EmptyText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

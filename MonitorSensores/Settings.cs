@@ -24,6 +24,8 @@ public sealed class Settings
     public double? WidgetTop { get; set; }
     /// <summary>Game mode: see-through, no header, and clicks go to the game below.</summary>
     public bool WidgetGameMode { get; set; }
+    /// <summary>In game mode, show plain lines of text like MSI Afterburner's instead of the card.</summary>
+    public bool WidgetGameLines { get; set; } = true;
     /// <summary>How solid the card behind the values is, in %: 90, 60, 30 or 0.</summary>
     public int WidgetBackground { get; set; } = 90;
 
@@ -34,6 +36,12 @@ public sealed class Settings
     public bool? CountUsage { get; set; }
     /// <summary>The day of the last signal, so each PC counts once a day. Stays on this PC.</summary>
     public DateTime? LastCounted { get; set; }
+
+    /// <summary>The version whose news was last shown, so each update shows them once.</summary>
+    public string? LastVersion { get; set; }
+
+    /// <summary>False on the very first start, when there were no saved options yet.</summary>
+    public static bool HadFile { get; private set; }
 
     public static Settings Current { get; private set; } = new();
 
@@ -46,7 +54,8 @@ public sealed class Settings
     {
         try
         {
-            if (File.Exists(FilePath))
+            HadFile = File.Exists(FilePath);
+            if (HadFile)
                 Current = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), Json) ?? new();
         }
         catch

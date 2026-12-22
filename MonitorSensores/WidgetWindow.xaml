@@ -6,6 +6,12 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         FontFamily="Segoe UI" FontSize="12">
+    <Window.Resources>
+        <!-- Wide enough for "100 °C", so the lines don't shift as the numbers change -->
+        <DataTemplate x:Key="LineValue" DataType="{x:Type local:WidgetRow}">
+            <TextBlock Text="{Binding Value}" Foreground="{Binding Brush}" MinWidth="66" TextAlignment="Right" />
+        </DataTemplate>
+    </Window.Resources>
     <!-- Small card for a corner of the screen: drag to move, right-click for its menu -->
     <Border x:Name="Card" Width="210" CornerRadius="10" Padding="12,10,12,12" Margin="8"
             Background="#E6141619" BorderBrush="#33FFFFFF" BorderThickness="1"
@@ -46,6 +52,24 @@
                                         Width="{Binding BarWidth}" />
                             </Grid>
                         </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Game mode: one line per part, like MSI Afterburner's overlay -->
+            <ItemsControl x:Name="Lines" Visibility="Collapsed" Grid.IsSharedSizeScope="True"
+                          FontFamily="Consolas" FontSize="16" FontWeight="Bold">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:WidgetLine}">
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="First" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="Second" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Label}" Foreground="#5CC8FF" />
+                            <ContentControl Grid.Column="1" Content="{Binding First}" ContentTemplate="{StaticResource LineValue}" />
+                            <ContentControl Grid.Column="2" Content="{Binding Second}" ContentTemplate="{StaticResource LineValue}" />
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

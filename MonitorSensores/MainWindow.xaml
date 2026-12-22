@@ -388,6 +388,10 @@
                 <MenuItem x:Name="WidgetShowItem" StaysOpenOnClick="True" Header="{local:T 'Mostrar o widget na tela'}" IsCheckable="True" Click="WidgetShow_Click" />
                 <MenuItem x:Name="WidgetTopItem" StaysOpenOnClick="True" Header="{local:T 'Sempre por cima das janelas'}" IsCheckable="True" Click="WidgetTop_Click" />
                 <MenuItem x:Name="WidgetGameItem" StaysOpenOnClick="True" Header="{local:T 'Modo jogo (transparente, o mouse passa através)'}" IsCheckable="True" Click="WidgetGame_Click" />
+                <MenuItem Header="{local:T 'Visual no modo jogo'}">
+                    <MenuItem x:Name="GameLinesItem" Header="{local:T 'Linhas compactas'}" IsCheckable="True" Click="WidgetGameLook_Click" Tag="lines" />
+                    <MenuItem x:Name="GameCardItem" Header="{local:T 'Cartão'}" IsCheckable="True" Click="WidgetGameLook_Click" Tag="card" />
+                </MenuItem>
                 <MenuItem Header="{local:T 'Fundo'}">
                     <MenuItem x:Name="Back90" Header="{local:T 'Sólido'}" IsCheckable="True" Click="WidgetBack_Click" Tag="90" />
                     <MenuItem x:Name="Back60" Header="{local:T 'Meio transparente'}" IsCheckable="True" Click="WidgetBack_Click" Tag="60" />
@@ -526,7 +530,9 @@
                         </Border>
                         <TextBlock x:Name="DialogTitle" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock x:Name="DialogText" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,20" />
+                    <ScrollViewer x:Name="DialogScroll" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+                        <TextBlock x:Name="DialogText" TextWrapping="Wrap" LineHeight="19" />
+                    </ScrollViewer>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="DialogSecondary" Padding="14,6" MinWidth="90" Margin="0,0,8,0" Click="DialogSecondary_Click" />
                         <Button x:Name="DialogPrimary" Padding="14,6" MinWidth="110" FontWeight="SemiBold" Foreground="White"

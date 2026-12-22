@@ -45,7 +45,11 @@ public partial class MainWindow : Window
         IsVisibleChanged += (_, _) =>
         {
             _trimTimer.Stop();
-            if (IsVisible) return;
+            if (IsVisible)
+            {
+                Dispatcher.BeginInvoke(ShowNewsOnce, DispatcherPriority.Loaded);
+                return;
+            }
             _trimTimer.Interval = TimeSpan.FromSeconds(5);
             _trimTimer.Start();
         };
@@ -96,6 +100,32 @@ public partial class MainWindow : Window
 
     // ---------- updates ----------
 
+    /// <summary>
+    /// After an update, says what changed, once. It waits for the window to be opened, so a Sensora that starts
+    /// in the tray doesn't interrupt anything. A new install has nothing to compare with and shows nothing.
+    /// </summary>
+    private async void ShowNewsOnce()
+    {
+        string version = _updater.CurrentVersion;
+        if (!_updater.IsInstalled || Settings.Current.LastVersion == version || DialogLayer.Visibility == Visibility.Visible) return;
+        var news = Settings.HadFile ? WhatsNew.Since(Settings.Current.LastVersion, version) : [];
+        Settings.Current.LastVersion = version;
+        Settings.Save();
+        if (news.Count > 0) await ShowNewsAsync(version, news);
+    }
+
+    private async Task ShowNewsAsync(string version, IReadOnlyList<VersionNotes> news)
+    {
+        Task<bool> closed = ShowDialogAsync("\uE734", L.English ? $"What's new in {version}" : $"Novidades da versão {version}", "",
+            L.T("Entendi"), L.T("Ver todas as versões"));
+        DialogText.Inlines.AddRange(WhatsNew.ToInlines(news));
+        _newsOpen = true;
+        await closed;
+        _newsOpen = false;
+    }
+
+    private bool _newsOpen;
+
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await _updater.CheckNowAsync();
 
     private async void UpdateButton_Click(object sender, RoutedEventArgs e)
@@ -145,6 +175,8 @@ public partial class MainWindow : Window
         DialogGlyph.Text = glyph;
         DialogTitle.Text = title;
         DialogText.Text = text;
+        DialogScroll.MaxHeight = Math.Max(120, ActualHeight - 230);   // long text scrolls, so the buttons stay in view
+        DialogScroll.ScrollToTop();
         DialogPrimary.Content = primary;
         DialogSecondary.Content = secondary;
         DialogSecondary.Visibility = secondary is null ? Visibility.Collapsed : Visibility.Visible;
@@ -167,7 +199,11 @@ public partial class MainWindow : Window
     }
 
     private void DialogPrimary_Click(object sender, RoutedEventArgs e) => CloseDialog(true);
-    private void DialogSecondary_Click(object sender, RoutedEventArgs e) => CloseDialog(false);
+    private void DialogSecondary_Click(object sender, RoutedEventArgs e)
+    {
+        if (_newsOpen) OpenLink(UsageCounter.SiteUrl + "/versoes.html");
+        CloseDialog(false);
+    }
 
     protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
     {
@@ -607,6 +643,13 @@ public partial class MainWindow : Window
 
     private void WidgetGame_Click(object sender, RoutedEventArgs e) => SetGameMode(WidgetGameItem.IsChecked);
 
+    private void WidgetGameLook_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.Current.WidgetGameLines = (string)((FrameworkElement)sender).Tag == "lines";
+        Settings.Save();
+        _widget?.ApplySettings();
+    }
+
     private void WidgetBack_Click(object sender, RoutedEventArgs e)
     {
         Settings.Current.WidgetBackground = int.Parse((string)((FrameworkElement)sender).Tag);
@@ -635,6 +678,8 @@ public partial class MainWindow : Window
         WidgetShowItem.IsChecked = s.WidgetOn;
         WidgetTopItem.IsChecked = s.WidgetOnTop;
         WidgetGameItem.IsChecked = s.WidgetGameMode;
+        GameLinesItem.IsChecked = s.WidgetGameLines;
+        GameCardItem.IsChecked = !s.WidgetGameLines;
         Back90.IsChecked = s.WidgetBackground == 90; Back60.IsChecked = s.WidgetBackground == 60;
         Back30.IsChecked = s.WidgetBackground == 30; Back0.IsChecked = s.WidgetBackground == 0;
         foreach (var (item, c) in new[] { (Alert80, 80), (Alert85, 85), (Alert90, 90), (Alert95, 95) })

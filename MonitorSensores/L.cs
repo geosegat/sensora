@@ -145,6 +145,8 @@ public static class L
         ["Ainda sem leituras."] = "No readings yet.", ["Memória"] = "Memory",
         ["Guarda as últimas 12 horas enquanto o Sensora está aberto, também quando ele fica só na bandeja. Cada ponto é o maior valor de 5 segundos."] = "Keeps the last 12 hours while Sensora is open, also when it only sits in the tray. Each point is the highest value in 5 seconds.",
         ["Modo jogo (transparente, o mouse passa através)"] = "Game mode (see-through, clicks pass through)", ["Modo jogo do widget"] = "Widget game mode",
+        ["Entendi"] = "Got it", ["Ver todas as versões"] = "See all versions",
+        ["Visual no modo jogo"] = "Look in game mode", ["Linhas compactas"] = "Compact lines", ["Cartão"] = "Card",
         ["Fundo"] = "Background", ["Sólido"] = "Solid", ["Meio transparente"] = "Half transparent", ["Quase transparente"] = "Nearly transparent", ["Transparente"] = "Transparent",
         ["Alerta de temperatura"] = "Temperature alert", ["Desligado"] = "Off", ["Temperatura alta"] = "High temperature",
         ["Copiado"] = "Copied", ["Não deu pra copiar"] = "Couldn't copy", ["Salvo"] = "Saved", ["Não deu pra salvar"] = "Couldn't save",

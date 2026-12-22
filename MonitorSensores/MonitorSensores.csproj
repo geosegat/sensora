@@ -41,6 +41,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The version list of the site, for "what's new" after an update -->
+    <EmbeddedResource Include="..\site\versoes.js" LogicalName="versoes.js" />
     <Resource Include="Assets\Sensora.ico" />
     <Resource Include="Assets\Sensora-64.png" />
     <Resource Include="Assets\Icons\*.png" />
