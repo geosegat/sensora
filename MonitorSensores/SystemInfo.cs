@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Diagnostics.Eventing.Reader;
 using System.Management;
 using System.Runtime.Intrinsics.X86;
 using Microsoft.Win32;
@@ -75,6 +76,28 @@ public sealed class SystemInfo
 
     // ---------- Sistema operacional ----------
 
+    /// <summary>
+    /// When the PC was really turned on. With Windows' Fast Startup, "Shut down" hibernates the system, so
+    /// LastBootUpTime stays at the last full start, maybe days ago. Windows logs event 27 of Kernel-Boot every
+    /// time the PC turns on, whatever the kind of start, so the newest one wins. Without the log, the full start stays.
+    /// </summary>
+    private static DateTime LastPowerOn(DateTime fullBoot)
+    {
+        try
+        {
+            var query = new EventLogQuery("System", PathType.LogName,
+                "*[System[Provider[@Name='Microsoft-Windows-Kernel-Boot'] and (EventID=27)]]") { ReverseDirection = true };
+            using var log = new EventLogReader(query);
+            using EventRecord? last = log.ReadEvent();
+            if (last?.TimeCreated is { } on && on > fullBoot && on <= DateTime.Now) return on;
+        }
+        catch (Exception)
+        {
+            // The log can be off, cleared or blocked.
+        }
+        return fullBoot;
+    }
+
     private void LoadOs()
     {
         const string nt = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion";
@@ -88,7 +111,7 @@ public sealed class SystemInfo
         {
             string caption = (Str(os, "Caption") ?? "Windows").Replace("Microsoft ", "");
             OsName = Join(caption, display, build is null ? null : $"build {build}");
-            if (Str(os, "LastBootUpTime") is { } boot) BootTime = ManagementDateTimeConverter.ToDateTime(boot);
+            if (Str(os, "LastBootUpTime") is { } boot) BootTime = LastPowerOn(ManagementDateTimeConverter.ToDateTime(boot));
 
             Header(OsLines, "Windows");
             Add(OsLines, "Edição", caption);
