@@ -1,6 +1,16 @@
 // Todas as versões, a mais nova primeiro. É o único lugar pra editar: a página inicial e a de versões leem daqui,
-// e o installer/release.ps1 só publica a versão que estiver no topo.
+// o app mostra a entrada depois de atualizar (WhatsNew.cs), e o installer/release.ps1 só publica a versão que estiver no topo.
 const sensoraVersions = [
+  {
+    v: "1.7.0", date: "22/12/2026",
+    title: "Modo jogo em linhas e tela de novidades",
+    why: "Pra ocupar menos espaço em cima do jogo e pra você saber o que mudou depois de atualizar.",
+    changes: [
+      "O <b>modo jogo</b> do widget agora mostra linhas compactas: FPS, temperatura e uso de cada peça, sem o cartão em volta.",
+      "Prefere como era? No menu <b>Widget</b>, em “Visual no modo jogo”, escolha <b>Cartão</b>.",
+      "Depois de atualizar, o Sensora mostra <b>o que mudou</b>, uma vez só, quando você abre a janela.",
+    ],
+  },
   {
     v: "1.6.1", date: "22/12/2026",
     title: "Widget mais fácil de arrastar",
