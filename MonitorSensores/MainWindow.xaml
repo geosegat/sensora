@@ -401,6 +401,7 @@
                 <MenuItem Header="{local:T 'Procurar atualizações'}" Click="CheckUpdates_Click" />
                 <MenuItem Header="{local:T 'Novidades de cada versão'}" Click="Versions_Click" />
                 <MenuItem Header="{local:T 'Código no GitHub'}" Click="GitHub_Click" />
+                <MenuItem Header="{local:T 'Termos e privacidade'}" Click="Privacy_Click" />
                 <Separator />
                 <MenuItem Header="{local:T 'Sobre o Sensora'}" Click="About_Click" />
             </MenuItem>

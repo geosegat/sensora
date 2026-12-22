@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidade · Sensora</title>
+<meta name="description" content="O que o Sensora envia pela internet, o que ele não envia e como desligar a contagem de uso.">
+<link rel="icon" href="assets/Sensora.ico" sizes="any">
+<link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<link rel="stylesheet" href="documento.css">
+</head>
+<body>
+
+<header class="pad">
+  <a class="name" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <nav>
+    <a href="./">Início</a>
+    <a href="versoes.html">Versões</a>
+    <a href="https://github.com/geosegat/sensora">GitHub</a>
+  </nav>
+</header>
+
+<main class="pad">
+  <h1>Privacidade</h1>
+  <p class="lede">O que o Sensora envia, o que fica só no seu PC e como desligar a contagem. Última atualização: 22 de dezembro de 2026.</p>
+  <section>
+    <h2>Contagem anônima de uso</h2>
+    <p>Serve para saber quantos PCs estão com o Sensora aberto. Ela <b>vem ligada</b>. Enquanto o app está aberto, inclusive na bandeja, ele envia a cada 10 minutos:</p>
+    <ul>
+      <li>a versão do Sensora;</li>
+      <li>um código sorteado, que muda cada vez que o app abre e não fica salvo no PC;</li>
+      <li>se é o primeiro envio do dia e do mês.</li>
+    </ul>
+    <p>Nome, peças, temperaturas, arquivos e programas <b>não são enviados</b>.</p>
+  </section>
+  <section>
+    <h2>Como desligar</h2>
+    <p>No Sensora, abra <b>Opções</b> e desmarque <b>“Contar este PC, sem me identificar”</b>. O envio para na hora. Quem recusou a contagem na versão 1.5.0 continua fora dela.</p>
+  </section>
+  <section>
+    <h2>Por quanto tempo fica guardado</h2>
+    <ul>
+      <li>Registro de quem está com o app aberto: cerca de 20 minutos, com limpeza de hora em hora.</li>
+      <li>Registro do dia: cerca de 40 dias.</li>
+      <li>Registro do mês: até o mês virar.</li>
+    </ul>
+    <p>Só o autor do Sensora vê os totais. Os registros não são vendidos nem usados para anúncios.</p>
+  </section>
+  <section>
+    <h2>Endereço IP e outros serviços</h2>
+    <p>O Sensora não grava seu IP. Mas toda conexão na internet mostra o IP a quem a recebe, e cada serviço abaixo segue a própria política:</p>
+    <ul>
+      <li><b>Netlify</b>: hospeda este site e recebe a contagem. O IP também é usado ali para limitar o excesso de envios.</li>
+      <li><b>GitHub</b>: guarda as versões do app. O Sensora o consulta ao abrir e a cada 4 horas para saber se há versão nova, e este site o consulta para mostrar a versão e os downloads.</li>
+      <li><b>Cloudflare</b>: faz o teste de velocidade, só quando você clica em <b>Testar velocidade</b>.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>O que fica só no seu PC</h2>
+    <p>Suas opções e a data do último envio ficam em <code>%AppData%\Sensora\settings.json</code>. O histórico de temperaturas fica na memória e some ao fechar o app. O relatório do PC só sai do Sensora se você copiar ou salvar.</p>
+  </section>
+  <section>
+    <h2>Este site</h2>
+    <p>O site não usa cookies nem ferramentas de rastreamento.</p>
+  </section>
+  <section>
+    <h2>Seus direitos e contato</h2>
+    <p>Como os registros não têm nada que identifique você, não dá para localizar os de uma pessoa específica. Para dúvidas ou pedidos sobre seus dados, inclusive os previstos na LGPD, abra uma <a href="https://github.com/geosegat/sensora/issues">issue no GitHub</a>. Ela é pública, então não coloque dados pessoais. O código da contagem é aberto: <a href="https://github.com/geosegat/sensora/blob/main/MonitorSensores/UsageCounter.cs">no app</a> e <a href="https://github.com/geosegat/sensora/tree/main/netlify">no servidor</a>.</p>
+  </section>
+</main>
+
+<footer class="pad">
+  <span>Feito por <a href="https://github.com/geosegat">geosegat</a> · <a href="https://github.com/geosegat/sensora">Contribua no GitHub</a> · <a href="termos.html">Termos de uso</a> · <a href="privacidade.html" aria-current="page">Privacidade</a></span>
+  <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a></span>
+</footer>
+
+</body>
+</html>

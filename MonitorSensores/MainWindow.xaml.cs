@@ -63,7 +63,6 @@ public partial class MainWindow : Window
         _usage.Apply();
         Loaded += async (_, _) =>
         {
-            _ = AskUsageAsync();
             await _updater.CheckAsync();
             _updateTimer.Tick += async (_, _) => await _updater.CheckAsync();
             _updateTimer.Start();
@@ -617,7 +616,7 @@ public partial class MainWindow : Window
         Refresh2.IsChecked = s.RefreshSeconds == 2;
         Refresh5.IsChecked = s.RefreshSeconds == 5;
         AutostartItem.IsChecked = s.StartWithWindows;
-        UsageItem.IsChecked = s.CountUsage == true;
+        UsageItem.IsChecked = s.CountUsage != false;
         WidgetShowItem.IsChecked = s.WidgetOn;
         WidgetTopItem.IsChecked = s.WidgetOnTop;
         WidgetGameItem.IsChecked = s.WidgetGameMode;
@@ -708,20 +707,6 @@ public partial class MainWindow : Window
     private void Refresh_Click(object sender, RoutedEventArgs e) =>
         _options!.Interval = _options.Intervals.First(t => t.Value == (string)((FrameworkElement)sender).Tag);
 
-    /// <summary>Asked once, the first time the window shows. Nothing is sent before a yes.</summary>
-    private async Task AskUsageAsync()
-    {
-        if (!_usage.ShouldAsk) return;
-        bool yes = await ShowDialogAsync("", L.English ? "Can we count this PC?" : "Podemos contar este PC?",
-            L.English
-                ? "It shows how many PCs have Sensora open. The app sends its version, a random code that changes each time it opens, and whether it's the first use of the day and month. " +
-                  "Your name, your parts and your temperatures are not sent.\n\nYou can change this in Options."
-                : "Serve para saber quantos PCs estão com o Sensora aberto. O app envia a versão dele, um código sorteado que muda cada vez que ele abre e se é o primeiro uso do dia e do mês. " +
-                  "Seu nome, suas peças e suas temperaturas não são enviados.\n\nDá para mudar em Opções.",
-            L.English ? "Yes, count it" : "Pode contar", L.English ? "No" : "Não contar");
-        SetUsage(yes);
-    }
-
     private void Usage_Click(object sender, RoutedEventArgs e) => SetUsage(UsageItem.IsChecked);
 
     private void SetUsage(bool on)
@@ -748,6 +733,7 @@ public partial class MainWindow : Window
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
 
     private void Versions_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl + "/releases");
+    private void Privacy_Click(object sender, RoutedEventArgs e) => OpenLink(UsageCounter.SiteUrl + "/privacidade.html");
     private void GitHub_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl);
 
     private async void About_Click(object sender, RoutedEventArgs e) =>

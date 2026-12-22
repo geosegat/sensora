@@ -115,6 +115,7 @@ public static class L
             "The temperature stays on the tray icon. To close it for good, right-click it and choose Exit.",
         // options, widget, report, tray
         ["Geral"] = "General", ["Temperatura em"] = "Temperature in", ["Tema"] = "Theme", ["Atualizar as leituras"] = "Refresh readings",
+        ["Termos e privacidade"] = "Terms and privacy",
         ["Contar este PC, sem me identificar"] = "Count this PC, without identifying me",
         ["Ajuda a saber quantos PCs estão com o Sensora aberto"] = "Helps tell how many PCs have Sensora open",
         ["Iniciar com o Windows"] = "Start with Windows", ["Abre escondido na bandeja ao ligar o PC"] = "Opens hidden in the tray when the PC starts",

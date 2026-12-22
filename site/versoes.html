@@ -88,7 +88,7 @@
 </main>
 
 <footer class="pad">
-  <span>Feito por <a href="https://github.com/geosegat">geosegat</a> · <a href="https://github.com/geosegat/sensora">Contribua no GitHub</a></span>
+  <span>Feito por <a href="https://github.com/geosegat">geosegat</a> · <a href="https://github.com/geosegat/sensora">Contribua no GitHub</a> · <a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></span>
   <div style="display: flex; flex-direction: column; gap: 4px; text-align: right;">
     <span>Código aberto sob a <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">licença MIT</a></span>
     <span>Todas as versões também ficam no <a href="https://github.com/geosegat/sensora/releases">GitHub</a></span>
@@ -98,6 +98,16 @@
 <script>
 {
   const versions = [
+    {
+      v: "1.5.1", date: "22/12/2026",
+      title: "Sem aviso ao abrir",
+      why: "A pergunta sobre a contagem de uso poluía a tela. A explicação agora fica no site.",
+      changes: [
+        "O app <b>não mostra mais a pergunta</b> da contagem anônima. Ela agora <b>vem ligada</b>; quem já tinha recusado continua fora.",
+        "Pra desligar: <b>Opções</b>, “Contar este PC, sem me identificar”.",
+        "O que é enviado está explicado em <a href='privacidade.html'>Privacidade</a>, que também abre pelo menu <b>Ajuda</b>.",
+      ],
+    },
     {
       v: "1.5.0", date: "22/12/2026",
       title: "Contagem anônima de uso",
