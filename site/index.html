@@ -203,6 +203,7 @@
   </div>
 </footer>
 
+<script src="versoes.js"></script>
 <script src="downloads.js"></script>
 <script>
 {
@@ -214,7 +215,7 @@
   ];
   document.getElementById("side").innerHTML =
     pages.map(([icon, name], i) => `<div class="${i ? "" : "on"}"><img src="assets/icons/${icon}.png" alt=""><span>${name}</span></div>`).join("") +
-    `<p class="ver" id="appver">Versão 1.0.5</p>`;
+    `<p class="ver" id="appver">Versão ${sensoraVersions[0].v}</p>`;
 
   // ---------- Summary, with example readings ----------
   const parts = [
@@ -328,13 +329,10 @@
   const ro = new ResizeObserver(() => drawGraph(live[gpu]));
   ro.observe(graph);
 
-  // ---------- Latest version and downloads from GitHub ----------
+  // ---------- Latest version, and downloads from GitHub ----------
+  document.getElementById("ver").textContent = `Versão ${sensoraVersions[0].v}, de ${sensoraVersions[0].date}`;
   sensoraReleases.then(r => {
-    if (!r) return;
-    const v = r.latest.tag_name.replace(/^v/, "");
-    document.getElementById("ver").textContent = "Versão " + v + ", de " + new Date(r.latest.published_at).toLocaleDateString("pt-BR");
-    document.getElementById("appver").textContent = "Versão " + v;
-    document.getElementById("downloads").textContent = "· " + r.downloads.toLocaleString("pt-BR") + " downloads";
+    if (r) document.getElementById("downloads").textContent = "· " + r.downloads.toLocaleString("pt-BR") + " downloads";
   });
 }
 </script>

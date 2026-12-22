@@ -8,7 +8,7 @@ Hardware e temperaturas do seu PC, em uma tela só. Windows 10 e 11, 64 bits, gr
 
 - `MonitorSensores/`: o app (C#, WPF, .NET 10).
 - `installer/release.ps1`: gera o instalador e publica a versão no GitHub Releases (Velopack). Ex.: `.\installer\release.ps1 -Version 1.0.4 -Upload`.
-- `site/`: a página de download (HTML estático, sem build).
+- `site/`: a página de download (HTML estático, sem build). As versões ficam só em `site/versoes.js`: antes de publicar, coloque a nova no topo.
 
 ## Rodar a partir do código
 

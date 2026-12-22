@@ -1,4 +1,4 @@
-// Versão mais recente e total de downloads do instalador, direto do GitHub. null se o GitHub não responder.
+// Total de downloads do instalador, direto do GitHub. null se o GitHub não responder.
 const sensoraReleases = (async () => {
   try {
     const all = [];
@@ -14,7 +14,7 @@ const sensoraReleases = (async () => {
     const downloads = published.flatMap(r => r.assets)
       .filter(a => a.name === "Sensora-win-Setup.exe")
       .reduce((sum, a) => sum + a.download_count, 0);
-    return { latest: published[0], downloads };
+    return { downloads };
   } catch {
     return null;
   }
