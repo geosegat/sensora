@@ -167,11 +167,11 @@
         Código no GitHub
       </a>
     </div>
-    <p class="fine"><a href="versoes.html" id="ver">Versão mais recente</a> · Windows 10 e 11, 64 bits</p>
+    <p class="fine"><a href="versoes.html" id="ver">Versão mais recente</a> · Windows 10 e 11, 64 bits <span id="downloads" style="white-space: nowrap;"></span></p>
 
     <dl>
       <div><dt>Nada escondido</dt><dd>Código aberto sob a licença MIT. Qualquer um pode ler e conferir o que o programa faz.</dd></div>
-      <div><dt>Grátis</dt><dd>Sem anúncios, sem conta, sem rastreamento.</dd></div>
+      <div><dt>Grátis</dt><dd>Sem anúncios e sem conta. O app só entra na contagem anônima de uso se você aceitar, sem nome nem dados do PC.</dd></div>
       <div><dt>Aberto a ajuda</dt><dd>Mande uma ideia ou avise de um problema nas <a href="https://github.com/geosegat/sensora/issues">issues do GitHub</a>, ou envie uma melhoria no código.</dd></div>
       <div><dt>Compatível</dt><dd>Funciona com a Integridade da Memória do Windows ligada.</dd></div>
     </dl>
@@ -201,6 +201,7 @@
   </div>
 </footer>
 
+<script src="downloads.js"></script>
 <script>
 {
   // ---------- Sidebar ----------
@@ -325,16 +326,14 @@
   const ro = new ResizeObserver(() => drawGraph(live[gpu]));
   ro.observe(graph);
 
-  // ---------- Latest version from GitHub ----------
-  fetch("https://api.github.com/repos/geosegat/sensora/releases/latest")
-    .then(r => r.ok ? r.json() : null)
-    .then(r => {
-      if (!r || !r.tag_name) return;
-      const v = r.tag_name.replace(/^v/, "");
-      document.getElementById("ver").textContent = "Versão " + v + ", de " + new Date(r.published_at).toLocaleDateString("pt-BR");
-      document.getElementById("appver").textContent = "Versão " + v;
-    })
-    .catch(() => {});
+  // ---------- Latest version and downloads from GitHub ----------
+  sensoraReleases.then(r => {
+    if (!r) return;
+    const v = r.latest.tag_name.replace(/^v/, "");
+    document.getElementById("ver").textContent = "Versão " + v + ", de " + new Date(r.latest.published_at).toLocaleDateString("pt-BR");
+    document.getElementById("appver").textContent = "Versão " + v;
+    document.getElementById("downloads").textContent = "· " + r.downloads.toLocaleString("pt-BR") + " downloads";
+  });
 }
 </script>
 </body>

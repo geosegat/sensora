@@ -30,6 +30,11 @@ public sealed class Settings
     /// <summary>Notify when the processor or graphics card reaches this many °C; 0 = off.</summary>
     public int AlertCelsius { get; set; } = 90;
 
+    /// <summary>Take part in the anonymous usage count; null = not asked yet.</summary>
+    public bool? CountUsage { get; set; }
+    /// <summary>The day of the last signal, so each PC counts once a day. Stays on this PC.</summary>
+    public DateTime? LastCounted { get; set; }
+
     public static Settings Current { get; private set; } = new();
 
     private static string FilePath =>

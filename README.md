@@ -18,6 +18,12 @@ dotnet run --project MonitorSensores
 
 O app pede permissão de administrador para ler os sensores.
 
+## Contagem de uso
+
+O app pergunta, uma vez, se pode contar o PC. Só com um sim ele envia, a cada 10 minutos: a versão, um código sorteado que muda cada vez que o app abre e se é o primeiro uso do dia e do mês. Não envia nome, hardware nem temperaturas, e o IP não é gravado pelo Sensora (o Netlify, que hospeda o site, vê o IP da conexão, como em qualquer site). Dá para desligar em Opções. O código está em `MonitorSensores/UsageCounter.cs` e `netlify/`.
+
+Os números aparecem em `/painel.html`, com a senha da variável de ambiente `PAINEL_SENHA` do Netlify. Testes: `npm test`.
+
 Ícones: Fugue Icons, de Yusuke Kamiyamane (CC BY 3.0) · ícone do Windows por Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO.
 
 ## Licença

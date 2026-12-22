@@ -33,6 +33,9 @@ public sealed class Updater : Observable
         ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)
         ?? "";
 
+    /// <summary>False when running from the source code instead of an installed copy.</summary>
+    public bool IsInstalled => _manager.IsInstalled;
+
     private UpdateState _state = UpdateState.Hidden;
     public UpdateState State { get => _state; private set { if (Set(ref _state, value)) Notify(nameof(ButtonText)); } }
 

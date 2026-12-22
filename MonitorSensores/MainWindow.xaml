@@ -381,6 +381,8 @@
                 <Separator />
                 <MenuItem x:Name="AutostartItem" Header="{local:T 'Iniciar com o Windows'}" IsCheckable="True" Click="Autostart_Click"
                           ToolTip="{local:T 'Abre escondido na bandeja ao ligar o PC'}" />
+                <MenuItem x:Name="UsageItem" Header="{local:T 'Contar este PC, sem me identificar'}" IsCheckable="True" Click="Usage_Click"
+                          ToolTip="{local:T 'Ajuda a saber quantos PCs estão com o Sensora aberto'}" />
             </MenuItem>
             <MenuItem Header="Widget" Style="{StaticResource TopMenuItem}">
                 <MenuItem x:Name="WidgetShowItem" StaysOpenOnClick="True" Header="{local:T 'Mostrar o widget na tela'}" IsCheckable="True" Click="WidgetShow_Click" />

@@ -6,3 +6,5 @@ installer/releases/
 publish/
 *.user
 .vs/
+node_modules/
+.netlify/

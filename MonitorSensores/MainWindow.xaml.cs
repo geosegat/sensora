@@ -31,11 +31,14 @@ public partial class MainWindow : Window
     private bool _hintShown;
 
     private readonly Updater _updater = new();
+    private readonly UsageCounter _usage;
     private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(4) };
 
     public MainWindow()
     {
         InitializeComponent();
+        _usage = new UsageCounter(_updater.CurrentVersion, _updater.IsInstalled);
+        UsageItem.Visibility = _usage.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
         // Hidden in the tray: give memory back 5 s after hiding, then every 5 minutes.
         _trimTimer.Tick += (_, _) => { Memory.Trim(); _trimTimer.Interval = TimeSpan.FromMinutes(5); };
         IsVisibleChanged += (_, _) =>
@@ -57,8 +60,10 @@ public partial class MainWindow : Window
         }
         // A missing PawnIO is installed by LoadAsync, before the sensors start.
 
+        _usage.Apply();
         Loaded += async (_, _) =>
         {
+            _ = AskUsageAsync();
             await _updater.CheckAsync();
             _updateTimer.Tick += async (_, _) => await _updater.CheckAsync();
             _updateTimer.Start();
@@ -82,6 +87,7 @@ public partial class MainWindow : Window
             _widget?.Close();
             _timer.Stop();
             _updateTimer.Stop();
+            _usage.Dispose();
             _service?.Dispose();
             _updater.ApplyOnExit();
         };
@@ -611,6 +617,7 @@ public partial class MainWindow : Window
         Refresh2.IsChecked = s.RefreshSeconds == 2;
         Refresh5.IsChecked = s.RefreshSeconds == 5;
         AutostartItem.IsChecked = s.StartWithWindows;
+        UsageItem.IsChecked = s.CountUsage == true;
         WidgetShowItem.IsChecked = s.WidgetOn;
         WidgetTopItem.IsChecked = s.WidgetOnTop;
         WidgetGameItem.IsChecked = s.WidgetGameMode;
@@ -700,6 +707,29 @@ public partial class MainWindow : Window
 
     private void Refresh_Click(object sender, RoutedEventArgs e) =>
         _options!.Interval = _options.Intervals.First(t => t.Value == (string)((FrameworkElement)sender).Tag);
+
+    /// <summary>Asked once, the first time the window shows. Nothing is sent before a yes.</summary>
+    private async Task AskUsageAsync()
+    {
+        if (!_usage.ShouldAsk) return;
+        bool yes = await ShowDialogAsync("", L.English ? "Can we count this PC?" : "Podemos contar este PC?",
+            L.English
+                ? "It shows how many PCs have Sensora open. The app sends its version, a random code that changes each time it opens, and whether it's the first use of the day and month. " +
+                  "Your name, your parts and your temperatures are not sent.\n\nYou can change this in Options."
+                : "Serve para saber quantos PCs estão com o Sensora aberto. O app envia a versão dele, um código sorteado que muda cada vez que ele abre e se é o primeiro uso do dia e do mês. " +
+                  "Seu nome, suas peças e suas temperaturas não são enviados.\n\nDá para mudar em Opções.",
+            L.English ? "Yes, count it" : "Pode contar", L.English ? "No" : "Não contar");
+        SetUsage(yes);
+    }
+
+    private void Usage_Click(object sender, RoutedEventArgs e) => SetUsage(UsageItem.IsChecked);
+
+    private void SetUsage(bool on)
+    {
+        Settings.Current.CountUsage = on;
+        Settings.Save();
+        _usage.Apply();
+    }
 
     private async void Autostart_Click(object sender, RoutedEventArgs e)
     {

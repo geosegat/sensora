@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Sensora</title>
+<link rel="icon" href="assets/Sensora.ico" sizes="any">
+<style>
+  :root { --bg: #F2F3F5; --ink: #14161B; --soft: #5A606C; --rule: #DCDFE4; }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  .pad { max-width: 860px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .name { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; color: inherit; }
+  .name img { border-radius: 7px; }
+  h1 { font-size: 32px; line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; margin: 32px 0 20px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+  form { display: grid; gap: 10px; max-width: 340px; }
+  input, button { font: inherit; min-height: 44px; border-radius: 8px; padding: 0 14px; border: 1px solid var(--rule); background: #FFFFFF; color: var(--ink); }
+  button { font-weight: 600; cursor: pointer; }
+  form button { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+  :focus-visible { outline: 2px solid #FFA31A; outline-offset: 2px; }
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; margin: 0; padding: 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .nums dt { color: var(--soft); font-size: 15px; }
+  .nums dd { margin: 0; font-size: 40px; line-height: 1.15; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 36px; margin: 32px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 7px 0; border-top: 1px solid var(--rule); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: var(--soft); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="pad">
+  <a class="name" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <button id="out" type="button" hidden>Sair</button>
+</header>
+<main class="pad">
+  <h1>Painel</h1>
+  <form id="login" hidden>
+    <label for="pass">Senha</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+  </form>
+  <p class="note" id="msg" role="status"></p>
+  <div id="data" hidden>
+    <dl class="nums">
+      <div><dt>Online agora</dt><dd id="online">0</dd></div>
+      <div><dt>PCs hoje</dt><dd id="today">0</dd></div>
+      <div><dt>PCs neste mês</dt><dd id="month">0</dd></div>
+      <div><dt>Downloads</dt><dd id="downloads">…</dd></div>
+    </dl>
+    <div class="cols">
+      <section><h2>Online por versão</h2><table><tbody id="versions"></tbody></table></section>
+      <section><h2>PCs por dia</h2><table><tbody id="days"></tbody></table></section>
+    </div>
+    <p class="note">Quem fecha o app sai da conta em até 20 minutos. Só entram PCs que aceitaram a contagem anônima. Downloads são os do instalador no GitHub.</p>
+  </div>
+</main>
+<script src="downloads.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const n = x => x.toLocaleString("pt-BR");
+  // A senha fica só nesta aba e some quando ela fecha. Quem confere é o servidor.
+  let pass = sessionStorage.getItem("painel") ?? "";
+
+  function rows(body, list, empty) {
+    body.replaceChildren(...(list.length ? list : [[empty, ""]]).map(cells => {
+      const tr = document.createElement("tr");
+      for (const c of cells) tr.insertCell().textContent = c;
+      return tr;
+    }));
+  }
+
+  function logout(text = "") {
+    pass = "";
+    sessionStorage.removeItem("painel");
+    $("data").hidden = $("out").hidden = true;
+    $("login").hidden = false;
+    $("msg").textContent = text;
+    $("pass").value = "";
+    $("pass").focus();
+  }
+
+  async function load() {
+    if (!pass) return;
+    const used = pass;
+    let r, d;
+    try {
+      r = await fetch("/api/painel", { headers: { Authorization: "Bearer " + encodeURIComponent(used) }, cache: "no-store" });
+      if (r.ok) d = await r.json();
+    } catch { r = null; }
+    if (used !== pass) return;   // saiu enquanto carregava
+    if (r?.status === 401) return logout("Senha errada.");
+    if (!d) {
+      $("msg").textContent = r?.status === 503 ? "Falta criar a variável PAINEL_SENHA no Netlify e publicar o site de novo."
+        : r?.status === 429 ? "Muitas tentativas. Espere um minuto."
+        : "Não deu pra carregar os números. Tentando de novo em 1 minuto.";
+      return;
+    }
+    sessionStorage.setItem("painel", pass);
+    $("login").hidden = true;
+    $("data").hidden = $("out").hidden = false;
+    $("msg").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+    for (const k of ["online", "today", "month"]) $(k).textContent = n(d[k]);
+    rows($("versions"), Object.entries(d.versions)
+      .sort(([a], [b]) => b.localeCompare(a, undefined, { numeric: true })).map(([v, c]) => [v, n(c)]), "Ninguém online agora");
+    rows($("days"), d.days.map(x => [x.day.split("-").reverse().join("/"), n(x.count)]));
+  }
+
+  $("login").addEventListener("submit", e => { e.preventDefault(); pass = $("pass").value; $("msg").textContent = "Entrando…"; load(); });
+  $("out").addEventListener("click", () => logout());
+  sensoraReleases.then(r => $("downloads").textContent = r ? n(r.downloads) : "—");
+  if (pass) load(); else logout();
+  setInterval(load, 60000);
+}
+</script>
+</body>
+</html>
