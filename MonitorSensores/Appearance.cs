@@ -35,12 +35,13 @@ public static class Appearance
             else res[key] = Frozen(color);
         }
         // The "normal" temperature yellow is unreadable on a light panel; a darker gold there.
-        HeatOk.Color = dark ? Color(0xE8, 0xC4, 0x10) : Color(0x9C, 0x7A, 0x00);
+        // A new brush each time: WPF freezes brushes kept in the app's resources, so one can't be recoloured.
+        HeatOk = Frozen(dark ? Color(0xE8, 0xC4, 0x10) : Color(0x9C, 0x7A, 0x00));
         res["HeatOkBrush"] = HeatOk;
     }
 
-    /// <summary>Shared by the temperature colours and the speed test; changes colour with the theme.</summary>
-    public static readonly System.Windows.Media.SolidColorBrush HeatOk = new(Color(0xE8, 0xC4, 0x10));
+    /// <summary>The "normal" temperature colour for the current theme (also HeatOkBrush in the resources).</summary>
+    public static System.Windows.Media.SolidColorBrush HeatOk { get; private set; } = Frozen(Color(0xE8, 0xC4, 0x10));
 
     private static readonly (string Key, System.Windows.Media.Color Color)[] LightOverrides =
     [

@@ -99,7 +99,7 @@
                     <Setter TargetName="Meter" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Level}" Value="Ok">
-                    <Setter TargetName="Value" Property="Foreground" Value="{Binding Level, Converter={StaticResource LevelToBrush}}" />
+                    <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource HeatOkBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Level}" Value="Warm">
                     <Setter TargetName="Value" Property="Foreground" Value="{Binding Level, Converter={StaticResource LevelToBrush}}" />

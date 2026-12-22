@@ -30,6 +30,7 @@ public sealed class WidgetOption(string key, string label, Action changed) : Obs
 
     public static readonly (string Key, string Label)[] All =
     [
+        ("fps", "FPS do jogo"),
         ("cpu-temp", "Temperatura do processador"),
         ("gpu-temp", "Temperatura da placa de vídeo"),
         ("disk-temp", "Disco mais quente"),

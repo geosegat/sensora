@@ -125,7 +125,7 @@ public static class L
         ["Uma janelinha no canto da tela com as temperaturas. Arraste para mudar de lugar; clique com o botão direito para as opções."] =
             "A small window in a corner of the screen with the temperatures. Drag it to move it; right-click it for options.",
         ["Mostrar o widget na tela"] = "Show the widget on screen", ["Sempre por cima das janelas"] = "Always on top of other windows",
-        ["O que mostrar"] = "What to show", ["Temperatura do processador"] = "CPU temperature",
+        ["O que mostrar"] = "What to show", ["FPS do jogo"] = "Game FPS", ["Temperatura do processador"] = "CPU temperature",
         ["Temperatura da placa de vídeo"] = "Graphics card temperature", ["Disco mais quente"] = "Hottest disk",
         ["Uso do processador"] = "CPU load", ["Uso da placa de vídeo"] = "GPU load", ["Fechar o widget"] = "Close the widget",
         ["Escolha o que mostrar em Opções."] = "Choose what to show in Options.", ["Widget na tela"] = "Widget on screen",

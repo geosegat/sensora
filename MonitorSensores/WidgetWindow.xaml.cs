@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 
 namespace MonitorSensores;
 
-/// <summary>A value the widget shows: a temperature (°C) or a usage (%), with the bar coloured like the tray S.</summary>
+/// <summary>A value the widget shows: a temperature (°C), a usage (%) or the FPS, with the bar coloured like the tray S.</summary>
 public sealed class WidgetRow(string key, string label) : Observable
 {
     /// <summary>Width of the bar inside the 184-pixel card.</summary>
@@ -25,8 +25,11 @@ public sealed class WidgetRow(string key, string label) : Observable
     private Brush _brush = Brushes.Gray;
     public Brush Brush { get => _brush; private set => Set(ref _brush, value); }
 
-    /// <summary>Temperatures and usages share the scale: green below 50, amber from 50, red from 80.</summary>
-    public void Update(double? reading, bool isTemperature)
+    /// <summary>
+    /// Temperatures and usages share the scale: green below 50, amber from 50, red from 80. FPS is the other way
+    /// round: green from 60, amber from 30, red below; its bar is full at 144.
+    /// </summary>
+    public void Update(double? reading)
     {
         if (reading is not double v)
         {
@@ -35,9 +38,11 @@ public sealed class WidgetRow(string key, string label) : Observable
             Brush = Brushes.Gray;
             return;
         }
-        Value = isTemperature ? L.Temp(v) : $"{v.ToString("0", L.Culture)} %";
-        BarWidth = Math.Round(Math.Clamp(v / 100, 0, 1) * BarMax);
-        var c = TrayIcon.ColorFor(v);
+        bool isFps = Key == "fps";
+        string number = v.ToString("0", L.Culture);
+        Value = isFps ? number : Key.EndsWith("-temp") ? L.Temp(v) : $"{number} %";
+        BarWidth = Math.Round(Math.Clamp(v / (isFps ? 144 : 100), 0, 1) * BarMax);
+        var c = !isFps ? TrayIcon.ColorFor(v) : v >= 60 ? TrayIcon.Cool : v >= 30 ? TrayIcon.Warm : TrayIcon.Hot;
         Brush = Frozen(Color.FromRgb(c.R, c.G, c.B));
     }
 
@@ -120,6 +125,7 @@ public partial class WidgetWindow : Window
 
     private static string ShortLabel(string key, string label) => key switch
     {
+        "fps" => "FPS",
         "cpu-temp" => "Processador",
         "gpu-temp" => "Placa de vídeo",
         "disk-temp" => "Disco mais quente",
@@ -133,7 +139,7 @@ public partial class WidgetWindow : Window
     public void Update(IReadOnlyDictionary<string, double> values, double? averageTemp)
     {
         foreach (WidgetRow row in _rows)
-            row.Update(values.TryGetValue(row.Key, out double v) ? v : null, row.Key.EndsWith("-temp"));
+            row.Update(values.TryGetValue(row.Key, out double v) ? v : null);
         SetLogo(averageTemp);
     }
 

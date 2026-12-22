@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private int _hotReadings;
     private DateTime _lastAlert = DateTime.MinValue;
     private WidgetWindow? _widget;
+    private FpsMeter? _fps;
     private bool _exiting;      // true once the app is really closing, not just going to the tray
     private bool _hintShown;
 
@@ -84,6 +85,7 @@ public partial class MainWindow : Window
         {
             _tray?.Dispose();
             _widget?.Close();
+            _fps?.Dispose();
             _timer.Stop();
             _updateTimer.Stop();
             _usage.Dispose();
@@ -397,7 +399,7 @@ public partial class MainWindow : Window
         var values = Values(readings);
         double? average = AverageTemp(values);
         UpdateTray(values, average);
-        _widget?.Update(values, average);
+        UpdateWidget(values, average);
     }
 
     /// <summary>What the widget and the tray use: temperatures in °C and usages in %.</summary>
@@ -519,12 +521,25 @@ public partial class MainWindow : Window
             _widget = null;
         }
         _widget?.ApplySettings();
-        if (_widget is not null)
-        {
-            var values = Values(_last);
-            _widget.Update(values, AverageTemp(values));
-        }
+        var values = Values(_last);
+        UpdateWidget(values, AverageTemp(values));
         if (_tray is not null) _tray.WidgetChecked = Settings.Current.WidgetOn;
+    }
+
+    /// <summary>New readings for the widget. The FPS is only measured while the widget is showing it.</summary>
+    private void UpdateWidget(Dictionary<string, double> values, double? average)
+    {
+        if (_widget is not null && Settings.Current.WidgetItems.Contains("fps"))
+        {
+            _fps ??= new FpsMeter();
+            if (_fps.Read() is double fps) values["fps"] = fps;
+        }
+        else
+        {
+            _fps?.Dispose();
+            _fps = null;
+        }
+        _widget?.Update(values, average);
     }
 
     private void ShowWidget()
