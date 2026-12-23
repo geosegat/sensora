@@ -2,6 +2,14 @@
 // o app mostra a entrada depois de atualizar (WhatsNew.cs), e o installer/release.ps1 só publica a versão que estiver no topo.
 const sensoraVersions = [
   {
+    v: "1.7.2", date: "23/12/2026",
+    title: "Tela de novidades continua aberta",
+    why: "Quem clicava em “Ver todas as versões” ia pro site e, na volta, a janela tinha sumido.",
+    changes: [
+      "Clicar em <b>Ver todas as versões</b> abre o site e <b>não fecha mais</b> a tela de novidades. Pra fechar, clique em <b>Entendi</b>.",
+    ],
+  },
+  {
     v: "1.7.1", date: "22/12/2026",
     title: "Widget legível em qualquer fundo",
     why: "Com o fundo transparente, o texto branco sumia em cima de uma janela ou cena clara.",
