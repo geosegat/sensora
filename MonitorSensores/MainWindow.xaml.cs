@@ -201,7 +201,12 @@ public partial class MainWindow : Window
     private void DialogPrimary_Click(object sender, RoutedEventArgs e) => CloseDialog(true);
     private void DialogSecondary_Click(object sender, RoutedEventArgs e)
     {
-        if (_newsOpen) OpenLink(UsageCounter.SiteUrl + "/versoes.html");
+        if (_newsOpen)
+        {
+            // The news stay open behind the browser; only "Entendi" (or Esc) closes them.
+            OpenLink(UsageCounter.SiteUrl + "/versoes.html");
+            return;
+        }
         CloseDialog(false);
     }
 
