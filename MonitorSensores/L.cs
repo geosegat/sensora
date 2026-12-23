@@ -17,6 +17,8 @@ public static class L
     {
         English = language == "en";
         Culture = CultureInfo.GetCultureInfo(English ? "en-US" : "pt-BR");
+        // Numbers put straight into text ("1.10 V") follow the app's language too, not the one of Windows.
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = Culture;
     }
 
     public static string T(string? text)
@@ -28,6 +30,9 @@ public static class L
             if (result.Contains(pt, StringComparison.Ordinal)) result = result.Replace(pt, enPiece, StringComparison.Ordinal);
         return result;
     }
+
+    /// <summary>How dates are written: 23/12/2026, or Dec 23, 2026 so the day and month can't be mixed up.</summary>
+    public static string DateFormat => English ? "MMM d, yyyy" : "dd/MM/yyyy";
 
     // ---------- temperature unit ----------
 
@@ -50,7 +55,7 @@ public static class L
         // common values
         ["Sim"] = "Yes", ["Não"] = "No", ["Ligada"] = "On", ["Desligada"] = "Off", ["Ligado"] = "On", ["Desligado"] = "Off",
         ["Boa"] = "Good", ["Ruim"] = "Bad", ["Atenção"] = "Warning", ["Nenhum"] = "None", ["Nenhum encontrado"] = "None found",
-        ["Desconhecido"] = "Unknown", ["Padrão"] = "Default", ["Conectado"] = "Connected", ["Desconectado"] = "Disconnected",
+        ["Desconhecido"] = "Unknown", ["64 bits"] = "64-bit", ["32 bits"] = "32-bit", ["teclas"] = "keys", ["Padrão"] = "Default", ["Conectado"] = "Connected", ["Desconectado"] = "Disconnected",
         ["Funcionando"] = "Working", ["Pareado"] = "Paired", ["Livre"] = "Free", ["Ocupado"] = "In use", ["Em uso"] = "In use",
         ["Ligada na BIOS"] = "Enabled in BIOS", ["Desligada na BIOS"] = "Disabled in BIOS", ["Legado (BIOS)"] = "Legacy (BIOS)",
         ["Disco inserido"] = "Disc inserted", ["Nenhuma unidade óptica"] = "No optical drive",
@@ -68,7 +73,7 @@ public static class L
         ["Modelo"] = "Model", ["Núcleos"] = "Cores", ["Frequência base"] = "Base clock", ["Frequência agora (Windows)"] = "Current clock (Windows)",
         ["Soquete"] = "Socket", ["Família / modelo / stepping"] = "Family / model / stepping", ["Revisão"] = "Revision",
         ["ID do processador"] = "Processor ID", ["Instruções suportadas"] = "Instructions", ["Cache L1 (total)"] = "L1 cache (total)",
-        ["Cache L2 (total)"] = "L2 cache (total)", ["Memória física"] = "Physical memory", ["Memória virtual"] = "Virtual memory",
+        ["Cache L2 (total)"] = "L2 cache (total)", ["Cache L3"] = "L3 cache", ["Memória física"] = "Physical memory", ["Memória virtual"] = "Virtual memory",
         ["Arquivo de paginação"] = "Page file", ["Slots na placa"] = "Slots on board", ["Slots ocupados"] = "Slots used",
         ["Slots livres"] = "Free slots", ["Máximo suportado"] = "Maximum supported", ["Canais"] = "Channels",
         ["Frequência DRAM"] = "DRAM frequency", ["Velocidade efetiva"] = "Effective speed", ["Capacidade"] = "Capacity",
@@ -160,7 +165,7 @@ public static class L
     {
         (" livres de ", " free of "), ("% usado", "% used"), (" no Windows)", " in Windows)"), (" horas (cerca de ", " hours (about "),
         (" anos", " years"), (" meses", " months"), (" dias", " days"), (" de leitura", " read"), (" de escrita", " write"),
-        (" núcleos", " cores"), (" pentes estão no canal ", " modules are in channel "), ("Single channel: os ", "Single channel: "),
+        (" núcleos", " cores"), ("Versão ", "Version "), ("Padrão · ", "Default · "), ("teclas, ", "keys, "), (" pentes estão no canal ", " modules are in channel "), ("Single channel: os ", "Single channel: "),
         ("Dual channel (canais ", "Dual channel (channels "), (" · vazio", " · empty"), (" em uso)", " in use)"), ("semana ", "week "),
         ("Ligado há ", "Up for "), ("Concluído às ", "Done at "), (". Servidor: ", ". Server: "), ("Não foi possível concluir o teste: ", "Couldn't finish the test: "),
         ("Baixando… ", "Downloading… "), ("Baixar atualização ", "Download update "), ("A versão ", "Version "),
@@ -171,7 +176,7 @@ public static class L
         (" pentes", " modules"), (" pente", " module"), (" de 0", " · 0"), (" de 1", " · 1"), (" de 2", " · 2"), (" de 3", " · 3"),
         ("Nenhum", "None"), ("Saúde boa", "Healthy"), ("Saúde ruim", "Unhealthy"), ("Saúde: atenção", "Health: warning"), ("botões programáveis (macros)", "programmable buttons (macros)"), ("teclas de mídia e atalhos", "media keys and shortcuts"),
         ("movimento e cliques", "movement and clicks"), ("receptor sem fio", "wireless receiver"), ("receptor genérico", "generic receiver"),
-        ("controle genérico", "generic controller"), ("áudio USB", "USB audio"), ("usado por ", "used by "), (" e outras", " and others"),
+        ("controle genérico", "generic controller"), ("(áudio USB)", "(USB audio)"), ("usado por ", "used by "), (" e outras", " and others"),
     };
 
     static L()

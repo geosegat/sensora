@@ -119,8 +119,8 @@ public sealed class SystemInfo
             Add(OsLines, "Build", build is null ? null : ubr is null ? build : $"{build}.{ubr}");
             Add(OsLines, "Arquitetura", Str(os, "OSArchitecture"));
             Add(OsLines, "Idioma", (os["MUILanguages"] as string[])?.FirstOrDefault());
-            Add(OsLines, "Instalado em", Date(Str(os, "InstallDate"), "dd/MM/yyyy HH:mm"));
-            Add(OsLines, "Ligado desde", BootTime?.ToString("dd/MM/yyyy HH:mm", PtBr));
+            Add(OsLines, "Instalado em", Date(Str(os, "InstallDate"), L.DateFormat + " HH:mm"));
+            Add(OsLines, "Ligado desde", BootTime?.ToString(L.DateFormat + " HH:mm", PtBr));
             Add(OsLines, "Nome do computador", Str(os, "CSName"));
             Add(OsLines, "Pasta do Windows", Str(os, "WindowsDirectory"));
 
@@ -591,8 +591,8 @@ public sealed class SystemInfo
         Header(BoardLines, "BIOS");
         foreach (var bios in Query("SELECT Manufacturer, SMBIOSBIOSVersion, ReleaseDate, SMBIOSMajorVersion, SMBIOSMinorVersion FROM Win32_BIOS"))
         {
-            string? date = Date(Str(bios, "ReleaseDate"), "dd/MM/yyyy");
-            BiosDetail = $"BIOS {Str(bios, "SMBIOSBIOSVersion")} {(date is null ? "" : $"de {date}")}".Trim();
+            string? date = Date(Str(bios, "ReleaseDate"), L.DateFormat);
+            BiosDetail = $"BIOS {Str(bios, "SMBIOSBIOSVersion")} {(date is null ? "" : L.English ? $"· {date}" : $"de {date}")}".Trim();
             Add(BoardLines, "Fabricante", Str(bios, "Manufacturer"));
             Add(BoardLines, "Versão", Str(bios, "SMBIOSBIOSVersion"));
             Add(BoardLines, "Data", date);
@@ -651,7 +651,7 @@ public sealed class SystemInfo
             Add(GpuLines, "Chip", Str(gpu, "VideoProcessor"));
             Add(GpuLines, "Memória de vídeo", bytes > 0 ? Gb(bytes) : null);
             Add(GpuLines, "Driver", Str(gpu, "DriverVersion"));
-            Add(GpuLines, "Data do driver", Date(Str(gpu, "DriverDate"), "dd/MM/yyyy"));
+            Add(GpuLines, "Data do driver", Date(Str(gpu, "DriverDate"), L.DateFormat));
             Add(GpuLines, "ID do dispositivo", PciIds(pnp));
             if (gpu["CurrentHorizontalResolution"] is { } w)
             {
@@ -681,7 +681,7 @@ public sealed class SystemInfo
             Header(GpuLines, $"Monitor {i} · {name}");
             Add(GpuLines, "Fabricante (código)", Text(m["ManufacturerName"]));
             Add(GpuLines, "Tamanho", sizes.GetValueOrDefault(Str(m, "InstanceName") ?? ""));
-            Add(GpuLines, "Fabricado em", Num(m["YearOfManufacture"]) > 0 ? $"semana {m["WeekOfManufacture"]} de {m["YearOfManufacture"]}" : null);
+            Add(GpuLines, "Fabricado em", Num(m["YearOfManufacture"]) > 0 ? (L.English ? $"week {m["WeekOfManufacture"]}, {m["YearOfManufacture"]}" : $"semana {m["WeekOfManufacture"]} de {m["YearOfManufacture"]}") : null);
         }
     }
 
@@ -695,7 +695,7 @@ public sealed class SystemInfo
         {
             string model = Str(disk, "FriendlyName") ?? "Disco";
             double bytes = Num(disk["Size"]);
-            string media = Convert.ToInt32(disk["MediaType"] ?? 0) switch { 3 => "HD", 4 => "SSD", _ => "" };
+            string media = Convert.ToInt32(disk["MediaType"] ?? 0) switch { 3 => L.English ? "HDD" : "HD", 4 => "SSD", _ => "" };
             string bus = Convert.ToInt32(disk["BusType"] ?? 0) switch { 7 => "USB", 11 => "SATA", 17 => "NVMe", 8 => "RAID", _ => "" };
             string size = bytes >= 1e12 ? $"{bytes / 1e12:0.#} TB" : $"{bytes / 1e9:0} GB";
             string? health = Convert.ToInt32(disk["HealthStatus"] ?? 5) switch { 0 => "Saúde boa", 1 => "Saúde: atenção", 2 => "Saúde ruim", _ => null };
@@ -835,7 +835,7 @@ public sealed class SystemInfo
         if (channels.Any(c => c is null)) return locators.Count == 1 ? "Single channel" : null;
         var distinct = channels.Distinct().ToList();
         return distinct.Count >= 2
-            ? $"Dual channel (canais {string.Join(" e ", distinct)})"
+            ? $"Dual channel (canais {string.Join(L.English ? " and " : " e ", distinct)})"
             : locators.Count >= 2
                 ? $"Single channel: os {locators.Count} pentes estão no canal {distinct[0]}"
                 : "Single channel";

@@ -1,6 +1,26 @@
 // Todas as versões, a mais nova primeiro. É o único lugar pra editar: a página inicial e a de versões leem daqui,
 // o app mostra a entrada depois de atualizar (WhatsNew.cs), e o installer/release.ps1 só publica a versão que estiver no topo.
+// O texto em inglês de cada versão fica em "en", no fim da entrada: vale pro site em inglês e pro app em inglês.
 const sensoraVersions = [
+  {
+    v: "1.8.0", date: "23/12/2026",
+    title: "Sensora em inglês de ponta a ponta",
+    why: "Quem usava o app em inglês ainda via as novidades, alguns valores e o site em português.",
+    changes: [
+      "As <b>novidades de cada versão</b> aparecem no idioma do app, e os links do menu Ajuda abrem o site no mesmo idioma.",
+      "Em inglês, números e datas seguem o formato de lá (1.10 V, Dec 23, 2026), e as últimas palavras em português foram traduzidas.",
+      "Quem instala pela primeira vez já abre no idioma do Windows: português ou, em qualquer outro, inglês. Dá pra trocar em <b>Opções</b>, Idioma.",
+    ],
+    en: {
+      title: "Sensora in English, end to end",
+      why: "People using the app in English still saw the news, a few values and the site in Portuguese.",
+      changes: [
+        "<b>What's new</b> now shows in the app's language, and the links in the Help menu open the site in the same language.",
+        "In English, numbers and dates follow the local format (1.10 V, Dec 23, 2026), and the last words left in Portuguese are translated.",
+        "A first install opens in the language of Windows: Portuguese or, for any other, English. You can change it in <b>Options</b>, Language.",
+      ],
+    },
+  },
   {
     v: "1.7.3", date: "23/12/2026",
     title: "Novidades abrem no site",
@@ -8,6 +28,13 @@ const sensoraVersions = [
     changes: [
       "No menu <b>Ajuda</b>, <b>Novidades de cada versão</b> agora abre a página de versões do site.",
     ],
+    en: {
+      title: "What's new opens on the site",
+      why: "The Help menu led to the version list on GitHub, which doesn't explain what changed.",
+      changes: [
+        "In the <b>Help</b> menu, <b>What's new in each version</b> now opens the versions page of the site.",
+      ],
+    },
   },
   {
     v: "1.7.2", date: "23/12/2026",
@@ -16,6 +43,13 @@ const sensoraVersions = [
     changes: [
       "Clicar em <b>Ver todas as versões</b> abre o site e <b>não fecha mais</b> a tela de novidades. Pra fechar, clique em <b>Entendi</b>.",
     ],
+    en: {
+      title: "The what's new screen stays open",
+      why: "Clicking “See all versions” opened the site and, on the way back, the window was gone.",
+      changes: [
+        "Clicking <b>See all versions</b> opens the site and <b>no longer closes</b> the what's new screen. To close it, click <b>Got it</b>.",
+      ],
+    },
   },
   {
     v: "1.7.1", date: "22/12/2026",
@@ -25,6 +59,14 @@ const sensoraVersions = [
       "As letras e os números do widget ganharam um <b>contorno escuro</b>, no cartão e nas linhas do modo jogo.",
       "Ele aparece com o fundo <b>Quase transparente</b> ou <b>Transparente</b>. Nos fundos mais sólidos, nada muda.",
     ],
+    en: {
+      title: "A widget you can read on any background",
+      why: "With a transparent background, the white text vanished over a bright window or scene.",
+      changes: [
+        "The widget's letters and numbers got a <b>dark outline</b>, on the card and on the game mode lines.",
+        "It appears with the <b>Nearly transparent</b> or <b>Transparent</b> background. Nothing changes on the more solid ones.",
+      ],
+    },
   },
   {
     v: "1.7.0", date: "22/12/2026",
@@ -35,6 +77,15 @@ const sensoraVersions = [
       "Prefere como era? No menu <b>Widget</b>, em “Visual no modo jogo”, escolha <b>Cartão</b>.",
       "Depois de atualizar, o Sensora mostra <b>o que mudou</b>, uma vez só, quando você abre a janela.",
     ],
+    en: {
+      title: "Game mode in lines and a what's new screen",
+      why: "To take up less space over the game, and so you know what changed after an update.",
+      changes: [
+        "The widget's <b>game mode</b> now shows compact lines: FPS, temperature and load of each part, without the card around them.",
+        "Prefer the old look? In the <b>Widget</b> menu, under “Look in game mode”, choose <b>Card</b>.",
+        "After an update, Sensora shows <b>what changed</b>, just once, when you open the window.",
+      ],
+    },
   },
   {
     v: "1.6.1", date: "22/12/2026",
@@ -45,6 +96,15 @@ const sensoraVersions = [
       "Ao passar o mouse, o cartão <b>aparece com uma borda</b> e o cursor vira o de mover.",
       "No <b>modo jogo</b> nada muda: o mouse continua passando direto pro jogo.",
     ],
+    en: {
+      title: "A widget that's easier to drag",
+      why: "With a transparent background, you could only move the widget by hitting the letters or the little bars.",
+      changes: [
+        "With game mode off, you can drag the widget from <b>anywhere on the card</b>, even with a transparent background.",
+        "When you hover over it, the card <b>shows a border</b> and the cursor turns into the move one.",
+        "Nothing changes in <b>game mode</b>: the mouse still goes straight through to the game.",
+      ],
+    },
   },
   {
     v: "1.6.0", date: "22/12/2026",
@@ -56,6 +116,16 @@ const sensoraVersions = [
       "O número vem do próprio Windows: <b>nada é injetado no jogo</b>. A medição só roda enquanto o widget mostra o FPS, e precisa do Sensora aberto como administrador.",
       "Corrigido: desde a 1.4.6, <b>trocar entre o tema claro e o escuro</b> mostrava uma mensagem de erro.",
     ],
+    en: {
+      title: "FPS in the widget",
+      why: "To see the FPS next to the temperatures, without opening another program.",
+      changes: [
+        "The widget now shows the <b>FPS of the game</b> in front. To turn it on: <b>Widget</b> menu, under “What to show”.",
+        "The color follows the value: <b>green</b> from 60, <b>orange</b> from 30 and <b>red</b> below that.",
+        "The number comes from Windows itself: <b>nothing is injected into the game</b>. It is only measured while the widget shows the FPS, and Sensora must be running as administrator.",
+        "Fixed: since 1.4.6, <b>switching between the light and dark themes</b> showed an error message.",
+      ],
+    },
   },
   {
     v: "1.5.1", date: "22/12/2026",
@@ -67,6 +137,16 @@ const sensoraVersions = [
       "Pra desligar: <b>Opções</b>, “Contar este PC, sem me identificar”.",
       "O que é enviado está explicado em <a href='privacidade.html'>Privacidade</a>, que também abre pelo menu <b>Ajuda</b>.",
     ],
+    en: {
+      title: "Correct uptime and no question at startup",
+      why: "The uptime counted days when the PC was off, and the question about the usage count got in the way.",
+      changes: [
+        "<b>“Up for”</b> now counts from the last time you turned the PC on. Before, with Windows Fast Startup, shutting down didn't reset it.",
+        "The app <b>no longer asks</b> about the anonymous count. It is now <b>on by default</b>; anyone who had said no stays out.",
+        "To turn it off: <b>Options</b>, “Count this PC, without identifying me”.",
+        "What is sent is explained in <a href='privacy.html'>Privacy</a>, which also opens from the <b>Help</b> menu.",
+      ],
+    },
   },
   {
     v: "1.5.0", date: "22/12/2026",
@@ -77,6 +157,15 @@ const sensoraVersions = [
       "Com o seu sim, ele envia só a versão, um código sorteado que muda cada vez que o app abre e se é o primeiro uso do dia e do mês. Nome, peças e temperaturas <b>não são enviados</b>.",
       "Dá pra ligar ou desligar quando quiser em <b>Opções</b>, em “Contar este PC, sem me identificar”.",
     ],
+    en: {
+      title: "Anonymous usage count",
+      why: "To know how many PCs are using Sensora, without identifying anyone.",
+      changes: [
+        "The app <b>asks once</b> if it may count the PC. If you don't accept, nothing is sent.",
+        "If you say yes, it sends only the version, a random code that changes every time the app opens and whether it is the first use of the day and month. Name, parts and temperatures <b>are not sent</b>.",
+        "You can turn it on or off at any time in <b>Options</b>, under “Count this PC, without identifying me”.",
+      ],
+    },
   },
   {
     v: "1.4.6", date: "21/12/2026",
@@ -87,6 +176,15 @@ const sensoraVersions = [
       "A temperatura normal agora aparece em <b>dourado escuro</b>, legível no fundo claro. Os números do teste de velocidade também.",
       "O tema escuro não mudou.",
     ],
+    en: {
+      title: "A softer light theme",
+      why: "In the light theme the window was almost all white and tired the eyes.",
+      changes: [
+        "The window background is now a soft gray and the information panel a little lighter, so it still stands out.",
+        "Normal temperatures now show in <b>dark gold</b>, readable on the light background. So do the speed test numbers.",
+        "The dark theme hasn't changed.",
+      ],
+    },
   },
   {
     v: "1.4.5", date: "18/12/2026",
@@ -97,6 +195,15 @@ const sensoraVersions = [
       "As temperaturas já aparecem na primeira abertura, sem precisar reabrir o app.",
       "Se a instalação falhar, o aviso com o botão <b>Instalar driver</b> continua aparecendo.",
     ],
+    en: {
+      title: "The temperature driver installs by itself",
+      why: "On PCs without the PawnIO driver, the CPU and motherboard temperatures only appeared after clicking \"Install driver\".",
+      changes: [
+        "When it opens, Sensora installs <b>PawnIO</b> by itself if it is missing, with no window and no extra Windows prompt.",
+        "The temperatures show the first time you open it, with no need to reopen the app.",
+        "If the install fails, the warning with the <b>Install driver</b> button still appears.",
+      ],
+    },
   },
   {
     v: "1.4.4", date: "17/12/2026",
@@ -105,6 +212,13 @@ const sensoraVersions = [
     changes: [
       "Os submenus do menu de cima (Temperatura, Tema, Idioma, Fundo…) agora aparecem direto no lugar, sem descer.",
     ],
+    en: {
+      title: "Submenus open without sliding",
+      why: "Submenus such as Temperature and Theme still slid down with a short animation that felt stuck.",
+      changes: [
+        "The submenus of the top menu (Temperature, Theme, Language, Background…) now appear in place, without sliding.",
+      ],
+    },
   },
   {
     v: "1.4.3", date: "17/12/2026",
@@ -114,6 +228,14 @@ const sensoraVersions = [
       "No <b>Resumo</b>, clicar no nome de uma seção (Placa-mãe, Processador, Armazenamento…) ou em uma das linhas dela abre a página dessa peça.",
       "Os títulos ficam sublinhados ao passar o mouse, como um link.",
     ],
+    en: {
+      title: "The Summary leads to each part's page",
+      why: "To reach a part's details you had to look for it in the side menu.",
+      changes: [
+        "In the <b>Summary</b>, clicking a section's name (Motherboard, CPU, Storage…) or one of its lines opens that part's page.",
+        "Titles are underlined when you hover over them, like a link.",
+      ],
+    },
   },
   {
     v: "1.4.2", date: "17/12/2026",
@@ -122,6 +244,13 @@ const sensoraVersions = [
     changes: [
       "No menu <b>Widget</b>, marcar ou desmarcar um item não fecha mais o menu: dá pra escolher tudo de uma vez.",
     ],
+    en: {
+      title: "The Widget menu stays open",
+      why: "To choose several things for the widget you had to open the menu again after each click.",
+      changes: [
+        "In the <b>Widget</b> menu, checking or unchecking an item no longer closes it: you can choose everything in one go.",
+      ],
+    },
   },
   {
     v: "1.4.1", date: "17/12/2026",
@@ -133,6 +262,16 @@ const sensoraVersions = [
       "Quando a janela vai pra bandeja, o Sensora devolve ao Windows a memória que não está usando.",
       "No teste: memória própria de ~114 MB para ~83 MB, e na bandeja ocupa cerca de 30 MB da RAM.",
     ],
+    en: {
+      title: "Lighter on memory",
+      why: "Sensora used about 115 MB of its own memory. It wasn't a problem, but it could be lighter.",
+      changes: [
+        "The screens are drawn by the CPU, not the graphics card: the video driver is no longer loaded inside Sensora, and the card is all yours for the game.",
+        "Less memory reserved by .NET.",
+        "When the window goes to the tray, Sensora gives back to Windows the memory it isn't using.",
+        "In our test: own memory from ~114 MB to ~83 MB, and about 30 MB of RAM in the tray.",
+      ],
+    },
   },
   {
     v: "1.4.0", date: "17/12/2026",
@@ -144,6 +283,16 @@ const sensoraVersions = [
       "<b>Modo jogo</b> no widget: fundo transparente, texto branco com contorno e o mouse passa direto pro jogo, como o overlay do Discord. Liga e desliga pelo menu Widget ou pelo ícone da bandeja.",
       "Widget → <b>Fundo</b>: sólido, meio transparente, quase transparente ou transparente.",
     ],
+    en: {
+      title: "History, temperature alert and game mode",
+      why: "To see how hot the PC got during a whole match, be warned when it goes too far and keep the widget over the game without getting in the way.",
+      changes: [
+        "New <b>History</b> page: a graph of the temperatures or the usage over the last 10 minutes to 12 hours, with the minimum, average and maximum of each part.",
+        "<b>Temperature alert</b> (Options → Temperature alert): a notification when the CPU or the graphics card goes over the limit you chose (80, 85, 90 or 95 °C). It is on at 90 °C by default and warns at most once every 10 minutes.",
+        "<b>Game mode</b> in the widget: transparent background, white outlined text, and the mouse goes straight through to the game, like Discord's overlay. Turn it on and off from the Widget menu or the tray icon.",
+        "Widget → <b>Background</b>: solid, half transparent, nearly transparent or transparent.",
+      ],
+    },
   },
   {
     v: "1.3.4", date: "17/12/2026",
@@ -153,6 +302,14 @@ const sensoraVersions = [
       "O S da bandeja enche como o logo: <b>verde</b> na parte de baixo, <b>laranja</b> no meio e <b>vermelho</b> em cima. O laranja só aparece a partir de 50 °C e o vermelho a partir de 80 °C.",
       "Os submenus (Temperatura, Tema, Idioma…) também abrem na hora, sem animação.",
     ],
+    en: {
+      title: "The tray S in bands",
+      why: "The S turned all orange when the temperature went over 50 °C.",
+      changes: [
+        "The tray S fills up like the logo: <b>green</b> at the bottom, <b>orange</b> in the middle and <b>red</b> at the top. Orange only appears from 50 °C and red from 80 °C.",
+        "The submenus (Temperature, Theme, Language…) also open right away, without animation.",
+      ],
+    },
   },
   {
     v: "1.3.3", date: "17/12/2026",
@@ -162,6 +319,14 @@ const sensoraVersions = [
       "Os menus abrem na hora, sem a animação de fade.",
       "O app não consulta mais o Agendador de Tarefas do Windows a cada abertura do menu Opções. Agora consulta uma vez, em segundo plano, quando o app abre.",
     ],
+    en: {
+      title: "A faster top menu",
+      why: "The File, Options, Widget and Help menus took a moment to open.",
+      changes: [
+        "The menus open right away, without the fade animation.",
+        "The app no longer asks the Windows Task Scheduler every time the Options menu opens. It now asks once, in the background, when the app starts.",
+      ],
+    },
   },
   {
     v: "1.3.2", date: "17/12/2026",
@@ -171,6 +336,14 @@ const sensoraVersions = [
       "O download agora vai de <b>0 a 100%</b> e mostra quantos MB já foram baixados.",
       "Depois aparece <b>“Preparando a atualização…”</b> com a barra em movimento, enquanto a nova versão é montada.",
     ],
+    en: {
+      title: "A real update progress bar",
+      why: "The bar stopped at 70% and then jumped to the end, because the update library only reports the progress of the download.",
+      changes: [
+        "The download now goes from <b>0 to 100%</b> and shows how many MB have been downloaded.",
+        "Then <b>“Preparing the update…”</b> appears with a moving bar while the new version is put together.",
+      ],
+    },
   },
   {
     v: "1.3.1", date: "17/12/2026",
@@ -183,6 +356,17 @@ const sensoraVersions = [
       "<b>Widget</b>: mostrar, deixar por cima das janelas e escolher o que aparece.",
       "<b>Ajuda</b>: procurar atualizações, novidades de cada versão, código no GitHub e sobre o Sensora.",
     ],
+    en: {
+      title: "A menu at the top, like Speccy",
+      why: "The Options page in the side menu mixed settings with the PC's parts.",
+      changes: [
+        "The options left the side menu for a <b>menu bar at the top</b>: File, Options, Widget and Help.",
+        "<b>File</b>: copy or save the PC information (Ctrl+Shift+C and Ctrl+S), close the window or exit.",
+        "<b>Options</b>: temperature, theme, language, how often readings refresh and start with Windows.",
+        "<b>Widget</b>: show it, keep it on top of other windows and choose what appears.",
+        "<b>Help</b>: check for updates, what's new in each version, source code on GitHub and about Sensora.",
+      ],
+    },
   },
   {
     v: "1.3.0", date: "17/12/2026",
@@ -196,6 +380,18 @@ const sensoraVersions = [
       "Visual mais compacto, como o Speccy: texto e ícones menores e menu em azul claro. No Resumo, os discos ficam juntos em Armazenamento e o monitor aparece com a placa de vídeo.",
       "Abrir o Sensora de novo, com ele já aberto na bandeja, só mostra a janela que já existe.",
     ],
+    en: {
+      title: "Options, widget and the Speccy look",
+      why: "To set Sensora up your way, see the temperatures without opening the window and read everything faster, like in Speccy.",
+      changes: [
+        "New <b>Options</b> page: temperature in Celsius or Fahrenheit, Portuguese or English, light or dark theme, refresh interval and <b>start with Windows</b> (opens hidden in the tray, without asking for permission every time).",
+        "<b>Widget</b>: a small window in a corner of the screen with the temperatures and the CPU, graphics card and memory usage. You choose what appears, drag it anywhere and can keep it on top of other windows.",
+        "<b>Copy or save</b> all the PC information as text, to send to a forum, Discord or a repair shop.",
+        "The tray icon is now the <b>Sensora S filling up</b> with the average temperature of the CPU and graphics card: green below 50 °C, orange from 50 and red from 80.",
+        "A more compact look, like Speccy: smaller text and icons and a light blue menu. In the Summary, the disks are grouped under Storage and the monitor appears with the graphics card.",
+        "Opening Sensora again while it is already in the tray just shows the window that is already there.",
+      ],
+    },
   },
   {
     v: "1.2.2", date: "17/12/2026",
@@ -204,6 +400,13 @@ const sensoraVersions = [
     changes: [
       "Placa-mãe com um <b>ícone novo, desenhado para o Sensora</b>: placa escura, soquete com dissipador, quatro slots de memória, slot de placa de vídeo e M.2.",
     ],
+    en: {
+      title: "A modern motherboard icon",
+      why: "The icon in 1.2.1 showed an old motherboard.",
+      changes: [
+        "Motherboard with a <b>new icon, drawn for Sensora</b>: dark board, socket with heatsink, four memory slots, graphics card slot and M.2.",
+      ],
+    },
   },
   {
     v: "1.2.1", date: "17/12/2026",
@@ -213,6 +416,14 @@ const sensoraVersions = [
       "Placa-mãe com <b>ícone de placa-mãe</b> de verdade.",
       "O ícone do chip passou para o <b>Processador</b>.",
     ],
+    en: {
+      title: "Motherboard and CPU icons",
+      why: "The motherboard had a picture of a chip, which is the CPU.",
+      changes: [
+        "Motherboard with a real <b>motherboard icon</b>.",
+        "The chip icon moved to the <b>CPU</b>.",
+      ],
+    },
   },
   {
     v: "1.2.0", date: "17/12/2026",
@@ -222,6 +433,14 @@ const sensoraVersions = [
       "<b>Procurar atualizações</b> embaixo do número da versão, no menu lateral. Ele avisa se você já está na mais recente ou mostra o botão de baixar.",
       "A mesma opção no menu do ícone da bandeja (botão direito).",
     ],
+    en: {
+      title: "Check for updates right away",
+      why: "Sensora only looked for a new version when it opened and every 4 hours, so you had to close and reopen the app.",
+      changes: [
+        "<b>Check for updates</b> under the version number, in the side menu. It tells you if you already have the latest one or shows the download button.",
+        "The same option in the tray icon's menu (right-click).",
+      ],
+    },
   },
   {
     v: "1.1.0", date: "17/12/2026",
@@ -233,6 +452,16 @@ const sensoraVersions = [
       "<b>Saúde dos discos</b> em Armazenamento: vida útil restante do SSD, tempo ligado, vezes ligado, temperatura máxima registrada e erros não corrigidos.",
       "O Resumo mostra se cada disco está com a saúde boa.",
     ],
+    en: {
+      title: "Temperature in the tray and disk health",
+      why: "To follow the temperature without keeping the window open, and to know if an SSD or hard drive is near the end of its life.",
+      changes: [
+        "<b>Icon in the Windows tray</b> with the CPU temperature, in the app's color. Hover over it to see the graphics card's too.",
+        "Closing the window now leaves Sensora in the tray. To close it for good, right-click the icon and choose <b>Exit</b>.",
+        "<b>Disk health</b> in Storage: SSD life left, power-on time, power cycles, highest recorded temperature and uncorrected errors.",
+        "The Summary shows if each disk is healthy.",
+      ],
+    },
   },
   {
     v: "1.0.5", date: "17/12/2026",
@@ -243,6 +472,15 @@ const sensoraVersions = [
       "O gráfico mostra a <b>mínima, a média e a máxima</b> do período e guarda até 10 minutos de histórico desde que o app abriu.",
       "A cor acompanha a temperatura: verde normal, âmbar quente, vermelho acima do limite.",
     ],
+    en: {
+      title: "Temperature graph",
+      why: "To see if a part is slowly heating up or if its temperature has settled, not just the current value.",
+      changes: [
+        "<b>Click the meter</b> next to any temperature and a graph opens right below it, like in Speccy: a tall bar with the current value and the line of the last minutes on a green grid.",
+        "The graph shows the <b>minimum, average and maximum</b> of the period and keeps up to 10 minutes of history since the app opened.",
+        "The color follows the temperature: green for normal, amber for warm, red above the limit.",
+      ],
+    },
   },
   {
     v: "1.0.4", date: "16/12/2026",
@@ -253,6 +491,15 @@ const sensoraVersions = [
       "Controles de luz RGB e outros dispositivos USB aparecem separados, em “Outros dispositivos USB”.",
       "<b>Teste de velocidade</b> na página Rede: download, upload e latência com um clique, usando os servidores da Cloudflare.",
     ],
+    en: {
+      title: "Real peripherals and a speed test",
+      why: "Windows lists each function of a device as if it were a separate keyboard, so a PC with one keyboard showed four.",
+      changes: [
+        "<b>Peripherals grouped by device:</b> keyboard, mouse and wireless receivers appear only once, with the name the device itself reports, the manufacturer, the connection type and the functions (for example, a mouse with macro buttons).",
+        "RGB lighting controllers and other USB devices appear separately, under “Other USB devices”.",
+        "<b>Speed test</b> on the Network page: download, upload and latency with one click, using Cloudflare's servers.",
+      ],
+    },
   },
   {
     v: "1.0.3", date: "16/12/2026",
@@ -263,6 +510,15 @@ const sensoraVersions = [
       "A tela de abertura agora some antes de a janela principal aparecer.",
       "Menu lateral mais compacto, pra caber tudo sem rolar.",
     ],
+    en: {
+      title: "More sections and a fixed opening screen",
+      why: "To cover the rest of the PC, like the classic monitoring programs do, and because the opening S stayed on screen together with the app.",
+      changes: [
+        "New pages: <b>Optical Drives, Audio, Peripherals and Network</b>, also listed at the end of the Summary.",
+        "The opening screen now goes away before the main window appears.",
+        "A more compact side menu, so everything fits without scrolling.",
+      ],
+    },
   },
   {
     v: "1.0.2", date: "16/12/2026",
@@ -271,6 +527,13 @@ const sensoraVersions = [
     changes: [
       "Enquanto os sensores carregam, aparece o <b>S do Sensora se enchendo</b> de baixo pra cima, como um termômetro, na mesma linha visual do instalador.",
     ],
+    en: {
+      title: "New opening screen",
+      why: "Reading the sensors takes a few seconds at startup, and before that was a still screen.",
+      changes: [
+        "While the sensors load, the <b>Sensora S fills up</b> from bottom to top, like a thermometer, in the same style as the installer.",
+      ],
+    },
   },
   {
     v: "1.0.1", date: "16/12/2026",
@@ -281,6 +544,15 @@ const sensoraVersions = [
       "<b>Grupos que abrem e fecham</b> nas páginas de cada peça; os mais longos já começam fechados.",
       "A memória mostra <b>todos os slots</b>, inclusive os vazios.",
     ],
+    en: {
+      title: "A look closer to Speccy",
+      why: "To read the temperatures at a glance and get around more easily on pages with a lot of information.",
+      changes: [
+        "Temperature number in <b>gold</b> and a small square meter in green.",
+        "<b>Groups that open and close</b> on each part's page; the longest ones start closed.",
+        "Memory shows <b>all the slots</b>, including the empty ones.",
+      ],
+    },
   },
   {
     v: "1.0.0", date: "16/12/2026",
@@ -291,5 +563,14 @@ const sensoraVersions = [
       "Temperaturas ao vivo com medidor, usando o driver PawnIO, que já vem no instalador.",
       "Atualizações pelo botão “Baixar atualização”, só quando você quiser.",
     ],
+    en: {
+      title: "First version",
+      why: "To see hardware and temperatures on Windows 11 without turning off Memory Integrity, which many older programs require.",
+      changes: [
+        "A summary of the PC and a page for each part: Operating System, CPU, Memory, Motherboard, Graphics and Storage.",
+        "Live temperatures with a meter, using the PawnIO driver, which comes with the installer.",
+        "Updates from the “Download update” button, only when you want.",
+      ],
+    },
   },
 ];

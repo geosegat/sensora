@@ -204,7 +204,7 @@ public partial class MainWindow : Window
         if (_newsOpen)
         {
             // The news stay open behind the browser; only "Entendi" (or Esc) closes them.
-            OpenLink(UsageCounter.SiteUrl + "/versoes.html");
+            OpenLink(VersionsPage);
             return;
         }
         CloseDialog(false);
@@ -797,8 +797,10 @@ public partial class MainWindow : Window
     private static void OpenLink(string url) =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
 
-    private void Versions_Click(object sender, RoutedEventArgs e) => OpenLink(UsageCounter.SiteUrl + "/versoes.html");
-    private void Privacy_Click(object sender, RoutedEventArgs e) => OpenLink(UsageCounter.SiteUrl + "/privacidade.html");
+    private static string VersionsPage => UsageCounter.SiteUrl + (L.English ? "/en/versions.html" : "/versoes.html");
+
+    private void Versions_Click(object sender, RoutedEventArgs e) => OpenLink(VersionsPage);
+    private void Privacy_Click(object sender, RoutedEventArgs e) => OpenLink(UsageCounter.SiteUrl + (L.English ? "/en/privacy.html" : "/privacidade.html"));
     private void GitHub_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl);
 
     private async void About_Click(object sender, RoutedEventArgs e) =>

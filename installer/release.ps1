@@ -25,8 +25,10 @@ $icon     = Join-Path $root 'MonitorSensores\Assets\Sensora.ico'
 
 # The site takes its version number from the top of site/versoes.js: never publish without the new entry there.
 if ($Upload) {
-    $top = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'site\versoes.js')), 'v: "([^"]+)"').Groups[1].Value
+    $entry = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'site\versoes.js')), '(?s)v: "([^"]+)".*?(?=\bv: "|$)')
+    $top = $entry.Groups[1].Value
     if ($top -ne $Version) { throw "site\versoes.js esta na $top. Coloque a $Version no topo da lista antes de publicar." }
+    if ($entry.Value -notmatch '\ben: \{') { throw "A $Version esta sem o texto em ingles (en) em site\versoes.js." }
 }
 
 # 1. Build a standalone copy of the app with this version number.

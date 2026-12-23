@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
@@ -12,7 +13,7 @@ public enum TempUnit { Celsius, Fahrenheit }
 public sealed class Settings
 {
     public TempUnit Unit { get; set; } = TempUnit.Celsius;
-    public string Language { get; set; } = "pt";        // "pt" or "en"
+    public string Language { get; set; } = SystemLanguage;   // "pt" or "en"
     public string Theme { get; set; } = "System";       // "System", "Light" or "Dark"
     public int RefreshSeconds { get; set; } = 1;
     public bool StartWithWindows { get; set; }
@@ -40,6 +41,9 @@ public sealed class Settings
     /// <summary>The version whose news was last shown, so each update shows them once.</summary>
     public string? LastVersion { get; set; }
 
+    /// <summary>Until the user chooses: Portuguese on a Windows in Portuguese, English on any other.</summary>
+    private static string SystemLanguage => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt" ? "pt" : "en";
+
     /// <summary>False on the very first start, when there were no saved options yet.</summary>
     public static bool HadFile { get; private set; }
 
@@ -62,7 +66,7 @@ public sealed class Settings
         {
             Current = new(); // unreadable file: start from the defaults
         }
-        if (Current.Language is not ("pt" or "en")) Current.Language = "pt";
+        if (Current.Language is not ("pt" or "en")) Current.Language = SystemLanguage;
         if (Current.RefreshSeconds is not (1 or 2 or 5)) Current.RefreshSeconds = 1;
         if (Current.WidgetBackground is not (90 or 60 or 30 or 0)) Current.WidgetBackground = 90;
         if (Current.AlertCelsius is not (0 or 80 or 85 or 90 or 95)) Current.AlertCelsius = 90;

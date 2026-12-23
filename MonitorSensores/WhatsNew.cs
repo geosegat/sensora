@@ -37,15 +37,20 @@ public static class WhatsNew
 
     private const string Quoted = @"""(?:[^""\\]|\\.)*""";
 
-    /// <summary>Reads the fields used here out of the JavaScript; an entry it can't read is left out.</summary>
+    /// <summary>
+    /// Reads the fields used here out of the JavaScript; an entry it can't read is left out. The Portuguese text
+    /// comes first in each entry and the English one after "en:"; an entry without English shows in Portuguese.
+    /// </summary>
     private static List<VersionNotes> Parse(string js)
     {
         var notes = new List<VersionNotes>();
-        foreach (Match m in Regex.Matches(js,
-                     $@"\bv: ""(?<v>[\d.]+)"".*?\btitle: (?<title>{Quoted}).*?\bchanges: \[(?<changes>(?:\s*{Quoted},?)*)\s*\]",
-                     RegexOptions.Singleline))
+        foreach (string entry in Regex.Split(js, @"(?=\bv: ""[\d.]+"")"))
         {
-            if (!Version.TryParse(m.Groups["v"].Value, out Version? version)) continue;
+            if (!Version.TryParse(Regex.Match(entry, @"^v: ""([\d.]+)""").Groups[1].Value, out Version? version)) continue;
+            int english = entry.IndexOf(" en: {", StringComparison.Ordinal);
+            string text = english < 0 ? entry : L.English ? entry[english..] : entry[..english];
+            Match m = Regex.Match(text, $@"\btitle: (?<title>{Quoted}).*?\bchanges: \[(?<changes>(?:\s*{Quoted},?)*)\s*\]", RegexOptions.Singleline);
+            if (!m.Success) continue;
             var changes = Regex.Matches(m.Groups["changes"].Value, Quoted).Select(c => Text(c.Value)).ToList();
             notes.Add(new VersionNotes(version, Text(m.Groups["title"].Value), changes));
         }
