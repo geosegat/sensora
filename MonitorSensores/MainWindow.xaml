@@ -75,6 +75,36 @@
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
         </Style>
 
+        <!-- Column of the Programs page: its name, an arrow when the list is sorted by it, and the reading now (Tag) -->
+        <Style x:Key="ColumnHeader" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="4,4,10,6">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Path x:Name="Arrow" Data="M0,0 L8,0 L4,5 Z" Width="8" Height="5" Margin="0,1,6,0" VerticalAlignment="Center"
+                                          Fill="{DynamicResource SectionBrush}" Visibility="Hidden" />
+                                    <ContentPresenter x:Name="Caption" TextElement.Foreground="{DynamicResource SectionBrush}" />
+                                </StackPanel>
+                                <TextBlock Text="{TemplateBinding Tag}" HorizontalAlignment="Right" FontWeight="SemiBold" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="OptionLabel" TargetType="TextBlock">
             <Setter Property="Width" Value="190" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -198,6 +228,96 @@
                     </ItemsControl>
                     <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"
                                Text="{local:T 'Guarda as últimas 12 horas enquanto o Sensora está aberto, também quando ele fica só na bandeja. Cada ponto é o maior valor de 5 segundos.'}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
+
+        <!-- Matches: the picture of the chosen one, ready to copy or save -->
+        <DataTemplate DataType="{x:Type local:MatchesPage}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,14,16,16">
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="{StaticResource Icon.matches}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding Matches}" SelectedItem="{Binding Selected}" DisplayMemberPath="ListText" HorizontalAlignment="Right" MinWidth="260" MaxWidth="420"
+                                  AutomationProperties.Name="{Binding Title}" Visibility="{Binding HasMatch, Converter={StaticResource BoolToVisibility}}" />
+                    </DockPanel>
+                    <StackPanel Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" Margin="24,0,0,0">
+                        <TextBlock Text="{local:T 'Nenhuma partida ainda'}" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" LineHeight="19"
+                                   Text="{local:T 'Jogue por mais de 2 minutos com o Sensora aberto (pode ser na bandeja). Quando você fechar o jogo, o resumo aparece aqui: FPS médio, as piores quedas, a temperatura máxima e quanto tempo passou do limite.'}" />
+                        <TextBlock Margin="0,10,0,0" Text="{local:T 'O resumo está desligado em Opções.'}" Visibility="{Binding IsOff, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding HasMatch, Converter={StaticResource BoolToVisibility}}">
+                        <local:MatchCard Match="{Binding Selected}" HorizontalAlignment="Left" />
+                        <DockPanel Margin="0,12,0,0">
+                            <Button DockPanel.Dock="Right" Content="{local:T 'Apagar'}" Padding="14,6" Click="MatchDelete_Click" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{local:T 'Copiar imagem'}" Padding="14,6" Style="{DynamicResource AccentButtonStyle}" Click="MatchCopy_Click" />
+                                <Button Content="{local:T 'Salvar imagem…'}" Padding="14,6" Margin="8,0,0,0" Click="MatchSave_Click" />
+                                <TextBlock Text="{Binding Note}" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Text="{local:T 'Piores quedas: 1 em cada 100 quadros ficou abaixo desse FPS. Só conta o tempo com o jogo na frente. As últimas 30 partidas ficam guardadas só neste PC.'}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
+
+        <!-- Programs: who uses the most now, next to the temperatures. Click a column to sort by it. -->
+        <DataTemplate DataType="{x:Type local:ProgramsPage}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16,14,16,16">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Image Source="{StaticResource Icon.programs}" Style="{StaticResource Icon16}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="126" />
+                            <ColumnDefinition Width="126" />
+                            <ColumnDefinition Width="126" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{local:T 'Programa'}" Style="{StaticResource Muted}" VerticalAlignment="Bottom" Margin="24,0,0,6" />
+                        <RadioButton Grid.Column="1" Style="{StaticResource ColumnHeader}" Content="{local:T 'Processador'}" Tag="{Binding CpuNow}" IsChecked="{Binding ByCpu, Mode=OneWay}" Click="SortCpu_Click" />
+                        <RadioButton Grid.Column="2" Style="{StaticResource ColumnHeader}" Content="{local:T 'Placa de vídeo'}" Tag="{Binding GpuNow}" IsChecked="{Binding ByGpu, Mode=OneWay}" Click="SortGpu_Click" />
+                        <RadioButton Grid.Column="3" Style="{StaticResource ColumnHeader}" Content="{local:T 'Memória'}" Tag="{Binding MemoryNow}" IsChecked="{Binding ByMemory, Mode=OneWay}" Click="SortMemory_Click" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource CardStrokeColorDefaultBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="{local:T 'Medindo…'}" Style="{StaticResource Muted}" Margin="24,6,0,0" Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:ProgramRow}">
+                                <Grid Height="26">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="126" />
+                                        <ColumnDefinition Width="126" />
+                                        <ColumnDefinition Width="126" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Source="{Binding Icon}" Style="{StaticResource Icon16}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                    <DockPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0" LastChildFill="False">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                        <TextBlock Text="{Binding Count}" Style="{StaticResource Muted}" FontSize="11.5" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <Border Grid.Column="2" Margin="1" CornerRadius="3" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="{Binding CpuHeat}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Cpu}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Border Grid.Column="3" Margin="1" CornerRadius="3" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="{Binding GpuHeat}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Gpu}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <Border Grid.Column="4" Margin="1" CornerRadius="3" Background="{DynamicResource AccentFillColorDefaultBrush}" Opacity="{Binding MemoryHeat}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Memory}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap">
+                        <Run Text="{local:T 'Clique no nome de uma coluna pra ordenar por ela.'}" /> <Run Text="{local:T 'Só mede enquanto esta tela está aberta.'}" />
+                    </TextBlock>
                 </StackPanel>
             </ScrollViewer>
         </DataTemplate>
@@ -378,6 +498,8 @@
                     <MenuItem x:Name="Alert90" IsCheckable="True" Click="Alert_Click" Tag="90" />
                     <MenuItem x:Name="Alert95" IsCheckable="True" Click="Alert_Click" Tag="95" />
                 </MenuItem>
+                <MenuItem x:Name="MatchesItem" Header="{local:T 'Resumo das partidas'}" IsCheckable="True" Click="Matches_Click"
+                          ToolTip="{local:T 'Mede o jogo enquanto ele está aberto e mostra o resumo quando ele fecha'}" />
                 <Separator />
                 <MenuItem x:Name="AutostartItem" Header="{local:T 'Iniciar com o Windows'}" IsCheckable="True" Click="Autostart_Click"
                           ToolTip="{local:T 'Abre escondido na bandeja ao ligar o PC'}" />
@@ -386,6 +508,13 @@
             </MenuItem>
             <MenuItem Header="Widget" Style="{StaticResource TopMenuItem}">
                 <MenuItem x:Name="WidgetShowItem" StaysOpenOnClick="True" Header="{local:T 'Mostrar o widget na tela'}" IsCheckable="True" Click="WidgetShow_Click" />
+                <MenuItem x:Name="HotkeyMenu" Header="{local:T 'Atalho de teclado'}">
+                    <MenuItem x:Name="HotkeyDefault" IsCheckable="True" Click="Hotkey_Click" Tag="Ctrl+Shift+F10" />
+                    <MenuItem x:Name="HotkeyOwn" IsCheckable="True" Click="Hotkey_Click" />
+                    <MenuItem x:Name="HotkeyOff" Header="{local:T 'Desligado'}" IsCheckable="True" Click="Hotkey_Click" Tag="" />
+                    <Separator />
+                    <MenuItem Header="{local:T 'Escolher outro…'}" Click="HotkeyChoose_Click" />
+                </MenuItem>
                 <MenuItem x:Name="WidgetTopItem" StaysOpenOnClick="True" Header="{local:T 'Sempre por cima das janelas'}" IsCheckable="True" Click="WidgetTop_Click" />
                 <MenuItem x:Name="WidgetGameItem" StaysOpenOnClick="True" Header="{local:T 'Modo jogo (transparente, o mouse passa através)'}" IsCheckable="True" Click="WidgetGame_Click" />
                 <MenuItem Header="{local:T 'Visual no modo jogo'}">

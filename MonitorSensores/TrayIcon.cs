@@ -42,7 +42,7 @@ public sealed class TrayIcon : IDisposable
 
         _icon = new Forms.NotifyIcon { ContextMenuStrip = menu, Text = "Sensora", Visible = true };
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) OpenRequested?.Invoke(); };
-        _icon.BalloonTipClicked += (_, _) => OpenRequested?.Invoke();
+        _icon.BalloonTipClicked += (_, _) => (_onBalloonClick ?? OpenRequested)?.Invoke();
         Update(null, "Sensora");
     }
 
@@ -136,10 +136,21 @@ public sealed class TrayIcon : IDisposable
     private static Pen StrokePen(Color color, float width) =>
         new(color, width) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
 
-    public void ShowHint(string title, string text) => _icon.ShowBalloonTip(4000, L.T(title), L.T(text), Forms.ToolTipIcon.None);
+    public void ShowHint(string title, string text) => Show(4000, L.T(title), L.T(text), Forms.ToolTipIcon.None);
 
     /// <summary>A notification whose text is already translated (it carries readings).</summary>
-    public void ShowAlert(string title, string text) => _icon.ShowBalloonTip(8000, title, text, Forms.ToolTipIcon.Warning);
+    public void ShowAlert(string title, string text) => Show(8000, title, text, Forms.ToolTipIcon.Warning);
+
+    /// <summary>A game's summary, also already translated; clicking it opens the summary instead of just the window.</summary>
+    public void ShowMatch(string title, string text, Action click) => Show(8000, title, text, Forms.ToolTipIcon.None, click);
+
+    private Action? _onBalloonClick;
+
+    private void Show(int time, string title, string text, Forms.ToolTipIcon icon, Action? click = null)
+    {
+        _onBalloonClick = click;
+        _icon.ShowBalloonTip(time, title, text, icon);
+    }
 
     public void Dispose()
     {

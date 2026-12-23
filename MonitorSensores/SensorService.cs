@@ -24,6 +24,7 @@ public sealed class SensorService : IDisposable
             IsMotherboardEnabled = true,
             IsMemoryEnabled = true,
             IsStorageEnabled = true,
+            IsBatteryEnabled = true,
         };
         _computer.Open();
     }
@@ -34,6 +35,18 @@ public sealed class SensorService : IDisposable
         {
             var result = new List<HardwareReading>();
             foreach (IHardware hardware in _computer.Hardware)
+                Collect(hardware, result);
+            return result;
+        }
+    }
+
+    /// <summary>The laptop's battery (some have two), or nothing on a desktop.</summary>
+    public IReadOnlyList<HardwareReading> Batteries()
+    {
+        lock (_gate)
+        {
+            var result = new List<HardwareReading>();
+            foreach (IHardware hardware in _computer.Hardware.Where(h => h.HardwareType == HardwareType.Battery))
                 Collect(hardware, result);
             return result;
         }

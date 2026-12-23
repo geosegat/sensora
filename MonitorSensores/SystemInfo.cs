@@ -43,6 +43,8 @@ public sealed class SystemInfo
     public string OpticalSummary { get; private set; } = "Nenhuma unidade óptica";
     public string AudioSummary { get; private set; } = "";
     public string NetworkSummary { get; private set; } = "";
+    /// <summary>How many times the laptop's battery went through a full charge; 0 when it doesn't tell.</summary>
+    public int BatteryCycles { get; private set; }
     public string NetworkDetail { get; private set; } = "";
 
     /// <summary>Disk model → "224 GB · SSD · SATA", used to describe storage sensors.</summary>
@@ -68,11 +70,18 @@ public sealed class SystemInfo
         Try(info.LoadAudio);
         Try(info.LoadPeripherals);
         Try(info.LoadNetwork);
+        Try(info.LoadBattery);
         return info;
     }
 
     public string DiskDetailFor(string model) =>
         DiskDetails.FirstOrDefault(d => d.Key.Trim().Equals(model.Trim(), StringComparison.OrdinalIgnoreCase)).Value ?? "";
+
+    private void LoadBattery()
+    {
+        foreach (var b in Query("SELECT CycleCount FROM BatteryCycleCount", @"root\WMI"))
+            BatteryCycles = Math.Max(BatteryCycles, Convert.ToInt32(b["CycleCount"]));
+    }
 
     // ---------- Sistema operacional ----------
 

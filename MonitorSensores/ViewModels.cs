@@ -204,6 +204,7 @@ public static partial class Presentation
         HardwareType.Memory when hw.Name == "Total Memory" => "ram",
         HardwareType.SuperIO => "board",
         HardwareType.Storage => "disk",
+        HardwareType.Battery => "battery",
         _ => null, // virtual memory, per-stick entries and the bare motherboard node have no useful sensors
     };
 
@@ -234,6 +235,12 @@ public static partial class Presentation
 
     public static IEnumerable<(string Key, string Name, Reading Reading)> Rows(HardwareReading hw, bool detailed)
     {
+        if (hw.Type == HardwareType.Battery)
+        {
+            foreach (var row in Battery.Rows(hw)) yield return row;
+            yield break;
+        }
+
         if (hw.Type == HardwareType.Cpu && !detailed)
         {
             var clocks = hw.Sensors.Where(s => s.Type == SensorType.Clock && PerCoreName().IsMatch(s.Name) && s.Value is > 0)

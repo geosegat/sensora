@@ -42,6 +42,13 @@ public static class L
     /// <summary>A Celsius reading in the chosen unit, e.g. "48 °C" or "118 °F".</summary>
     public static string Temp(double celsius) => $"{FromCelsius(celsius).ToString("0", Culture)} {UnitSymbol}";
 
+    /// <summary>"1 h 12 min", "12 min" or "40 s".</summary>
+    public static string Duration(double seconds)
+    {
+        var t = TimeSpan.FromSeconds(Math.Round(seconds));
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{t.Minutes} min" : $"{t.Seconds} s";
+    }
+
     // ---------- English table ----------
 
     private static readonly Dictionary<string, string> Phrases = new(StringComparer.Ordinal)
@@ -158,6 +165,44 @@ public static class L
         ["Instalando o PawnIO…"] = "Installing PawnIO…", ["O PawnIO não foi instalado. Tente de novo."] = "PawnIO wasn't installed. Try again.",
         ["Falta o driver PawnIO, então a temperatura do processador e da placa-mãe não aparece."] =
             "The PawnIO driver is missing, so the CPU and motherboard temperatures don't show.",
+
+        // widget shortcut
+        ["Atalho de teclado"] = "Keyboard shortcut", ["Escolher outro…"] = "Choose another…", ["Atalho do widget"] = "Widget shortcut", ["Usar"] = "Use", ["Cancelar"] = "Cancel",
+        ["Aperte as teclas que você quer usar pra ligar e desligar o widget."] = "Press the keys you want to use to turn the widget on and off.",
+        ["Junte Ctrl, Alt ou Shift com outra tecla, tipo Ctrl + Shift + F10. Vale em qualquer lugar do Windows, também dentro do jogo."] =
+            "Hold Ctrl, Alt or Shift with another key, like Ctrl + Shift + F10. It works anywhere in Windows, also inside a game.",
+        ["Outro programa já usa esse atalho. Escolha outro."] = "Another program already uses this shortcut. Choose another one.",
+        ["em uso por outro programa"] = "used by another program",
+
+        // game summary
+        ["Partidas"] = "Games", ["Resumo da partida"] = "Game summary", ["Resumo das partidas"] = "Game summaries",
+        ["Mede o jogo enquanto ele está aberto e mostra o resumo quando ele fecha"] = "Measures the game while it is open and shows a summary when it closes",
+        ["FPS médio"] = "Average FPS", ["FPS nas piores quedas"] = "FPS in the worst drops", ["Máxima do processador"] = "CPU peak", ["Máxima da placa de vídeo"] = "Graphics card peak",
+        ["Copiar imagem"] = "Copy picture", ["Salvar imagem…"] = "Save picture…", ["Apagar"] = "Delete", ["Imagem"] = "Picture",
+        ["Copiada. É só colar no Discord ou onde quiser."] = "Copied. Paste it on Discord or anywhere.",
+        ["Nenhuma partida ainda"] = "No games yet",
+        ["Jogue por mais de 2 minutos com o Sensora aberto (pode ser na bandeja). Quando você fechar o jogo, o resumo aparece aqui: FPS médio, as piores quedas, a temperatura máxima e quanto tempo passou do limite."] =
+            "Play for more than 2 minutes with Sensora open (in the tray is fine). When you close the game, its summary shows up here: average FPS, the worst drops, the highest temperature and how long it was over the limit.",
+        ["O resumo está desligado em Opções."] = "Summaries are turned off in Options.",
+        ["Piores quedas: 1 em cada 100 quadros ficou abaixo desse FPS. Só conta o tempo com o jogo na frente. As últimas 30 partidas ficam guardadas só neste PC."] =
+            "Worst drops: 1 in every 100 frames fell below this FPS. Only the time with the game in front counts. The last 30 games are kept on this PC only.",
+        ["Apagar este resumo?"] = "Delete this summary?", ["Ele some deste PC e não dá pra recuperar."] = "It is removed from this PC and can't be recovered.",
+
+        // programs
+        ["Programas"] = "Programs", ["Programa"] = "Program", ["Medindo…"] = "Measuring…",
+        ["Clique no nome de uma coluna pra ordenar por ela."] = "Click a column's name to sort by it.",
+        ["Só mede enquanto esta tela está aberta."] = "Only measures while this screen is open.",
+        ["Núcleo do Windows"] = "Windows kernel", ["Serviços do Windows"] = "Windows services", ["Desenho das janelas do Windows"] = "Windows window drawing",
+        ["Memória comprimida do Windows"] = "Windows compressed memory", ["Registro do Windows"] = "Windows registry", ["Núcleo do Windows (csrss)"] = "Windows kernel (csrss)",
+        ["Antivírus do Windows (Defender)"] = "Windows antivirus (Defender)", ["Busca do Windows"] = "Windows search", ["Áudio do Windows"] = "Windows audio",
+
+        // battery
+        ["Bateria"] = "Battery", ["Saúde"] = "Health", ["Quando era nova segurava"] = "Held when new", ["Hoje segura"] = "Holds today", ["Ciclos de carga"] = "Charge cycles",
+        ["boa"] = "good", ["gasta, já dura menos que antes"] = "worn, lasts less than it did", ["fraca, vale pensar em trocar"] = "weak, worth replacing",
+        ["Carga"] = "Charge", ["Situação"] = "Status", ["Fora da tomada"] = "Unplugged", ["Na tomada, carregando"] = "Plugged in, charging", ["Na tomada"] = "Plugged in", ["na tomada"] = "plugged in",
+        ["Na tomada, mas o carregador não dá conta"] = "Plugged in, but the charger can't keep up", ["O PC está gastando"] = "The PC is using",
+        ["só dá pra medir fora da tomada"] = "can only be measured unplugged", ["Entrando na bateria"] = "Going into the battery", ["Saindo da bateria"] = "Coming out of the battery",
+        ["Ainda dura"] = "Will last",
     };
 
     /// <summary>Portuguese pieces of text built at run time, longest first.</summary>

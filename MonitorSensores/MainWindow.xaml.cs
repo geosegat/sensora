@@ -28,6 +28,11 @@ public partial class MainWindow : Window
     private DateTime _lastAlert = DateTime.MinValue;
     private WidgetWindow? _widget;
     private FpsMeter? _fps;
+    private readonly Hotkey _hotkey = new();
+    private bool _choosingHotkey;
+    private readonly MatchesPage _matches = new();
+    private MatchWatcher? _watcher;
+    private readonly ProgramsPage _programs = new();
     private bool _exiting;      // true once the app is really closing, not just going to the tray
     private bool _hintShown;
 
@@ -89,6 +94,9 @@ public partial class MainWindow : Window
         {
             _tray?.Dispose();
             _widget?.Close();
+            _hotkey.Dispose();
+            _watcher?.CloseAll(MatchLimit, _fps);   // the Sensora closed with the game still open: keep what it has
+            _programs.Stop();
             _fps?.Dispose();
             _timer.Stop();
             _updateTimer.Stop();
@@ -217,6 +225,7 @@ public partial class MainWindow : Window
             CloseDialog(false);
             e.Handled = true;
         }
+        else if (_choosingHotkey) ChooseHotkey(e);
         base.OnPreviewKeyDown(e);
     }
 
@@ -278,9 +287,17 @@ public partial class MainWindow : Window
         try
         {
             await EnsurePawnIoAsync();
-            (_info, _service) = await Task.Run(() => (SystemInfo.Load(), new SensorService()));
-            BuildPages(_info);
+            IReadOnlyList<HardwareReading> batteries;
+            (_info, _service, batteries) = await Task.Run(() =>
+            {
+                var (info, service) = (SystemInfo.Load(), new SensorService());
+                return (info, service, service.Batteries());
+            });
+            BuildPages(_info, batteries);
             StartTray();
+            StartMatches(_info);
+            _hotkey.Pressed += ToggleWidget;
+            _hotkey.Set(Settings.Current.WidgetHotkey);
             if (Settings.Current.WidgetOn) ShowWidget();
             _ = _options!.SyncAutostartAsync();
             _timer.Tick += async (_, _) => await RefreshAsync();
@@ -293,7 +310,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BuildPages(SystemInfo info)
+    private void BuildPages(SystemInfo info, IReadOnlyList<HardwareReading> batteries)
     {
         _summary = new SummaryPage(info);
         _pages.Add(_summary);
@@ -307,7 +324,11 @@ public partial class MainWindow : Window
         AddCategory(new CategoryPage("audio", "Áudio", "audio", info.AudioLines));
         AddCategory(new CategoryPage("peripherals", "Periféricos", "peripherals", info.PeripheralLines));
         AddCategory(new CategoryPage("network", "Rede", "network", info.NetworkLines) { Speed = new SpeedTest() });
+        if (batteries.Count > 0) AddCategory(new CategoryPage("battery", "Bateria", "battery", Battery.Lines(batteries, info.BatteryCycles)));
         _pages.Add(new HistoryPage(_history));
+        _pages.Add(_programs);
+        _pages.Add(_matches);
+        Nav.SelectionChanged += (_, _) => _ = RefreshProgramsAsync();
 
         _options = new OptionsPage(
             unitChanged: () => Apply(_last),
@@ -316,12 +337,12 @@ public partial class MainWindow : Window
             languageChanged: ChangeLanguage);
         BuildWidgetMenu();
 
-        BuildSummary(info);
+        BuildSummary(info, batteries);
         Nav.SelectedIndex = 0;
     }
 
     /// <summary>One section per part, one line per device, like Speccy's summary.</summary>
-    private void BuildSummary(SystemInfo info)
+    private void BuildSummary(SystemInfo info, IReadOnlyList<HardwareReading> batteries)
     {
         var s = _summary!.Sections;
         SummarySection Section(string key, string name) { var sec = new SummarySection(key, name); s.Add(sec); return sec; }
@@ -359,6 +380,11 @@ public partial class MainWindow : Window
             var net = Section("network", "Rede");
             net.Add("", info.NetworkSummary);
             Detail(net, info.NetworkDetail);
+        }
+        if (batteries.Count > 0)
+        {
+            var battery = Section("battery", "Bateria");
+            foreach (HardwareReading b in batteries) battery.Add("battery:" + b.Key, Battery.Summary(b));
         }
     }
 
@@ -403,6 +429,7 @@ public partial class MainWindow : Window
             var values = Values(readings);
             _history.Add(values, DateTime.Now);
             CheckAlert(values);
+            await RefreshProgramsAsync();
         }
         catch (Exception ex)
         {
@@ -427,7 +454,7 @@ public partial class MainWindow : Window
 
         foreach (HardwareReading hw in readings)
         {
-            if (Presentation.CategoryOf(hw) is not { } category) continue;
+            if (Presentation.CategoryOf(hw) is not { } category || !_categories.ContainsKey(category)) continue;
 
             var rows = Presentation.Rows(hw, detailed: true).ToList();
             var (headline, caption) = Presentation.Headline(hw);
@@ -440,6 +467,8 @@ public partial class MainWindow : Window
         var values = Values(readings);
         double? average = AverageTemp(values);
         UpdateTray(values, average);
+        _programs.Show(values);
+        if (Settings.Current.MatchSummaries) _watcher?.Tick(values, MatchLimit, () => _fps ??= new FpsMeter());
         UpdateWidget(values, average);
     }
 
@@ -504,13 +533,7 @@ public partial class MainWindow : Window
         _tray = new TrayIcon();
         _tray.OpenRequested += ShowFromTray;
         _tray.ExitRequested += ExitApp;
-        _tray.WidgetToggleRequested += () =>
-        {
-            Settings.Current.WidgetOn = !Settings.Current.WidgetOn;
-            Settings.Save();
-            SyncWidget();
-            _options?.Refresh();
-        };
+        _tray.WidgetToggleRequested += ToggleWidget;
         _tray.CheckUpdatesRequested += async () =>
         {
             ShowFromTray();
@@ -567,7 +590,16 @@ public partial class MainWindow : Window
         if (_tray is not null) _tray.WidgetChecked = Settings.Current.WidgetOn;
     }
 
-    /// <summary>New readings for the widget. The FPS is only measured while the widget is showing it.</summary>
+    /// <summary>From the tray or the keyboard shortcut.</summary>
+    private void ToggleWidget()
+    {
+        Settings.Current.WidgetOn = !Settings.Current.WidgetOn;
+        Settings.Save();
+        SyncWidget();
+        _options?.Refresh();
+    }
+
+    /// <summary>New readings for the widget. The frames are only counted while the widget shows the FPS or a game is open.</summary>
     private void UpdateWidget(Dictionary<string, double> values, double? average)
     {
         if (_widget is not null && Settings.Current.WidgetItems.Contains("fps"))
@@ -575,7 +607,7 @@ public partial class MainWindow : Window
             _fps ??= new FpsMeter();
             if (_fps.Read() is double fps) values["fps"] = fps;
         }
-        else
+        else if (_watcher?.IsRecording != true)
         {
             _fps?.Dispose();
             _fps = null;
@@ -629,6 +661,134 @@ public partial class MainWindow : Window
         _hotReadings = 0;
         _lastAlert = DateTime.MinValue;
     }
+
+    // ---------- widget shortcut ----------
+
+    private async void Hotkey_Click(object sender, RoutedEventArgs e) => await SetHotkeyAsync((string)((FrameworkElement)sender).Tag);
+
+    private async Task SetHotkeyAsync(string shortcut)
+    {
+        if (!_hotkey.Set(shortcut))
+        {
+            _hotkey.Set(Settings.Current.WidgetHotkey);
+            await ShowDialogAsync("\uE765", Hotkey.Show(shortcut), L.T("Outro programa já usa esse atalho. Escolha outro."), "Ok");
+            return;
+        }
+        Settings.Current.WidgetHotkey = shortcut;
+        Settings.Save();
+    }
+
+    /// <summary>A dialog that shows the keys as they are pressed (see OnPreviewKeyDown) and keeps the last valid ones.</summary>
+    private async void HotkeyChoose_Click(object sender, RoutedEventArgs e)
+    {
+        string how = L.T("Aperte as teclas que você quer usar pra ligar e desligar o widget.") + "\n\n" +
+                     L.T("Junte Ctrl, Alt ou Shift com outra tecla, tipo Ctrl + Shift + F10. Vale em qualquer lugar do Windows, também dentro do jogo.");
+        _hotkey.Set("");   // the current one has to reach the dialog too
+        Task<bool> closed = ShowDialogAsync("\uE765", L.T("Atalho do widget"), how, L.T("Usar"), L.T("Cancelar"));
+        _chosenHotkey = null;
+        _choosingHotkey = true;
+        DialogPrimary.IsEnabled = false;
+        bool use = await closed;
+        _choosingHotkey = false;
+        DialogPrimary.IsEnabled = true;
+        await SetHotkeyAsync(use && _chosenHotkey is not null ? _chosenHotkey : Settings.Current.WidgetHotkey);
+    }
+
+    private string? _chosenHotkey;
+
+    private void ChooseHotkey(System.Windows.Input.KeyEventArgs e)
+    {
+        var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
+        if (Hotkey.From(System.Windows.Input.Keyboard.Modifiers, key) is not { } shortcut) return;
+        _chosenHotkey = shortcut;
+        DialogTitle.Text = Hotkey.Show(shortcut);
+        DialogPrimary.IsEnabled = true;
+        e.Handled = true;
+    }
+
+    // ---------- matches ----------
+
+    /// <summary>The limit of the temperature alert; with the alert off, its usual 90 °C.</summary>
+    private static int MatchLimit => Settings.Current.AlertCelsius > 0 ? Settings.Current.AlertCelsius : 90;
+
+    private void StartMatches(SystemInfo info)
+    {
+        _watcher = new MatchWatcher(string.Join(" · ", new[] { info.CpuName, info.GpuName }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(GameFinder.ShortPart)));
+        _watcher.Finished += match =>
+        {
+            _matches.Add(match);
+            if (_exiting) return;
+            string temps = string.Join(" · ", new[] { ("Processador", match.CpuMax), ("Placa de vídeo", match.GpuMax) }
+                .Where(t => t.Item2 is not null).Select(t => $"{L.T(t.Item1)}: {(L.English ? "up to" : "até")} {L.Temp(t.Item2!.Value)}"));
+            string fps = match.AverageFps is double a && match.LowFps is double low
+                ? L.English ? $"{a:0} FPS on average, {low:0} in the worst drops" : $"{a:0} FPS em média, {low:0} nas piores quedas" : "";
+            string text = string.Join("\n", new[] { fps, temps, match.LimitText }.Where(s => s.Length > 0));
+            _tray?.ShowMatch($"{L.T("Resumo da partida")}: {match.Game}", text, () => { ShowFromTray(); Nav.SelectedItem = _matches; });
+        };
+    }
+
+    private void Matches_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.Current.MatchSummaries = MatchesItem.IsChecked;
+        Settings.Save();
+        if (!MatchesItem.IsChecked) _watcher?.CloseAll(MatchLimit, _fps);
+        _matches.OptionChanged();
+    }
+
+    private async void MatchCopy_Click(object sender, RoutedEventArgs e)
+    {
+        if (_matches.Selected is not { } match) return;
+        try
+        {
+            Clipboard.SetImage(MatchCard.Picture(match));
+            _matches.Note = L.T("Copiada. É só colar no Discord ou onde quiser.");
+        }
+        catch (Exception ex)
+        {
+            await ShowDialogAsync("", L.T("Não deu pra copiar"), ex.Message, "Ok");
+        }
+    }
+
+    private async void MatchSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (_matches.Selected is not { } match) return;
+        string name = string.Concat(match.Game.Split(Path.GetInvalidFileNameChars()));
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            FileName = $"{name} {match.Start:yyyy-MM-dd HH-mm}.png",
+            Filter = L.T("Imagem") + " (*.png)|*.png",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            MatchCard.Save(match, dialog.FileName);
+            _matches.Note = L.T("Salvo em ") + dialog.FileName;
+        }
+        catch (Exception ex)
+        {
+            await ShowDialogAsync("", L.T("Não deu pra salvar"), ex.Message, "Ok");
+        }
+    }
+
+    private async void MatchDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ShowDialogAsync("\uE74D", L.T("Apagar este resumo?"), L.T("Ele some deste PC e não dá pra recuperar."), L.T("Apagar"), L.T("Cancelar")))
+            _matches.DeleteSelected();
+    }
+
+    // ---------- programs ----------
+
+    /// <summary>Measures the programs only while their page is on screen.</summary>
+    private async Task RefreshProgramsAsync()
+    {
+        if (Nav.SelectedItem != _programs || !IsVisible || WindowState == WindowState.Minimized) _programs.Stop();
+        else await _programs.RefreshAsync();
+    }
+
+    private void SortCpu_Click(object sender, RoutedEventArgs e) => _programs.Sort = "cpu";
+    private void SortGpu_Click(object sender, RoutedEventArgs e) => _programs.Sort = "gpu";
+    private void SortMemory_Click(object sender, RoutedEventArgs e) => _programs.Sort = "ram";
 
     // ---------- widget game mode ----------
 
@@ -693,6 +853,19 @@ public partial class MainWindow : Window
             item.IsChecked = s.AlertCelsius == c;
         }
         Alert0.IsChecked = s.AlertCelsius == 0;
+        MatchesItem.IsChecked = s.MatchSummaries;
+
+        bool taken = s.WidgetHotkey.Length > 0 && !_hotkey.IsOn;
+        string shown = Hotkey.Show(s.WidgetHotkey) + (taken ? $" ({L.T("em uso por outro programa")})" : "");
+        bool own = s.WidgetHotkey.Length > 0 && s.WidgetHotkey != Hotkey.Default;
+        HotkeyDefault.Header = own || !taken ? Hotkey.Show(Hotkey.Default) : shown;
+        HotkeyDefault.IsChecked = s.WidgetHotkey == Hotkey.Default;
+        HotkeyOwn.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
+        HotkeyOwn.Header = shown;
+        HotkeyOwn.Tag = s.WidgetHotkey;
+        HotkeyOwn.IsChecked = own;
+        HotkeyOff.IsChecked = s.WidgetHotkey.Length == 0;
+        WidgetShowItem.InputGestureText = _hotkey.IsOn ? s.WidgetHotkey : "";
         foreach (var item in _widgetItems) item.IsChecked = s.WidgetItems.Contains((string)item.Tag);
     }
 
@@ -900,14 +1073,15 @@ public partial class MainWindow : Window
     /// <summary>Puts the live temperature on the processor, graphics card and disk lines of the summary.</summary>
     private void UpdateSummary(string category, HardwareReading hw, Reading headline)
     {
-        if (category is not ("cpu" or "gpu" or "disk")) return;   // the board probe is the socket, not the board
+        if (category == "battery") headline = new Reading(Battery.Now(hw), null, HeatLevel.None);
+        else if (category is not ("cpu" or "gpu" or "disk")) return;   // the board probe is the socket, not the board
         SummarySection? section = _summary!.Sections.FirstOrDefault(s => s.Key == category);
         if (section is null) return;
 
         SummaryLine? line = category == "disk"
             ? section.Lines.FirstOrDefault(l => l.Key.Equals("disk:" + hw.Name.Trim(), StringComparison.OrdinalIgnoreCase))
               ?? section.Lines.FirstOrDefault(l => l.Key.StartsWith("disk:") && hw.Name.Contains(l.Key[5..], StringComparison.OrdinalIgnoreCase))
-            : section.Lines.FirstOrDefault(l => l.Key == category);
+            : section.Lines.FirstOrDefault(l => l.Key == (category == "battery" ? "battery:" + hw.Key : category));
         if (line is null)
         {
             // A device the system info didn't list (a second graphics card, a USB disk): add it.

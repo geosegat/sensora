@@ -3,6 +3,27 @@
 // O texto em inglês de cada versão fica em "en", no fim da entrada: vale pro site em inglês e pro app em inglês.
 const sensoraVersions = [
   {
+    v: "1.9.0", date: "23/12/2026",
+    title: "Resumo da partida, programas e bateria",
+    why: "Dava pra ver a temperatura na hora, mas não o que rolou durante o jogo nem qual programa estava pesando.",
+    changes: [
+      "<b>Resumo da partida</b>: quando você fecha o jogo, aparece o FPS médio, as piores quedas, a temperatura máxima e quanto tempo passou do limite. Dá pra copiar a imagem e colar no Discord. Fica em <b>Partidas</b>, só no seu PC, e dá pra desligar em <b>Opções</b>.",
+      "<b>Programas</b>: quem mais usa o processador, a placa de vídeo e a memória agora, do lado da temperatura.",
+      "<b>Ctrl + Shift + F10</b> liga e desliga o widget sem sair do jogo. Dá pra trocar o atalho no menu <b>Widget</b>.",
+      "<b>Bateria</b>, nos notebooks: quanto ela ainda segura comparado com quando era nova e quanto o PC está gastando.",
+    ],
+    en: {
+      title: "Game summary, programs and battery",
+      why: "You could see the temperature right now, but not what happened during the game or which program was using the most.",
+      changes: [
+        "<b>Game summary</b>: when you close a game, you see its average FPS, the worst drops, the highest temperature and how long it was over the limit. Copy the picture and paste it on Discord. It stays in <b>Games</b>, only on your PC, and can be turned off in <b>Options</b>.",
+        "<b>Programs</b>: what is using the CPU, the graphics card and the memory the most right now, next to the temperature.",
+        "<b>Ctrl + Shift + F10</b> turns the widget on and off without leaving the game. You can change the shortcut in the <b>Widget</b> menu.",
+        "<b>Battery</b>, on laptops: how much it still holds compared with when it was new, and how much power the PC is using.",
+      ],
+    },
+  },
+  {
     v: "1.8.0", date: "23/12/2026",
     title: "Sensora em inglês de ponta a ponta",
     why: "Quem usava o app em inglês ainda via as novidades, alguns valores e o site em português.",

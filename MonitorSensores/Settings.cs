@@ -29,9 +29,14 @@ public sealed class Settings
     public bool WidgetGameLines { get; set; } = true;
     /// <summary>How solid the card behind the values is, in %: 90, 60, 30 or 0.</summary>
     public int WidgetBackground { get; set; } = 90;
+    /// <summary>Turns the widget on and off from anywhere, also inside a game; "" = no shortcut.</summary>
+    public string WidgetHotkey { get; set; } = Hotkey.Default;
 
     /// <summary>Notify when the processor or graphics card reaches this many °C; 0 = off.</summary>
     public int AlertCelsius { get; set; } = 90;
+
+    /// <summary>Measure the games while they are open and show a summary when they close.</summary>
+    public bool MatchSummaries { get; set; } = true;
 
     /// <summary>Take part in the anonymous usage count; null = never changed, which counts. False = the user turned it off.</summary>
     public bool? CountUsage { get; set; }
@@ -69,6 +74,7 @@ public sealed class Settings
         if (Current.Language is not ("pt" or "en")) Current.Language = SystemLanguage;
         if (Current.RefreshSeconds is not (1 or 2 or 5)) Current.RefreshSeconds = 1;
         if (Current.WidgetBackground is not (90 or 60 or 30 or 0)) Current.WidgetBackground = 90;
+        if (!Hotkey.IsValid(Current.WidgetHotkey ??= "")) Current.WidgetHotkey = Hotkey.Default;
         if (Current.AlertCelsius is not (0 or 80 or 85 or 90 or 95)) Current.AlertCelsius = 90;
     }
 
