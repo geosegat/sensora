@@ -6,59 +6,90 @@
 <meta name="robots" content="noindex">
 <title>Painel · Sensora</title>
 <link rel="icon" href="assets/Sensora.ico" sizes="any">
+<link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<link rel="stylesheet" href="base.css">
 <style>
-  :root { --bg: #F2F3F5; --ink: #14161B; --soft: #5A606C; --rule: #DCDFE4; }
-  * { box-sizing: border-box; min-width: 0; }
-  [hidden] { display: none !important; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
-  .pad { max-width: 860px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-  header { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .name { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; color: inherit; }
-  .name img { border-radius: 7px; }
-  h1 { font-size: 32px; line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; margin: 32px 0 20px; }
-  h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
-  form { display: grid; gap: 10px; max-width: 340px; }
-  input, button { font: inherit; min-height: 44px; border-radius: 8px; padding: 0 14px; border: 1px solid var(--rule); background: #FFFFFF; color: var(--ink); }
-  button { font-weight: 600; cursor: pointer; }
-  form button { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
-  :focus-visible { outline: 2px solid #FFA31A; outline-offset: 2px; }
-  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; margin: 0; padding: 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-  .nums dt { color: var(--soft); font-size: 15px; }
-  .nums dd { margin: 0; font-size: 40px; line-height: 1.15; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 36px; margin: 32px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  td { padding: 7px 0; border-top: 1px solid var(--rule); }
-  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-  .note { color: var(--soft); font-size: 14px; }
+  button { border: 0; font: inherit; cursor: pointer; }
+  #out { margin-right: -10px; padding: 10px; background: none; color: inherit; font-size: 15px; }
+  #out:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  form { display: grid; grid-template-columns: 280px auto; justify-content: start; gap: 6px 12px; margin-bottom: 104px; }
+  label { grid-column: 1 / -1; font-size: 15px; }
+  input { height: 50px; padding: 0 14px; border: 1px solid #868C97; border-radius: 6px; background: #FFFFFF; color: inherit; font: inherit; }
+
+  #data { margin-top: 28px; margin-bottom: 104px; }
+  /* Uma barra por linha: nome, barra e valor. O item em destaque fica escuro. */
+  ol { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; height: 28px; }
+  li div { display: flex; align-items: center; gap: 8px; }
+  li i { width: calc(var(--v) * (100% - 44px)); height: 10px; border-radius: 0 4px 4px 0; background: #BCC2CB; }
+  li.on i { background: var(--ink); }
+  li b { font-weight: 600; }
+
+  .note .now { margin: 6px 0 12px; }
+  .rest { display: grid; gap: 8px; margin: 28px 0 0; }
+  .rest div { display: flex; align-items: baseline; justify-content: space-between; }
+  .rest dd { font-size: 22px; }
+  .caption { grid-column: 1 / -1; margin: 12px 0 0; max-width: 660px; font-size: 14px; color: var(--soft); }
+
+  /* Com espaço, os dias viram colunas, do mais antigo até hoje. */
+  @media (min-width: 621px) {
+    #days { display: flex; flex-direction: row-reverse; height: 340px; margin-top: 18px; }
+    #days li { flex: 1; grid-template: minmax(0, 1fr) auto / 100%; justify-items: center; height: auto; }
+    #days div { order: -1; flex-direction: column-reverse; justify-content: flex-start; align-self: stretch; gap: 4px; width: 100%; border-bottom: 1px solid var(--line); }
+    #days i { width: 24px; height: calc(var(--v) * (100% - 28px)); border-radius: 4px 4px 0 0; }
+    #days span { padding-top: 8px; font-size: 13px; color: var(--soft); }
+  }
+  @media (max-width: 900px) {
+    #data { row-gap: 44px; }
+    #data .note { order: -1; max-width: 420px; }
+    .caption { margin: 0; }
+  }
+  @media (max-width: 620px) {
+    form { grid-template-columns: minmax(0, 1fr); }
+    form .btn { margin-top: 8px; }
+    #data { margin-bottom: 72px; }
+  }
 </style>
 </head>
 <body>
-<header class="pad">
-  <a class="name" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
   <button id="out" type="button" hidden>Sair</button>
 </header>
-<main class="pad">
-  <h1>Painel</h1>
-  <form id="login" hidden>
+
+<main>
+  <section class="wrap intro">
+    <h1>Painel</h1>
+    <p class="lede" id="msg" role="status"></p>
+  </section>
+
+  <form class="wrap" id="login" hidden>
     <label for="pass">Senha</label>
     <input id="pass" type="password" autocomplete="current-password" required>
-    <button>Entrar</button>
+    <button class="btn">Entrar</button>
   </form>
-  <p class="note" id="msg" role="status"></p>
-  <div id="data" hidden>
-    <dl class="nums">
-      <div><dt>Online agora</dt><dd id="online">0</dd></div>
-      <div><dt>PCs hoje</dt><dd id="today">0</dd></div>
-      <div><dt>PCs neste mês</dt><dd id="month">0</dd></div>
-      <div><dt>Downloads</dt><dd id="downloads">…</dd></div>
-    </dl>
-    <div class="cols">
-      <section><h2>Online por versão</h2><table><tbody id="versions"></tbody></table></section>
-      <section><h2>PCs por dia</h2><table><tbody id="days"></tbody></table></section>
+
+  <div class="wrap figure" id="data" hidden>
+    <section>
+      <h2>PCs por dia</h2>
+      <ol id="days"></ol>
+    </section>
+    <div class="note">
+      <p class="number" id="online">0</p>
+      <p class="now">Online agora</p>
+      <ol id="versions" aria-label="Online por versão"></ol>
+      <dl class="rest">
+        <div><dt>PCs hoje</dt><dd class="number" id="today">0</dd></div>
+        <div><dt>PCs neste mês</dt><dd class="number" id="month">0</dd></div>
+        <div><dt>Downloads</dt><dd class="number" id="downloads">…</dd></div>
+      </dl>
     </div>
-    <p class="note">Quem fecha o app sai da conta em até 20 minutos. PCs com a contagem desligada não entram. Downloads são os do instalador no GitHub.</p>
+    <p class="caption">Quem fecha o app sai da conta em até 20 minutos. PCs com a contagem desligada não entram. Downloads são os do instalador no GitHub.</p>
   </div>
 </main>
+
 <script src="downloads.js"></script>
 <script>
 {
@@ -67,11 +98,19 @@
   // A senha fica só nesta aba e some quando ela fecha. Quem confere é o servidor.
   let pass = sessionStorage.getItem("painel") ?? "";
 
-  function rows(body, list, empty) {
-    body.replaceChildren(...(list.length ? list : [[empty, ""]]).map(cells => {
-      const tr = document.createElement("tr");
-      for (const c of cells) tr.insertCell().textContent = c;
-      return tr;
+  /** Uma barra por item, [nome, quantos, dica]. A maior ocupa o espaço todo e a primeira fica em destaque. */
+  function bars(list, items) {
+    const top = Math.max(1, ...items.map(([, count]) => count));
+    list.replaceChildren(...items.map(([name, count, tip = ""], i) => {
+      const [li, label, bar, fill, value] = ["li", "span", "div", "i", "b"].map(tag => document.createElement(tag));
+      label.textContent = name;
+      fill.style.setProperty("--v", count / top);
+      value.textContent = n(count);
+      bar.append(fill, value);
+      li.append(label, bar);
+      li.classList.toggle("on", i === 0);
+      li.title = tip;
+      return li;
     }));
   }
 
@@ -106,9 +145,11 @@
     $("data").hidden = $("out").hidden = false;
     $("msg").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR");
     for (const k of ["online", "today", "month"]) $(k).textContent = n(d[k]);
-    rows($("versions"), Object.entries(d.versions)
-      .sort(([a], [b]) => b.localeCompare(a, undefined, { numeric: true })).map(([v, c]) => [v, n(c)]), "Ninguém online agora");
-    rows($("days"), d.days.map(x => [x.day.split("-").reverse().join("/"), n(x.count)]));
+    bars($("versions"), Object.entries(d.versions).sort(([a], [b]) => b.localeCompare(a, undefined, { numeric: true })));
+    bars($("days"), d.days.map((x, i) => {
+      const [year, month, day] = x.day.split("-");
+      return [i ? `${day}/${month}` : "hoje", x.count, `${day}/${month}/${year}: ${n(x.count)} ${x.count === 1 ? "PC" : "PCs"}`];
+    }));
   }
 
   $("login").addEventListener("submit", e => { e.preventDefault(); pass = $("pass").value; $("msg").textContent = "Entrando…"; load(); });

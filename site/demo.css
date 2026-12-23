@@ -1,0 +1,147 @@
+/* A janela do Sensora e o widget na página inicial, com as cores e medidas do app. */
+.app {
+  --window: #202020; --panel: #2B2B2B; --ink: #FFFFFF; --soft: #B8B8B8; --muted: #A0A0A0;
+  --section: #74B8EA; --selected: #0D558C; --hover: #333333; --gold: #E8C410; --line: #383838;
+  --menu: #2C2C2C; --card: #363636; --button: #4CC2FF; --button-ink: #000000;
+  position: relative;
+  display: grid;
+  grid-template: 32px 30px minmax(0, 1fr) / 190px minmax(0, 1fr);
+  height: 580px;
+  overflow: hidden;
+  border: 1px solid #101010;
+  border-radius: 8px;
+  background: var(--window);
+  color: var(--ink);
+  font: 13px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  box-shadow: 0 2px 6px rgba(23, 25, 31, .16), 0 22px 44px -14px rgba(23, 25, 31, .34);
+}
+.app.light {
+  --window: #DDE0E5; --panel: #EAECEF; --ink: #1A1A1A; --soft: #55585C; --muted: #5F6368;
+  --section: #1A6BB0; --selected: #85B6DE; --hover: #CFD3D9; --gold: #846700; --line: #CDD1D7;
+  --menu: #F5F6F8; --card: #F7F8FA; --button: #005FB8; --button-ink: #FFFFFF;
+  border-color: #A9AEB6;
+}
+.app :focus-visible { outline: 2px solid var(--section); outline-offset: -2px; border-radius: 4px; }
+.app button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+
+.app-title { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-left: 12px; font-size: 12px; }
+.app-title img { width: 16px; height: 16px; }
+.app-title div { display: flex; margin-left: auto; height: 100%; }
+.app .app-title button { display: grid; place-items: center; width: 46px; }
+.app .app-title button:hover { background: var(--hover); }
+.app .app-title button.x:hover { background: #C42B1C; color: #FFFFFF; }
+.app-title svg { width: 10px; height: 10px; }
+
+.app-menu { grid-column: 1 / -1; display: flex; align-items: center; padding-left: 6px; }
+.app-menu > div { position: relative; }
+.app .app-menu > div > button { height: 26px; padding: 0 10px; border-radius: 4px; }
+.app .app-menu > div > button:is(:hover, [aria-expanded="true"]) { background: var(--hover); }
+.app-drop { position: absolute; z-index: 3; left: 0; top: 28px; width: max-content; max-width: 280px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--menu); box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+.app-drop > * { display: block; width: 100%; padding: 6px 14px 6px 30px !important; border-radius: 4px; }
+.app-drop > span { padding: 6px 14px 3px 12px !important; color: var(--muted); font-size: 12px; }
+.app-drop > a { color: var(--ink); text-decoration: none; }
+.app-drop > :is(a, button):hover { background: var(--hover); }
+.app-drop > [aria-pressed="true"] { position: relative; }
+.app-drop > [aria-pressed="true"]::before { content: ""; position: absolute; left: 13px; top: 9px; width: 4px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+
+.app-side { display: flex; flex-direction: column; padding: 6px 6px 10px 8px; }
+.app .app-side button { display: flex; align-items: center; gap: 9px; height: 27px; padding: 0 10px; color: var(--section); white-space: nowrap; }
+.app .app-side button:hover { background: var(--hover); }
+.app .app-side button[aria-current] { background: var(--selected); color: var(--ink); }
+.app-side img { width: 16px; height: 16px; }
+.app-side p { margin: auto 0 0; padding-left: 4px; color: var(--muted); font-size: 12px; }
+.app .app-side p button { height: auto; padding: 0; }
+.app .app-side p button:hover { background: none; text-decoration: underline; }
+
+.app-page { margin: 6px 10px 10px 0; padding: 14px 16px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); scrollbar-width: thin; scrollbar-color: #7A7A7A transparent; }
+.app h3, .app h4 { margin: 0; color: var(--section); font-size: 13.5px; font-weight: 400; line-height: 1.4; }
+
+.sec { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 9px; margin-bottom: 9px; }
+.sec > img { width: 16px; height: 16px; margin-top: 2px; }
+.app .sec h3 button:hover { text-decoration: underline; }
+.sec-lines { padding-left: 20px; line-height: 1.45; }
+
+.page-title { display: flex; align-items: center; gap: 9px; margin-bottom: 8px !important; }
+.page-title img { width: 16px; height: 16px; }
+.group { margin: 0 0 9px 8px; }
+.app .group > h4 button::before { content: ""; display: inline-block; margin-right: 8px; border: solid transparent; border-width: 5px 4px 0; border-top-color: currentColor; vertical-align: 1px; }
+.app .group > h4 button[aria-expanded="false"]::before { border-width: 4px 0 4px 5px; border-left-color: currentColor; margin: 0 9px 0 2px; vertical-align: -1px; }
+.group > div, .card > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 10px; padding: 1px 0 1px 16px; }
+.group > div > span:first-child, .card > div > span:first-child { color: var(--soft); }
+.card { margin: 14px 0 0 8px; }
+.card h4 { display: flex; flex-wrap: wrap; gap: 0 8px; margin-bottom: 2px; }
+.card h4 img { width: 16px; height: 16px; }
+.card h4 small { color: var(--soft); font-size: 13px; }
+
+.app .temp { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app .temp.warm { color: #F2B33D; }
+.app .temp.hot { color: #FF6B6B; }
+.app.light .temp.warm { color: #A35B00; }
+.app.light .temp.hot { color: #C4262B; }
+.sec-lines .temp { margin-left: 12px; }
+.temp canvas { width: 12px; height: 13px; image-rendering: pixelated; }
+.app .temp:hover canvas { outline: 1px solid var(--ink); }
+.graph { display: block; grid-column: 1 / -1; width: 100%; height: 136px; margin: 5px 0 6px; }
+
+.speed { margin: 14px 0 0; padding: 12px 14px; border-radius: 6px; background: var(--card); }
+.speed header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; }
+.speed header p { margin: 1px 0 0; color: var(--soft); }
+.app .speed header button { flex: none; padding: 5px 14px; border-radius: 4px; background: var(--button); color: var(--button-ink); }
+.speed progress { display: block; width: 100%; height: 3px; border: 0; appearance: none; background: var(--line); }
+.speed progress::-webkit-progress-bar { background: var(--line); }
+.speed progress::-webkit-progress-value { background: var(--section); }
+.speed progress::-moz-progress-bar { background: var(--section); }
+.speed dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.speed dt { color: var(--soft); font-size: 12px; }
+.speed dd { margin: 0; color: var(--gold); font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.speed div:last-child dd { color: var(--ink); }
+
+.history-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.history-top .page-title { margin: 0 auto 0 0 !important; }
+.app select { height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); font: inherit; }
+.history { display: block; width: 100%; height: 280px; }
+.legend { width: 100%; margin-top: 10px; border-collapse: collapse; }
+.legend td { padding: 2px 8px 2px 0; }
+.legend td:first-child { width: 22px; }
+.legend i { display: block; width: 12px; height: 3px; }
+.app-page > .hint { margin: 10px 0 0; color: var(--muted); }
+
+.app-toast { position: absolute; z-index: 4; right: 18px; bottom: 18px; max-width: min(320px, calc(100% - 36px)); margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+
+/* Fechada: some da tela, e o Sensora continua no S perto do relógio. */
+.app-tray { display: none; }
+.app.tray { grid-template: 1fr / 1fr; place-items: center; border-color: transparent; background: none; box-shadow: none; }
+.app.tray > * { display: none; }
+.app.tray > .app-tray { display: grid; justify-items: center; gap: 18px; padding: 20px; color: #17191F; text-align: center; font-size: 16px; }
+.app-tray p { max-width: 30em; margin: 0; text-wrap: balance; }
+.app .app-tray button { padding: 9px 18px; border-radius: 6px; background: #17191F; color: #FFFFFF; font-weight: 600; }
+
+/* ---------- Widget ---------- */
+.widget { width: 210px; padding: 10px 12px 12px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; background: #15171A; color: #AEB4BD; font: 12px/1.35 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+.widget header { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-weight: 600; }
+.widget header img { width: 16px; height: 16px; }
+.widget header button { margin: -6px -8px -6px auto; width: 28px; height: 28px; border: 0; background: none; color: inherit; font: 17px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.widget header button:hover { color: #FFFFFF; }
+.widget div { display: flex; justify-content: space-between; gap: 8px; padding-top: 3px; }
+.widget div b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.widget i { display: block; height: 3px; margin: 3px 0 5px; border-radius: 1.5px; background: linear-gradient(currentColor, currentColor) 0 / var(--w, 0) no-repeat #2A2E35; }
+.widget.float { position: fixed; z-index: 10; box-shadow: 0 3px 16px rgba(0, 0, 0, .4); cursor: move; touch-action: none; user-select: none; }
+.widget:focus-visible, .widget :focus-visible { outline: 2px solid #74B8EA; outline-offset: 2px; }
+
+@media (max-width: 620px) {
+  .app { grid-template: 36px 36px minmax(0, 1fr) / 48px minmax(0, 1fr); height: 540px; }
+  .app .app-menu > div > button { height: 34px; }
+  .app-drop { top: 35px; }
+  .app-drop > :is(a, button) { padding-top: 10px !important; padding-bottom: 10px !important; }
+  .app-drop > [aria-pressed="true"]::before { top: 13px; }
+  .app-menu > div:nth-child(n + 3) .app-drop { left: auto; right: -40px; }
+  .app-side { padding: 6px 4px 6px; }
+  .app .app-side button { justify-content: center; height: 36px; padding: 0; }
+  .app-side button span, .app-side p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app-page { margin: 4px 6px 6px 0; padding: 12px; }
+  .sec-lines { padding-left: 0; }
+  .group, .card { margin-left: 0; }
+  .group > div, .card > div { grid-template-columns: minmax(0, 10fr) minmax(0, 15fr); padding-left: 8px; }
+  .graph { height: 118px; }
+  .history { height: 220px; }
+}
