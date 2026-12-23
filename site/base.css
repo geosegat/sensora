@@ -1,17 +1,30 @@
 /* O visual do site inteiro: cores, letras, colunas, topo e rodapé. O que é só de uma página fica nela. */
 :root {
+  --bg: #FFFFFF;
   --ink: #17191F;              /* o fundo do ícone do S */
   --soft: #545A65;
   --line: #DDE0E5;
+  --hover: rgba(23, 25, 31, .05); --chosen: rgba(23, 25, 31, .09);
+  --btn-hover: #2C3039;
   --cool: #30C46C; --warm: #FFA31A; --hot: #EF4444;   /* as três faixas do S */
   /* DIN de placa e de instrumento: já vem no Windows e no iPhone */
   --title: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+/* O tema é escolhido em base.js. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111318;
+  --ink: #ECEEF2;
+  --soft: #A3A9B5;
+  --line: #2B2F38;
+  --hover: rgba(236, 238, 242, .07); --chosen: rgba(236, 238, 242, .13);
+  --btn-hover: #FFFFFF;
 }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body {
   margin: 0;
-  background: #FFFFFF;
+  background: var(--bg);
   color: var(--ink);
   font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   overflow-x: clip;
@@ -21,13 +34,36 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .wrap { width: min(1128px, 100% - 2 * clamp(18px, 5vw, 64px)); margin-inline: auto; }
 
-.top { display: flex; align-items: center; justify-content: space-between; height: 76px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 26px; height: 76px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; text-decoration: none; }
 .brand img { width: 28px; height: 28px; }
-.top nav { display: flex; gap: 26px; font-size: 15px; }
+.top nav { display: flex; gap: 26px; margin-left: auto; font-size: 15px; }
 .top nav a { text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
 .top nav [aria-current] { font-weight: 600; }
+.lang { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; font-weight: 600; }
+.lang a { padding: 3px 8px; border-radius: 4px; color: var(--soft); text-decoration: none; }
+.lang a:hover { background: var(--hover); color: var(--ink); }
+.lang [aria-current] { background: var(--chosen); color: var(--ink); }
+.theme { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 -9px 0 -14px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.theme:hover { background: var(--hover); }
+.theme svg { width: 18px; height: 18px; }
+:root:not([data-theme="dark"]) .theme .sun, :root[data-theme="dark"] .theme .moon { display: none; }
+
+/* ---------- Troca de tema ----------
+   O tema novo cresce num círculo a partir do clique, com as três faixas do S na frente, como o calor se espalhando:
+   por baixo fica o tema antigo, com um furo maior que o círculo; no vão entre os dois aparecem as cores. */
+@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@keyframes spread { from { --r: 0px; } to { --r: var(--reach); } }
+::view-transition {
+  --band: min(var(--r) * .05, 22px);
+  animation: spread .95s cubic-bezier(.5, 0, .25, 1) both;
+  background: radial-gradient(circle at var(--x) var(--y), var(--hot) calc(var(--r) + var(--band)), var(--warm) 0 calc(var(--r) + 2 * var(--band)), var(--cool) 0);
+}
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { mask: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) + 3 * var(--band)), #000 calc(var(--r) + 3 * var(--band) + 1px)); }
+::view-transition-new(root) { clip-path: circle(var(--r) at var(--x) var(--y)); }
 
 h1, h2, .number { font-family: var(--title); font-weight: 600; font-stretch: 87.5%; letter-spacing: -.01em; }
 .intro { container-type: inline-size; }   /* o título ocupa a largura da coluna, numa linha só */
@@ -35,8 +71,8 @@ h1 { margin: 44px 0 14px; font-size: clamp(38px, 5vw, 64px); font-size: clamp(38
 h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.15; }
 .number { margin: 0; font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; }
 .lede { margin: 0 0 28px; max-width: 660px; text-wrap: balance; font-size: 19px; line-height: 1.5; color: var(--soft); }
-.btn { display: inline-flex; align-items: center; gap: 11px; height: 50px; padding: 0 24px; border-radius: 6px; background: var(--ink); color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none; }
-.btn:hover { background: #2C3039; }
+.btn { display: inline-flex; align-items: center; gap: 11px; height: 50px; padding: 0 24px; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: 16px; font-weight: 600; text-decoration: none; }
+.btn:hover { background: var(--btn-hover); }
 .btn svg { width: 16px; height: 16px; }
 
 /* As colunas da página: o conteúdo (que pode se dividir em dois) e, ao lado, a coluna estreita. */
@@ -54,6 +90,12 @@ footer .links a:not(:hover) { text-decoration: none; }
   .figure { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
+  .top { gap: 16px; }
+  .top nav { gap: 16px; }
+  .top nav .home { display: none; }   /* o S ao lado já leva pro início */
+  .lang { padding: 0; border: 0; }
+  .lang [aria-current] { display: none; }   /* no celular fica só o outro idioma */
+  .theme { margin-left: -8px; }
   h1 { margin-top: 26px; }
   .lede { font-size: 18px; }
   .btn { width: 100%; justify-content: center; }

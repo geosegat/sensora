@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check your PC temperature on Windows 10 and 11 · Sensora</title>
+<meta name="description" content="How to see your CPU, graphics card and SSD temperatures on Windows, which values are normal and what to do if your PC runs hot.">
+<link rel="canonical" href="https://sensoraspec.netlify.app/en/pc-temperature.html">
+<link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/temperatura-do-pc.html">
+<link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/pc-temperature.html">
+<link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/pc-temperature.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sensora">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://sensoraspec.netlify.app/en/pc-temperature.html">
+<meta property="og:title" content="How to check your PC temperature on Windows 10 and 11">
+<meta property="og:description" content="How to see your CPU, graphics card and SSD temperatures on Windows, which values are normal and what to do if your PC runs hot.">
+<meta property="og:image" content="https://sensoraspec.netlify.app/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/Sensora.ico" sizes="any">
+<link rel="icon" href="../assets/Sensora-256.png" type="image/png">
+<script src="../base.js"></script>
+<link rel="stylesheet" href="../base.css">
+<style>
+  ol { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; }
+  .shot { margin-top: 48px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .shot figcaption { margin-top: 12px; font-size: 14px; color: var(--soft); }
+  table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  @media (max-width: 360px) { table { font-size: 13px; } th, td { padding-right: 8px; } }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="../assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <nav aria-label="Site pages"><a class="home" href="./">Home</a><a href="versions.html">Versions</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+  <div class="lang" role="group" aria-label="Language"><a href="../temperatura-do-pc.html" lang="pt-BR" hreflang="pt" title="Português">PT</a><a href="pc-temperature.html" lang="en" hreflang="en" title="English" aria-current="true">EN</a></div>
+  <button class="theme" type="button" aria-label="Dark theme" title="Light or dark theme"><svg class="sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.2v1.6M9 15.2v1.6M1.2 9h1.6M15.2 9h1.6M3.5 3.5l1.1 1.1M13.4 13.4l1.1 1.1M3.5 14.5l1.1-1.1M13.4 4.6l1.1-1.1"/></svg><svg class="moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.1A6.6 6.6 0 0 1 6.9 2.8a6.6 6.6 0 1 0 8.3 8.3Z"/></svg></button>
+</header>
+
+<main>
+  <section class="wrap intro">
+    <h1>How to check your PC temperature</h1>
+    <p class="lede">Windows Task Manager does not show the CPU temperature, only that of some graphics cards. To see everything in one place, use a program that reads the sensors, like Sensora, which is free.</p>
+  </section>
+  <section class="wrap doc">
+    <h2>Step by step</h2>
+    <div>
+      <ol>
+        <li><a href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">Download the Sensora installer</a> and open it. It works on Windows 10 and 11, 64-bit.</li>
+        <li>Accept the administrator prompt. Without that permission, some temperatures do not show.</li>
+        <li>On the <b>Summary</b> page, see the temperature next to each part.</li>
+        <li>Click the meter next to the number to open the graph, with the minimum, average and maximum.</li>
+      </ol>
+    </div>
+  </section>
+  <figure class="wrap shot">
+    <img src="../assets/window.png" width="1728" height="1160" alt="Sensora's Summary page, with the temperature next to the CPU and the graphics card">
+    <figcaption>The Summary page, with example values.</figcaption>
+  </figure>
+  <section class="wrap doc">
+    <h2>What is a normal temperature?</h2>
+    <div>
+      <p>It depends on the model, the case and how hot the room is. As a general reference:</p>
+      <table>
+        <thead><tr><th scope="col">Part</th><th scope="col">Idle</th><th scope="col">Gaming</th><th scope="col">High, if it happens often</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">CPU</th><td>30 to 50 °C<br>86 to 122 °F</td><td>60 to 85 °C<br>140 to 185 °F</td><td>above 90 °C<br>194 °F</td></tr>
+          <tr><th scope="row">Graphics card</th><td>30 to 50 °C<br>86 to 122 °F</td><td>60 to 80 °C<br>140 to 176 °F</td><td>above 85 °C<br>185 °F</td></tr>
+        </tbody>
+      </table>
+      <p>Laptops usually run hotter. Each CPU, graphics card and SSD model has its own limit, given by the manufacturer. Close to it, the part slows down to protect itself, and the PC gets slower.</p>
+      <p>Prefer Fahrenheit? In Sensora, change it in <b>Options</b>, Temperature.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>While you play</h2>
+    <div>
+      <p>In the <b>Widget</b> menu, turn on the small window and choose what it shows: FPS, temperatures and the usage of each part.</p>
+      <p>If you would rather play with nothing on screen, the <b>History</b> page keeps up to 12 hours of readings while the app is open, and the <b>temperature alert</b> warns you when the CPU or the graphics card goes over the limit.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>If your PC runs hot</h2>
+    <div>
+      <ul>
+        <li>Clean the dust from the fans, filters and air vents, with the PC off.</li>
+        <li>Leave free space around the case. Use a laptop on a hard surface, not on the bed.</li>
+        <li>Check that all the fans are spinning.</li>
+        <li>See if some program is using a lot of CPU without you noticing.</li>
+        <li>If it continues, the thermal paste on the CPU may need replacing.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>The CPU temperature does not show</h2>
+    <div>
+      <p>Close Sensora and open it again, accepting the administrator prompt. If a warning says the PawnIO driver is missing, click <b>Install driver</b>: it is what lets Sensora read the CPU and motherboard sensors.</p>
+      <p>There is no need to turn off Windows Memory Integrity: Sensora works with it on.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="links"><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy</a><a href="https://github.com/geosegat/sensora/blob/main/LICENSE">MIT license</a></p>
+  <p>Made by <a href="https://github.com/geosegat">geosegat</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensora: free PC temperature monitor for Windows</title>
+<meta name="description" content="See your CPU, graphics card and SSD temperatures live on Windows 10 and 11. Free, open source and without ads.">
+<link rel="canonical" href="https://sensoraspec.netlify.app/en/">
+<link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/">
+<link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sensora">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://sensoraspec.netlify.app/en/">
+<meta property="og:title" content="Sensora: free PC temperature monitor for Windows">
+<meta property="og:description" content="See your CPU, graphics card and SSD temperatures live on Windows 10 and 11. Free, open source and without ads.">
+<meta property="og:image" content="https://sensoraspec.netlify.app/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "name": "Sensora", "url": "https://sensoraspec.netlify.app/en/", "inLanguage": "en" },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Sensora",
+      "url": "https://sensoraspec.netlify.app/en/",
+      "description": "See your CPU, graphics card and SSD temperatures live on Windows 10 and 11. Free, open source and without ads.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 10, Windows 11",
+      "inLanguage": ["pt-BR", "en"],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "image": "https://sensoraspec.netlify.app/assets/Sensora-256.png",
+      "downloadUrl": "https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe",
+      "license": "https://github.com/geosegat/sensora/blob/main/LICENSE",
+      "author": { "@type": "Person", "name": "geosegat", "url": "https://github.com/geosegat" }
+    }
+  ]
+}
+</script>
+<link rel="icon" href="../assets/Sensora.ico" sizes="any">
+<link rel="icon" href="../assets/Sensora-256.png" type="image/png">
+<script src="../base.js"></script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../demo.css">
+<link rel="stylesheet" href="../inicio.css">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="../assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <nav aria-label="Site pages"><a href="versions.html">Versions</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+  <div class="lang" role="group" aria-label="Language"><a href="../" lang="pt-BR" hreflang="pt" title="Português">PT</a><a href="./" lang="en" hreflang="en" title="English" aria-current="true">EN</a></div>
+  <button class="theme" type="button" aria-label="Dark theme" title="Light or dark theme"><svg class="sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.2v1.6M9 15.2v1.6M1.2 9h1.6M15.2 9h1.6M3.5 3.5l1.1 1.1M13.4 13.4l1.1 1.1M3.5 14.5l1.1-1.1M13.4 4.6l1.1-1.1"/></svg><svg class="moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.1A6.6 6.6 0 0 1 6.9 2.8a6.6 6.6 0 1 0 8.3 8.3Z"/></svg></button>
+</header>
+
+<main>
+  <section class="wrap intro">
+    <h1>See your PC's hardware and temperatures.</h1>
+    <p class="lede">A free, open source app for Windows 10 and 11.</p>
+    <div class="get">
+      <a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 1v10M3.5 6.8 8 11.2l4.5-4.4M1.5 15h13"/></svg>Download for Windows</a>
+      <a href="versions.html" id="ver">Latest version</a>
+    </div>
+  </section>
+
+  <section class="wrap figure stage" id="demo" aria-label="Demo">
+    <div class="app" id="app"></div>
+    <div class="note heat">
+      <div class="s" aria-hidden="true" id="s">
+        <svg viewBox="60 32 136 192"><path d="M82 172C88 194 106 206 128 206C156 206 176 190 176 166C176 142 152 134 128 128C104 122 80 114 80 90C80 66 100 50 128 50C150 50 168 62 174 84" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="32" stroke-linecap="round"/></svg>
+        <svg viewBox="60 32 136 192"><defs><linearGradient id="bands" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="34" y2="222"><stop offset=".3333" stop-color="#EF4444"/><stop offset=".3333" stop-color="#FFA31A"/><stop offset=".6667" stop-color="#FFA31A"/><stop offset=".6667" stop-color="#30C46C"/></linearGradient></defs><path d="M82 172C88 194 106 206 128 206C156 206 176 190 176 166C176 142 152 134 128 128C104 122 80 114 80 90C80 66 100 50 128 50C150 50 168 62 174 84" fill="none" stroke="url(#bands)" stroke-width="32" stroke-linecap="round"/></svg>
+      </div>
+      <p class="number" id="degrees"></p>
+      <p>This S sits near the Windows clock and fills up as the PC heats up.</p>
+      <fieldset class="pick" id="modes" aria-label="What the example PC is doing">
+        <label><input type="radio" name="mode" value="0"><i style="--c: var(--cool)"></i>Idle</label>
+        <label><input type="radio" name="mode" value="1" checked><i style="--c: var(--warm)"></i>Gaming</label>
+        <label><input type="radio" name="mode" value="2"><i style="--c: var(--hot)"></i>Full load</label>
+      </fieldset>
+    </div>
+    <p class="caption">Go ahead and click: the window works, with example values.</p>
+  </section>
+
+  <section class="wrap figure" id="jogo">
+    <div class="game"><canvas id="scene" role="img" aria-label="A snowy valley, like a game scene, with the Sensora widget on top"></canvas><div id="osd"></div></div>
+    <div class="note">
+      <h2>Over your game</h2>
+      <p>FPS, temperatures and usage, with nothing injected into the game. The mouse goes straight through it.</p>
+      <fieldset class="pick" id="looks" aria-label="Widget look">
+        <label><input type="radio" name="look" value="lines" checked>Lines</label>
+        <label><input type="radio" name="look" value="card">Card</label>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="wrap figure last">
+    <div class="facts">
+      <div><h2>How to check your PC temperature</h2><p>Install it, accept the administrator prompt and open the Summary. <a href="pc-temperature.html">See the steps and what is normal</a>.</p></div>
+      <div><h2>CPU, graphics card and SSD</h2><p>The temperature shows next to every part that has a sensor. It also shows memory, motherboard and network.</p></div>
+      <div><h2>Open source</h2><p>No ads and no account. Anyone can <a href="https://github.com/geosegat/sensora">read the code</a> or <a href="https://github.com/geosegat/sensora/issues">send an idea</a>.</p></div>
+      <div><h2>Your privacy</h2><p>The usage count is anonymous, with no name or PC details, and you can turn it off. <a href="privacy.html">See what is sent</a>.</p></div>
+    </div>
+    <div class="note">
+      <a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">Download for Windows</a>
+      <p>Windows 10 and 11, 64-bit<br><a href="versions.html">Previous versions</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="links"><a href="terms.html">Terms of use</a><a href="privacy.html">Privacy</a><a href="https://github.com/geosegat/sensora/blob/main/LICENSE">MIT license</a></p>
+  <p>Made by <a href="https://github.com/geosegat">geosegat</a> · Icons: Fugue (Yusuke Kamiyamane, CC BY 3.0) and Kyo-Tux · Sensors via LibreHardwareMonitor and PawnIO</p>
+</footer>
+
+<script src="palavras.js"></script>
+<script src="../versoes.js"></script>
+<script src="../demo.js"></script>
+<script src="../cenario.js"></script>
+<script src="../inicio.js"></script>
+</body>
+</html>

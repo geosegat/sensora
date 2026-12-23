@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Sensora</title>
+<meta name="description" content="What Sensora sends over the internet, what it does not send and how to turn off the usage count.">
+<link rel="canonical" href="https://sensoraspec.netlify.app/en/privacy.html">
+<link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/privacidade.html">
+<link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sensora">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://sensoraspec.netlify.app/en/privacy.html">
+<meta property="og:title" content="Privacy · Sensora">
+<meta property="og:description" content="What Sensora sends over the internet, what it does not send and how to turn off the usage count.">
+<meta property="og:image" content="https://sensoraspec.netlify.app/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/Sensora.ico" sizes="any">
+<link rel="icon" href="../assets/Sensora-256.png" type="image/png">
+<script src="../base.js"></script>
+<link rel="stylesheet" href="../base.css">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="../assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <nav aria-label="Site pages"><a class="home" href="./">Home</a><a href="versions.html">Versions</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+  <div class="lang" role="group" aria-label="Language"><a href="../privacidade.html" lang="pt-BR" hreflang="pt" title="Português">PT</a><a href="privacy.html" lang="en" hreflang="en" title="English" aria-current="true">EN</a></div>
+  <button class="theme" type="button" aria-label="Dark theme" title="Light or dark theme"><svg class="sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.2v1.6M9 15.2v1.6M1.2 9h1.6M15.2 9h1.6M3.5 3.5l1.1 1.1M13.4 13.4l1.1 1.1M3.5 14.5l1.1-1.1M13.4 4.6l1.1-1.1"/></svg><svg class="moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.1A6.6 6.6 0 0 1 6.9 2.8a6.6 6.6 0 1 0 8.3 8.3Z"/></svg></button>
+</header>
+
+<main>
+  <section class="wrap intro">
+    <h1>Privacy</h1>
+    <p class="lede">What Sensora sends, what stays only on your PC and how to turn off the count. Last updated: December 23, 2026.</p>
+  </section>
+  <section class="wrap doc">
+    <h2>Anonymous usage count</h2>
+    <div>
+      <p>It shows how many PCs have Sensora open. It is <b>on by default</b>. While the app is open, also in the tray, it sends every 10 minutes:</p>
+      <ul>
+        <li>the Sensora version;</li>
+        <li>a random code that changes every time the app opens and is not saved on the PC;</li>
+        <li>whether it is the first one of the day and of the month.</li>
+      </ul>
+      <p>Your name, parts, temperatures, files and programs <b>are not sent</b>.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>How to turn it off</h2>
+    <div>
+      <p>In Sensora, open <b>Options</b> and uncheck <b>“Count this PC, without identifying me”</b>. It stops right away. Anyone who said no to the count in version 1.5.0 stays out of it.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>How long it is kept</h2>
+    <div>
+      <ul>
+        <li>Record of who has the app open: about 20 minutes, cleaned up every hour.</li>
+        <li>Daily record: about 40 days.</li>
+        <li>Monthly record: until the month ends.</li>
+      </ul>
+      <p>Only the author of Sensora sees the totals. The records are not sold or used for ads.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>IP address and other services</h2>
+    <div>
+      <p>Sensora does not store your IP address. But every internet connection shows the IP to whoever receives it, and each service below follows its own policy:</p>
+      <ul>
+        <li><b>Netlify</b>: hosts this site and receives the count. The IP is also used there to limit excessive requests.</li>
+        <li><b>GitHub</b>: keeps the app versions. Sensora checks it when it opens and every 4 hours to see if there is a new version, and the installer comes from there.</li>
+        <li><b>Cloudflare</b>: runs the speed test, only when you click <b>Test speed</b>.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>What stays only on your PC</h2>
+    <div>
+      <p>Your options and the date of the last count are in <code>%AppData%\Sensora\settings.json</code>. The temperature history stays in memory and is gone when the app closes. The FPS in the widget is measured on the PC itself and is not saved or sent. The PC report only leaves Sensora if you copy or save it.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>This site</h2>
+    <div>
+      <p>The site uses no cookies or tracking tools. If you switch between the light and dark themes, your choice is saved only in your browser.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>Your rights and contact</h2>
+    <div>
+      <p>Since the records have nothing that identifies you, it is not possible to find those of a specific person. For questions or requests about your data, including those under the LGPD, Brazil's data protection law, open an <a href="https://github.com/geosegat/sensora/issues">issue on GitHub</a>. It is public, so do not include personal data. The code of the count is open: <a href="https://github.com/geosegat/sensora/blob/main/MonitorSensores/UsageCounter.cs">in the app</a> and <a href="https://github.com/geosegat/sensora/tree/main/netlify">on the server</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="links"><a href="terms.html">Terms of use</a><a href="privacy.html" aria-current="page">Privacy</a><a href="https://github.com/geosegat/sensora/blob/main/LICENSE">MIT license</a></p>
+  <p>Made by <a href="https://github.com/geosegat">geosegat</a></p>
+</footer>
+
+</body>
+</html>

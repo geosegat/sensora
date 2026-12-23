@@ -6,6 +6,9 @@
 <title>Versões do Sensora</title>
 <meta name="description" content="O que mudou em cada versão do Sensora, monitor de hardware e temperaturas para Windows.">
 <link rel="canonical" href="https://sensoraspec.netlify.app/versoes.html">
+<link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/versoes.html">
+<link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/versions.html">
+<link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/versions.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sensora">
 <meta property="og:locale" content="pt_BR">
@@ -16,45 +19,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/Sensora.ico" sizes="any">
 <link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<script src="base.js"></script>
 <link rel="stylesheet" href="base.css">
-<style>
-  article { margin-top: 64px; }
-  article .note { grid-area: 1 / 2; }
-  article .facts { grid-area: 1 / 1; }
-  .note .number { margin-bottom: 6px; }
-  .old .number { font-size: 34px; }
-  .note .btn { width: 100%; padding: 0; justify-content: center; margin-top: 12px; }
-  .note a:not(.btn) { display: inline-block; margin-top: 8px; }
-  time { display: block; }
-  time, .why { color: var(--soft); }
-  .why { margin: 0; }
-  ul { display: grid; gap: 8px; align-content: start; margin: 0; padding: 0; }   /* a bolinha fica no vão, e o texto na linha da coluna */
-  li::marker { color: #9AA0AB; }
-  li b { font-weight: 600; }
-  footer { margin-top: 104px; }
-
-  /* Telas estreitas: o número, a data e o instalador viram uma linha em cima do texto. */
-  @media (max-width: 900px) {
-    article { margin-top: 56px; }
-    article .note, article .facts { grid-area: auto; }
-    .note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
-    .note .number { margin: 0; }
-    .note a:not(.btn) { margin: 0 0 0 auto; }
-    .note .btn { width: auto; margin: 0 0 0 auto; padding: 0 24px; }
-  }
-  @media (max-width: 620px) {
-    .note .btn { width: 100%; margin-top: 10px; }
-    .facts { gap: 16px; }
-    ul { padding-left: 1.1em; }
-    footer { margin-top: 72px; }
-  }
-</style>
+<link rel="stylesheet" href="versoes.css">
 </head>
 <body>
 
 <header class="wrap top">
   <a class="brand" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
-  <nav aria-label="Páginas do site"><a href="./">Início</a><a href="versoes.html" aria-current="page">Versões</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+  <nav aria-label="Páginas do site"><a class="home" href="./">Início</a><a href="versoes.html" aria-current="page">Versões</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+  <div class="lang" role="group" aria-label="Idioma"><a href="versoes.html" lang="pt-BR" hreflang="pt" title="Português" aria-current="true">PT</a><a href="en/versions.html" lang="en" hreflang="en" title="English">EN</a></div>
+  <button class="theme" type="button" aria-label="Tema escuro" title="Tema claro ou escuro"><svg class="sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.2v1.6M9 15.2v1.6M1.2 9h1.6M15.2 9h1.6M3.5 3.5l1.1 1.1M13.4 13.4l1.1 1.1M3.5 14.5l1.1-1.1M13.4 4.6l1.1-1.1"/></svg><svg class="moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.1A6.6 6.6 0 0 1 6.9 2.8a6.6 6.6 0 1 0 8.3 8.3Z"/></svg></button>
 </header>
 
 <main>
@@ -71,26 +46,6 @@
 </footer>
 
 <script src="versoes.js"></script>
-<script>
-{
-  const icon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 1v10M3.5 6.8 8 11.2l4.5-4.4M1.5 15h13"/></svg>';
-  const day = d => d.split("/").reverse().join("-");
-
-  document.getElementById("list").innerHTML = sensoraVersions.map((r, i) => `
-    <article class="figure${i ? " old" : ""}" id="v${r.v}">
-      <div class="note">
-        <p class="number">${r.v}</p>
-        <time datetime="${day(r.date)}">${r.date}</time>
-        ${i === 0
-          ? `<a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">${icon}Baixar a ${r.v}</a>`
-          : `<a href="https://github.com/geosegat/sensora/releases/download/v${r.v}/Sensora-win-Setup.exe">Instalador da ${r.v}</a>`}
-      </div>
-      <div class="facts">
-        <div><h2>${r.title}</h2><p class="why">${r.why}</p></div>
-        <ul>${r.changes.map(c => `<li>${c}</li>`).join("")}</ul>
-      </div>
-    </article>`).join("");
-}
-</script>
+<script src="lista.js"></script>
 </body>
 </html>

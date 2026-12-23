@@ -1,8 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sensoraspec.netlify.app/</loc></url>
-  <url><loc>https://sensoraspec.netlify.app/temperatura-do-pc.html</loc></url>
-  <url><loc>https://sensoraspec.netlify.app/versoes.html</loc></url>
-  <url><loc>https://sensoraspec.netlify.app/privacidade.html</loc></url>
-  <url><loc>https://sensoraspec.netlify.app/termos.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://sensoraspec.netlify.app/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/en/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/temperatura-do-pc.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/temperatura-do-pc.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/pc-temperature.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/pc-temperature.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/en/pc-temperature.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/temperatura-do-pc.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/pc-temperature.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/pc-temperature.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/versoes.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/versoes.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/versions.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/versions.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/en/versions.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/versoes.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/versions.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/versions.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/privacidade.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/privacidade.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/en/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/privacidade.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/termos.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/termos.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://sensoraspec.netlify.app/en/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/termos.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/terms.html"/>
+  </url>
 </urlset>

@@ -1,4 +1,5 @@
 // A demonstração da página inicial: uma cópia da janela do Sensora com um PC de exemplo. Nenhuma leitura é de verdade.
+// Os textos passam por sensoraT (base.js), que troca pelo inglês de en/palavras.js nas páginas em inglês.
 
 // ---------- O PC de exemplo ----------
 // As leituras andam a cada segundo. O modo (parado, jogando, no limite) é escolhido ao lado do S.
@@ -44,9 +45,9 @@ const sensoraWidget = {
   temp(v) { return this.fahrenheit ? `${Math.round(v * 9 / 5 + 32)} °F` : `${Math.round(v)} °C`; },
 
   card(rows, close = false) {
-    return `<header><img src="assets/Sensora-256.png" alt="">Sensora${close ? '<button type="button" aria-label="Fechar o widget">×</button>' : ""}</header>` + rows.map(([label, key, value]) => {
+    return `<header><img src="${sensoraRoot}assets/Sensora-256.png" alt="">Sensora${close ? `<button type="button" aria-label="${sensoraT("Fechar o widget")}">×</button>` : ""}</header>` + rows.map(([label, key, value]) => {
       const fps = key === "fps", v = fps ? value : sensoraPc.read(key), text = fps ? v ?? "—" : sensoraPc.isLoad(key) ? `${Math.round(v)} %` : this.temp(v);
-      return `<div><span>${label}</span><b style="color:${this.color(v, fps)}">${text}</b></div><i style="color:${this.color(v, fps)};--w:${Math.min(100, (v ?? 0) / (fps ? 1.44 : 1))}%"></i>`;
+      return `<div><span>${sensoraT(label)}</span><b style="color:${this.color(v, fps)}">${text}</b></div><i style="color:${this.color(v, fps)};--w:${Math.min(100, (v ?? 0) / (fps ? 1.44 : 1))}%"></i>`;
     }).join("");
   },
 
@@ -59,6 +60,8 @@ const sensoraWidget = {
 
 // ---------- A janela ----------
 const sensoraDemo = (() => {
+  const t = sensoraT, locale = sensoraEnglish ? "en-US" : "pt-BR";
+  const decimal = text => sensoraEnglish ? text : text.replace(".", ",");
   const app = document.getElementById("app");
   const $ = selector => app.querySelector(selector);
   const temp = v => sensoraWidget.temp(v);
@@ -67,7 +70,7 @@ const sensoraDemo = (() => {
 
   // Uma temperatura, com o quadradinho que abre o gráfico.
   const open = new Set(["gpu"]);
-  const T = (key, name) => `<button type="button" class="temp" data-temp="${key}" aria-expanded="${open.has(key)}" aria-label="${name}: abrir ou fechar o gráfico"><span></span><canvas width="12" height="13"></canvas></button>`;
+  const T = (key, name) => `<button type="button" class="temp" data-temp="${key}" aria-expanded="${open.has(key)}" aria-label="${t(name)}: ${t("abrir ou fechar o gráfico")}"><span></span><canvas width="12" height="13"></canvas></button>`;
   const graph = key => open.has(key) ? `<canvas class="graph" data-graph="${key}"></canvas>` : "";
   const L = (key, text) => `<span data-load="${key}" data-text="${text}"></span>`;
 
@@ -76,7 +79,7 @@ const sensoraDemo = (() => {
     { id: "resumo", icon: "clipboard-list", name: "Resumo" },
     { id: "sistema", icon: "windows", name: "Sistema", groups: {
       "Windows": [["Edição", "Windows 11 Pro"], ["Versão", "24H2"], ["Build", "26100.2605"], ["Arquitetura", "64 bits"], ["Idioma", "pt-BR"],
-        ["Ligado desde", new Date(started).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }).replace(",", "")], ["Pasta do Windows", "C:\\Windows"]],
+        ["Ligado desde", `${new Date(started).toLocaleDateString(locale, { dateStyle: sensoraEnglish ? "medium" : "short" })} ${new Date(started).toLocaleTimeString("pt-BR", { timeStyle: "short" })}`], ["Pasta do Windows", "C:\\Windows"]],
       "Memória do sistema": [["Memória física", "9,4 GB livres de 15,9 GB"], ["Memória virtual", "10,8 GB livres de 18,3 GB"]],
       "Segurança": [["Modo de inicialização", "UEFI"], ["Secure Boot", "Ligado"], ["Integridade da memória", "Ligada"], ["TPM", "Versão 2.0"], ["Antivírus", "Windows Defender"]],
     } },
@@ -130,13 +133,13 @@ const sensoraDemo = (() => {
     { id: "historico", icon: "thermometer", name: "Histórico" },
   ];
   let current = "resumo";
-  const icon = id => `<img src="assets/icons/${pages.find(p => p.id === id).icon}.png" alt="">`;
+  const icon = id => `<img src="${sensoraRoot}assets/icons/${pages.find(p => p.id === id).icon}.png" alt="">`;
 
   // ---------- Conteúdo de cada página ----------
   function summary() {
-    const sec = (id, title, lines) => `<div class="sec">${icon(id)}<h3><button type="button" data-go="${id}">${title}</button></h3><span></span><div class="sec-lines">${lines.map(l => `<div>${l}</div>`).join("")}</div></div>`;
+    const sec = (id, title, lines) => `<div class="sec">${icon(id)}<h3><button type="button" data-go="${id}">${t(title)}</button></h3><span></span><div class="sec-lines">${lines.map(l => `<div>${t(l)}</div>`).join("")}</div></div>`;
     const up = Math.floor((Date.now() - started) / 6e4);
-    return sec("sistema", "Sistema operacional", ["Windows 11 Pro · 24H2 · build 26100", `Ligado há ${Math.floor(up / 60)} h ${up % 60} min`])
+    return sec("sistema", "Sistema operacional", ["Windows 11 Pro · 24H2 · build 26100", `${t("Ligado há")} ${Math.floor(up / 60)} h ${up % 60} min`])
       + sec("processador", "Processador", [`Intel(R) Core(TM) i5-10600K CPU @ 4.10GHz ${T("cpu", "Processador")}`, graph("cpu"), "6 núcleos · 12 threads"].filter(Boolean))
       + sec("memoria", "Memória", ["16 GB DDR4", "2667 MHz · 2 pentes"])
       + sec("placamae", "Placa-mãe", ["ASUSTeK COMPUTER INC. PRIME Z490-P", "BIOS 2403 de 27/10/2021"])
@@ -151,32 +154,32 @@ const sensoraDemo = (() => {
   function detail(page) {
     const groups = Object.entries(page.groups).map(([title, lines]) => {
       const name = title.replace(/^-/, ""), shut = closed.has(name);
-      return `<div class="group"><h4><button type="button" data-group="${name.replace(/"/g, "&quot;")}" aria-expanded="${!shut}">${name}</button></h4>${shut ? "" : lines.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</div>`;
+      return `<div class="group"><h4><button type="button" data-group="${name.replace(/"/g, "&quot;")}" aria-expanded="${!shut}">${t(name)}</button></h4>${shut ? "" : lines.map(([k, v]) => `<div><span>${t(k)}</span><span>${t(v)}</span></div>`).join("")}</div>`;
     }).join("");
-    const card = page.card ? `<div class="card"><h4><img src="assets/icons/thermometer.png" alt="">${page.card[0]}<small>${page.card[1]}</small></h4>${page.card[2].map(([name, kind, key, text]) =>
-      `<div><span>${name}</span><span>${kind === "T" ? T(key, name) : L(key, text)}</span>${kind === "T" ? graph(key) : ""}</div>`).join("")}</div>` : "";
-    return `<h3 class="page-title">${icon(page.id)}${page.name}</h3>${groups}${page.id === "rede" ? speed() : ""}${card}`;
+    const card = page.card ? `<div class="card"><h4><img src="${sensoraRoot}assets/icons/thermometer.png" alt="">${t(page.card[0])}<small>${t(page.card[1])}</small></h4>${page.card[2].map(([name, kind, key, text]) =>
+      `<div><span>${t(name)}</span><span>${kind === "T" ? T(key, name) : L(key, text)}</span>${kind === "T" ? graph(key) : ""}</div>`).join("")}</div>` : "";
+    return `<h3 class="page-title">${icon(page.id)}${t(page.name)}</h3>${groups}${page.id === "rede" ? speed() : ""}${card}`;
   }
 
   // ---------- Teste de velocidade: só anda até os números do exemplo ----------
-  const test = { ping: 9, down: 487, up: 243, progress: 1, status: "Exemplo: no app, o teste é de verdade." };
-  const speed = () => `<div class="speed"><header><div><h4>Teste de velocidade</h4><p id="sp-status">${test.status}</p></div><button type="button" data-speed>Testar de novo</button></header>
-    <progress max="1" value="${test.progress}" aria-label="Andamento do teste"></progress>
-    <dl><div><dt>Download</dt><dd id="sp-down">${test.down} Mbps</dd></div><div><dt>Upload</dt><dd id="sp-up">${test.up} Mbps</dd></div><div><dt>Latência (ping)</dt><dd id="sp-ping">${test.ping} ms</dd></div></dl></div>`;
+  const test = { ping: 9, down: 487, up: 243, progress: 1, status: t("Exemplo: no app, o teste é de verdade.") };
+  const speed = () => `<div class="speed"><header><div><h4>${t("Teste de velocidade")}</h4><p id="sp-status">${test.status}</p></div><button type="button" data-speed>${t("Testar de novo")}</button></header>
+    <progress max="1" value="${test.progress}" aria-label="${t("Andamento do teste")}"></progress>
+    <dl><div><dt>Download</dt><dd id="sp-down">${test.down} Mbps</dd></div><div><dt>Upload</dt><dd id="sp-up">${test.up} Mbps</dd></div><div><dt>${t("Latência (ping)")}</dt><dd id="sp-ping">${test.ping} ms</dd></div></dl></div>`;
   let testing = 0;
   function runSpeed() {
     const start = performance.now(), run = ++testing;
     const tick = () => {
-      const t = Math.min(1, (performance.now() - start) / 5000), box = $(".speed");
+      const done = Math.min(1, (performance.now() - start) / 5000), box = $(".speed");
       if (run !== testing || !box) return;
-      const ramp = (from, to) => Math.max(0, Math.min(1, (t - from) / (to - from)));
+      const ramp = (from, to) => Math.max(0, Math.min(1, (done - from) / (to - from)));
       const value = (goal, share) => share <= 0 ? "—" : `${Math.round(goal * (1 - (1 - share) ** 3) * (share < 1 ? .94 + Math.random() * .06 : 1))} Mbps`;
-      box.querySelector("progress").value = t;
-      $("#sp-ping").textContent = t > .1 ? "9 ms" : "—";
+      box.querySelector("progress").value = done;
+      $("#sp-ping").textContent = done > .1 ? "9 ms" : "—";
       $("#sp-down").textContent = value(487, ramp(.1, .55));
       $("#sp-up").textContent = value(243, ramp(.55, 1));
-      $("#sp-status").textContent = t < .1 ? "Medindo a latência…" : t < .55 ? "Medindo o download…" : t < 1 ? "Medindo o upload…" : test.status;
-      if (t < 1) setTimeout(tick, 90);
+      $("#sp-status").textContent = done < .1 ? t("Medindo a latência…") : done < .55 ? t("Medindo o download…") : done < 1 ? t("Medindo o upload…") : test.status;
+      if (done < 1) setTimeout(tick, 90);
     };
     tick();
   }
@@ -201,12 +204,12 @@ const sensoraDemo = (() => {
     })]));
   }
   function historyPage() {
-    const options = (list, value) => list.map(([v, name]) => `<option value="${v}"${v === value ? " selected" : ""}>${name}</option>`).join("");
-    return `<div class="history-top"><h3 class="page-title">${icon("historico")}Histórico</h3>
-      <select data-kind aria-label="O que mostrar">${options([["temp", "Temperaturas"], ["load", "Uso"]], past.kind)}</select>
-      <select data-minutes aria-label="Período">${options(ranges, past.minutes)}</select></div>
+    const options = (list, value) => list.map(([v, name]) => `<option value="${v}"${v === value ? " selected" : ""}>${t(name)}</option>`).join("");
+    return `<div class="history-top"><h3 class="page-title">${icon("historico")}${t("Histórico")}</h3>
+      <select data-kind aria-label="${t("O que mostrar")}">${options([["temp", "Temperaturas"], ["load", "Uso"]], past.kind)}</select>
+      <select data-minutes aria-label="${t("Período")}">${options(ranges, past.minutes)}</select></div>
       <canvas class="history"></canvas><table class="legend"><tbody></tbody></table>
-      <p class="hint">Guarda as últimas 12 horas enquanto o Sensora está aberto, também quando ele fica só na bandeja.</p>`;
+      <p class="hint">${t("Guarda as últimas 12 horas enquanto o Sensora está aberto, também quando ele fica só na bandeja.")}</p>`;
   }
 
   // ---------- Desenho ----------
@@ -262,7 +265,7 @@ const sensoraDemo = (() => {
     g.stroke(); g.restore();
 
     const average = values.reduce((a, b) => a + b, 0) / values.length, minutes = Math.floor(values.length / 60);
-    const parts = [`mín ${temp(Math.min(...values))}`, `média ${temp(average)}`, `máx ${temp(Math.max(...values))}`, `últimos ${minutes} min`];
+    const parts = [`${t("mín")} ${temp(Math.min(...values))}`, `${t("média")} ${temp(average)}`, `${t("máx")} ${temp(Math.max(...values))}`, `${t("últimos")} ${minutes} min`];
     g.textAlign = "left";
     while (g.measureText(parts.join("  ·  ")).width > w - x0 - 20) parts.pop();
     const text = parts.join("  ·  ");
@@ -285,7 +288,7 @@ const sensoraDemo = (() => {
     for (let i = 0; i <= 6; i += 2) {
       const at = new Date(Date.now() - past.minutes * 6e4 * (1 - i / 6));
       g.textAlign = i === 0 ? "left" : i === 6 ? "right" : "center";
-      g.fillText(i === 6 ? "agora" : at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), left + (right - left) * i / 6, h - 7);
+      g.fillText(i === 6 ? t("agora") : at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), left + (right - left) * i / 6, h - 7);
     }
     g.strokeStyle = "#9A9A9A"; g.strokeRect(left + .5, top + .5, right - left - 1, bottom - top);
 
@@ -303,7 +306,7 @@ const sensoraDemo = (() => {
       g.stroke();
       let min = 100, max = 0, sum = 0;
       for (const v of data) { min = Math.min(min, v); max = Math.max(max, v); sum += v; }
-      rows.push(`<tr><td><i style="background:${color}"></i></td><td>${name}</td><td>mín ${unit(min)} · média ${unit(sum / count)} · máx ${unit(max)}</td></tr>`);
+      rows.push(`<tr><td><i style="background:${color}"></i></td><td>${t(name)}</td><td>${t("mín")} ${unit(min)} · ${t("média")} ${unit(sum / count)} · ${t("máx")} ${unit(max)}</td></tr>`);
     });
     $(".legend tbody").innerHTML = rows.join("");
   }
@@ -318,8 +321,8 @@ const sensoraDemo = (() => {
     }
     for (const el of app.querySelectorAll("[data-load]")) {
       const v = sensoraPc.read(el.dataset.load);
-      el.textContent = el.dataset.text.replace("{}", Math.round(v)).replace("{w}", (9 + v * 1.1).toFixed(1).replace(".", ","))
-        .replace("{gw}", (14 + v * 1.45).toFixed(1).replace(".", ",")).replace("{fan}", Math.round(780 + v * 9));
+      el.textContent = el.dataset.text.replace("{}", Math.round(v)).replace("{w}", decimal((9 + v * 1.1).toFixed(1)))
+        .replace("{gw}", decimal((14 + v * 1.45).toFixed(1))).replace("{fan}", Math.round(780 + v * 9));
     }
     for (const canvas of app.querySelectorAll("[data-graph]")) drawGraph(canvas, canvas.dataset.graph);
   }
@@ -342,17 +345,17 @@ const sensoraDemo = (() => {
     light: () => app.classList.contains("light"), dark: () => !app.classList.contains("light"),
     widget: () => !!float,
   };
-  const item = (action, name) => `<button type="button" data-do="${action}"${action in checks ? ' aria-pressed="false"' : ""}>${name}</button>`;
+  const item = (action, name) => `<button type="button" data-do="${action}"${action in checks ? ' aria-pressed="false"' : ""}>${t(name)}</button>`;
   const menus = {
     "Arquivo": item("copy", "Copiar informações do PC") + item("save", "Salvar informações do PC…") + item("close", "Fechar a janela (continua na bandeja)"),
-    "Opções": "<span>Temperatura</span>" + item("celsius", "Celsius (°C)") + item("fahrenheit", "Fahrenheit (°F)") + "<span>Tema</span>" + item("light", "Claro") + item("dark", "Escuro"),
-    "Widget": item("widget", "Mostrar o widget na tela") + `<a href="#jogo">Ver o modo jogo</a>`,
-    "Ajuda": item("update", "Procurar atualizações") + `<a href="versoes.html">Novidades de cada versão</a><a href="https://github.com/geosegat/sensora">Código no GitHub</a><a href="privacidade.html">Termos e privacidade</a>`,
+    "Opções": `<span>${t("Temperatura")}</span>` + item("celsius", "Celsius (°C)") + item("fahrenheit", "Fahrenheit (°F)") + `<span>${t("Tema")}</span>` + item("light", "Claro") + item("dark", "Escuro"),
+    "Widget": item("widget", "Mostrar o widget na tela") + `<a href="#jogo">${t("Ver o modo jogo")}</a>`,
+    "Ajuda": item("update", "Procurar atualizações") + `<a href="${t("versoes.html")}">${t("Novidades de cada versão")}</a><a href="https://github.com/geosegat/sensora">${t("Código no GitHub")}</a><a href="${t("privacidade.html")}">${t("Termos e privacidade")}</a>`,
   };
   const actions = {
-    copy: () => toast("No seu PC, isto copia a lista completa de peças. É só colar onde quiser."),
-    save: () => toast("No seu PC, isto salva a lista completa de peças num arquivo de texto."),
-    update: () => toast(`No app, isto procura uma versão nova. A mais recente é a ${version}.`),
+    copy: () => toast(t("No seu PC, isto copia a lista completa de peças. É só colar onde quiser.")),
+    save: () => toast(t("No seu PC, isto salva a lista completa de peças num arquivo de texto.")),
+    update: () => toast(`${t("No app, isto procura uma versão nova. A mais recente é a")} ${version}.`),
     close: () => { app.classList.add("tray"); $("[data-back]").focus({ preventScroll: true }); },
     celsius: () => unit(false), fahrenheit: () => unit(true),
     light: () => app.classList.add("light"), dark: () => app.classList.remove("light"),
@@ -402,7 +405,7 @@ const sensoraDemo = (() => {
     float.className = "widget float";
     float.tabIndex = 0;
     float.setAttribute("role", "group");
-    float.setAttribute("aria-label", "Widget do Sensora. Arraste, ou use as setas, pra mover.");
+    float.setAttribute("aria-label", t("Widget do Sensora. Arraste, ou use as setas, pra mover."));
     document.body.append(float);
     paintWidget();
     place(document.documentElement.clientWidth - 240, innerHeight - 250);
@@ -423,22 +426,22 @@ const sensoraDemo = (() => {
       const box = float.getBoundingClientRect();
       place(box.left + move[0], box.top + move[1]);
     });
-    toast("Pronto: o widget está no canto da tela. Pode arrastar por qualquer ponto dele.");
+    toast(t("Pronto: o widget está no canto da tela. Pode arrastar por qualquer ponto dele."));
   }
   addEventListener("resize", () => { if (float) { const box = float.getBoundingClientRect(); place(box.left, box.top); } });
 
   // ---------- Montagem ----------
   app.innerHTML = `
-    <div class="app-title"><img src="assets/Sensora-256.png" alt="">Sensora<div>
-      <button type="button" data-do="close" aria-label="Minimizar"><svg viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor"/></svg></button>
-      <button type="button" data-max aria-label="Maximizar"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
-      <button type="button" class="x" data-do="close" aria-label="Fechar"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button></div></div>
-    <div class="app-menu">${Object.entries(menus).map(([name, items]) => `<div><button type="button" data-menu aria-expanded="false">${name}</button><div class="app-drop" hidden>${items}</div></div>`).join("")}</div>
-    <div class="app-side">${pages.map(p => `<button type="button" data-page="${p.id}" title="${p.name}"><img src="assets/icons/${p.icon}.png" alt=""><span>${p.name}</span></button>`).join("")}
-      <p>Versão ${version}<br><button type="button" data-do="update">Procurar atualizações</button></p></div>
-    <div class="app-page" tabindex="0" role="region" aria-label="Página do Sensora"></div>
+    <div class="app-title"><img src="${sensoraRoot}assets/Sensora-256.png" alt="">Sensora<div>
+      <button type="button" data-do="close" aria-label="${t("Minimizar")}"><svg viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor"/></svg></button>
+      <button type="button" data-max aria-label="${t("Maximizar")}"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button type="button" class="x" data-do="close" aria-label="${t("Fechar")}"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button></div></div>
+    <div class="app-menu">${Object.entries(menus).map(([name, items]) => `<div><button type="button" data-menu aria-expanded="false">${t(name)}</button><div class="app-drop" hidden>${items}</div></div>`).join("")}</div>
+    <div class="app-side">${pages.map(p => `<button type="button" data-page="${p.id}" title="${t(p.name)}"><img src="${sensoraRoot}assets/icons/${p.icon}.png" alt=""><span>${t(p.name)}</span></button>`).join("")}
+      <p>${t("Versão")} ${version}<br><button type="button" data-do="update">${t("Procurar atualizações")}</button></p></div>
+    <div class="app-page" tabindex="0" role="region" aria-label="${t("Página do Sensora")}"></div>
     <p class="app-toast" role="status" hidden></p>
-    <div class="app-tray"><p>O Sensora continua aberto. A temperatura fica no ícone perto do relógio.</p><button type="button" data-back>Abrir de novo</button></div>`;
+    <div class="app-tray"><p>${t("O Sensora continua aberto. A temperatura fica no ícone perto do relógio.")}</p><button type="button" data-back>${t("Abrir de novo")}</button></div>`;
 
   app.addEventListener("click", e => {
     const el = e.target.closest("button, a");

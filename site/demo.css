@@ -1,4 +1,7 @@
 /* A janela do Sensora e o widget na página inicial, com as cores e medidas do app. */
+:root { --tray: #17191F; --tray-ink: #FFFFFF; }
+:root[data-theme="dark"] { --tray: #ECEEF2; --tray-ink: #111318; }
+:root[data-theme="dark"] .app:not(.light, .tray) { border-color: #3A3D44; }
 .app {
   --window: #202020; --panel: #2B2B2B; --ink: #FFFFFF; --soft: #B8B8B8; --muted: #A0A0A0;
   --section: #74B8EA; --selected: #0D558C; --hover: #333333; --gold: #E8C410; --line: #383838;
@@ -112,9 +115,9 @@
 .app-tray { display: none; }
 .app.tray { grid-template: 1fr / 1fr; place-items: center; border-color: transparent; background: none; box-shadow: none; }
 .app.tray > * { display: none; }
-.app.tray > .app-tray { display: grid; justify-items: center; gap: 18px; padding: 20px; color: #17191F; text-align: center; font-size: 16px; }
+.app.tray > .app-tray { display: grid; justify-items: center; gap: 18px; padding: 20px; color: var(--tray); text-align: center; font-size: 16px; }
 .app-tray p { max-width: 30em; margin: 0; text-wrap: balance; }
-.app .app-tray button { padding: 9px 18px; border-radius: 6px; background: #17191F; color: #FFFFFF; font-weight: 600; }
+.app .app-tray button { padding: 9px 18px; border-radius: 6px; background: var(--tray); color: var(--tray-ink); font-weight: 600; }
 
 /* ---------- Widget ---------- */
 .widget { width: 210px; padding: 10px 12px 12px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; background: #15171A; color: #AEB4BD; font: 12px/1.35 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }

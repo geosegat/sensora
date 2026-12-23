@@ -7,6 +7,9 @@
 <meta name="description" content="Veja a temperatura do processador, da placa de vídeo e do SSD ao vivo no Windows 10 e 11. Grátis, em português, sem anúncios e de código aberto.">
 <meta name="google-site-verification" content="ms3T2F4ZeEnAVv09g0cjXZnwq0v0bp3kEhrww0rElak">
 <link rel="canonical" href="https://sensoraspec.netlify.app/">
+<link rel="alternate" hreflang="pt" href="https://sensoraspec.netlify.app/">
+<link rel="alternate" hreflang="en" href="https://sensoraspec.netlify.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://sensoraspec.netlify.app/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sensora">
 <meta property="og:locale" content="pt_BR">
@@ -40,82 +43,18 @@
 </script>
 <link rel="icon" href="assets/Sensora.ico" sizes="any">
 <link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<script src="base.js"></script>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="demo.css">
-<style>
-  .lede { max-width: none; }
-  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 44px; }
-  #ver { font-size: 15px; color: var(--soft); }
-  .caption { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--soft); }
-
-  /* ---------- O S, que enche de baixo pra cima com a temperatura ---------- */
-  .heat { display: flex; flex-direction: column; }
-  .s { position: relative; width: 100%; aspect-ratio: 136 / 192; }
-  .s svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .s svg + svg { clip-path: inset(var(--empty, 100%) 0 0); transition: clip-path 1s linear; }
-  .heat .number { margin: 14px 0 8px; }
-  .pick { margin: 18px -10px 0; padding: 0; border: 0; }
-  .pick label { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 4px; cursor: pointer; }
-  .pick label:hover { background: rgba(23, 25, 31, .05); }
-  .pick label:has(:checked) { background: rgba(23, 25, 31, .09); font-weight: 600; }
-  .pick label:has(:focus-visible) { outline: 2px solid var(--ink); }
-  .pick input { position: absolute; opacity: 0; }
-  .pick i { width: 11px; height: 11px; background: var(--c); }
-  .stage:has(.tray) .s { cursor: pointer; }
-
-  /* ---------- Widget ---------- */
-  #jogo, .last { margin-top: 104px; }
-  #jogo h2 { margin-bottom: 8px; font-size: 28px; }
-  .game { position: relative; height: 420px; border-radius: 8px; background: linear-gradient(#9CC2E1, #E6EEF5 62%); overflow: hidden; }
-  .game canvas { display: block; width: 100%; height: 100%; }
-  .game::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(23, 25, 31, .1); border-radius: inherit; pointer-events: none; }
-  #osd { position: absolute; left: 20px; top: 18px; }
-  #osd svg { display: block; width: 216px; font: 700 16px Consolas, Menlo, "Roboto Mono", monospace; }
-  #osd text { paint-order: stroke; stroke: #000000; stroke-width: 2.6px; stroke-linejoin: round; }
-
-  .facts p { margin: 0; color: var(--soft); }
-  .facts a { color: var(--ink); }
-  .last { align-items: start; margin-bottom: 104px; }
-  .last .btn { width: 100%; justify-content: center; padding: 0; }
-  .last .note p { margin-top: 12px; font-size: 14px; color: var(--soft); }
-
-  /* Janela maximizada: ela ocupa a largura toda e o S vai pra baixo, como nas telas estreitas. */
-  .stage.wide { grid-template-columns: minmax(0, 1fr); }
-  .stage.wide .caption { order: 1; }
-  .stage.wide .heat { order: 2; display: grid; grid-template-columns: 132px minmax(0, 340px); gap: 0 32px; justify-content: start; margin-top: 20px; }
-  .stage.wide .s { grid-row: 1 / 5; }
-  .stage.wide .number { margin-top: 0; }
-  @media (max-width: 900px) {
-    #jogo, .last { margin-top: 72px; }
-    .game { order: -1; height: clamp(250px, 48vw, 400px); }
-    .stage .caption { order: 1; }
-    .stage .heat { order: 2; display: grid; grid-template-columns: 132px minmax(0, 340px); gap: 0 32px; justify-content: start; margin-top: 20px; }
-    .stage .s { grid-row: 1 / 5; }
-    .stage .number { margin-top: 0; }
-    #jogo .pick { display: flex; gap: 4px; }
-    .last .btn { width: auto; padding: 0 24px; }
-  }
-  @media (max-width: 620px) {
-    .last .btn { width: 100%; }
-    .get { margin-bottom: 32px; }
-    .stage .heat { grid-template: auto 1fr auto / 104px minmax(0, 1fr); gap: 0 22px; }
-    .stage .s { grid-row: 1 / 3; }
-    .stage .number { font-size: 46px; }
-    .stage .pick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; }
-    .pick label { height: 44px; }
-    #osd { left: 14px; top: 12px; }
-    #osd svg { width: 176px; }
-    .last { margin-bottom: 72px; }
-  }
-  @media (max-width: 340px) { .pick label { padding: 0 6px; gap: 7px; font-size: 14px; } }
-  @media print { .stage, .game { display: none; } }
-</style>
+<link rel="stylesheet" href="inicio.css">
 </head>
 <body>
 
 <header class="wrap top">
   <a class="brand" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
   <nav aria-label="Páginas do site"><a href="versoes.html">Versões</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+  <div class="lang" role="group" aria-label="Idioma"><a href="./" lang="pt-BR" hreflang="pt" title="Português" aria-current="true">PT</a><a href="en/" lang="en" hreflang="en" title="English">EN</a></div>
+  <button class="theme" type="button" aria-label="Tema escuro" title="Tema claro ou escuro"><svg class="sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3.4"/><path d="M9 1.2v1.6M9 15.2v1.6M1.2 9h1.6M15.2 9h1.6M3.5 3.5l1.1 1.1M13.4 13.4l1.1 1.1M3.5 14.5l1.1-1.1M13.4 4.6l1.1-1.1"/></svg><svg class="moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 11.1A6.6 6.6 0 0 1 6.9 2.8a6.6 6.6 0 1 0 8.3 8.3Z"/></svg></button>
 </header>
 
 <main>
@@ -132,7 +71,7 @@
     <div class="app" id="app"></div>
     <div class="note heat">
       <div class="s" aria-hidden="true" id="s">
-        <svg viewBox="60 32 136 192"><path d="M82 172C88 194 106 206 128 206C156 206 176 190 176 166C176 142 152 134 128 128C104 122 80 114 80 90C80 66 100 50 128 50C150 50 168 62 174 84" fill="none" stroke="#17191F" stroke-opacity=".12" stroke-width="32" stroke-linecap="round"/></svg>
+        <svg viewBox="60 32 136 192"><path d="M82 172C88 194 106 206 128 206C156 206 176 190 176 166C176 142 152 134 128 128C104 122 80 114 80 90C80 66 100 50 128 50C150 50 168 62 174 84" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="32" stroke-linecap="round"/></svg>
         <svg viewBox="60 32 136 192"><defs><linearGradient id="bands" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="34" y2="222"><stop offset=".3333" stop-color="#EF4444"/><stop offset=".3333" stop-color="#FFA31A"/><stop offset=".6667" stop-color="#FFA31A"/><stop offset=".6667" stop-color="#30C46C"/></linearGradient></defs><path d="M82 172C88 194 106 206 128 206C156 206 176 190 176 166C176 142 152 134 128 128C104 122 80 114 80 90C80 66 100 50 128 50C150 50 168 62 174 84" fill="none" stroke="url(#bands)" stroke-width="32" stroke-linecap="round"/></svg>
       </div>
       <p class="number" id="degrees"></p>
@@ -180,47 +119,6 @@
 <script src="versoes.js"></script>
 <script src="demo.js"></script>
 <script src="cenario.js"></script>
-<script>
-{
-  const $ = id => document.getElementById(id);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // ---------- O S e o widget acompanham o PC de exemplo ----------
-  /** Quanto do S fica vazio, em %, com as mesmas faixas do ícone do app: verde até 50, laranja até 80, vermelho daí pra cima. */
-  const empty = c => 100 * (1 - Math.max(.1, Math.min(1, c < 50 ? c / 150 : c < 80 ? (1 + (c - 50) / 30) / 3 : (2 + (c - 80) / 20) / 3)));
-  const scene = sensoraScene($("scene"), calm);
-  let look = "lines";
-  function paint() {
-    const c = sensoraPc.average(), fps = scene && scene.fps;
-    $("s").style.setProperty("--empty", empty(c) + "%");
-    $("degrees").textContent = sensoraWidget.temp(c);
-
-    if (look === "card") {
-      $("osd").innerHTML = `<div class="widget">${sensoraWidget.card([["FPS", "fps", fps], ["Processador", "cpu"], ["Placa de vídeo", "gpu"], ["Memória em uso", "ram"]])}</div>`;
-      return;
-    }
-    const cell = (x, y, [text, color], anchor = "end") => `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}">${text}</text>`;
-    $("osd").innerHTML = `<svg viewBox="-3 0 166 84">${sensoraWidget.lines(fps).map(([name, first, second], i) => {
-      const y = 15 + i * 21;
-      return cell(0, y, [name, "#5CC8FF"], "start") + (first ? cell(92, y, first) : "") + (second ? cell(158, y, second) : "");
-    }).join("")}</svg>`;
-  }
-  function tick() { sensoraPc.step(); sensoraDemo.refresh(); paint(); }
-  // O S começa vazio e enche assim que a página aparece.
-  requestAnimationFrame(() => requestAnimationFrame(paint));
-  if (!calm) setInterval(() => { if (!document.hidden) tick(); }, 1000);
-
-  $("modes").addEventListener("change", e => {
-    sensoraPc.mode = Number(e.target.value);
-    if (calm) { sensoraPc.jump(); sensoraDemo.refresh(); paint(); } else tick();
-  });
-  $("s").addEventListener("click", () => sensoraDemo.reopen());   // como clicar no ícone da bandeja
-  $("app").addEventListener("unidade", paint);
-  $("looks").addEventListener("change", e => { look = e.target.value; paint(); });
-
-  // ---------- Versão mais nova ----------
-  $("ver").textContent = `Versão ${sensoraVersions[0].v}`;
-}
-</script>
+<script src="inicio.js"></script>
 </body>
 </html>
