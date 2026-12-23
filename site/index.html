@@ -45,7 +45,7 @@
 <style>
   .lede { max-width: none; }
   .get { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 44px; }
-  .get p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--soft); }
+  #ver { font-size: 15px; color: var(--soft); }
   .caption { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--soft); }
 
   /* ---------- O S, que enche de baixo pra cima com a temperatura ---------- */
@@ -87,8 +87,7 @@
   .stage.wide .number { margin-top: 0; }
   @media (max-width: 900px) {
     #jogo, .last { margin-top: 72px; }
-    #jogo .caption { order: -1; }
-    .game { order: -2; height: clamp(250px, 48vw, 400px); }
+    .game { order: -1; height: clamp(250px, 48vw, 400px); }
     .stage .caption { order: 1; }
     .stage .heat { order: 2; display: grid; grid-template-columns: 132px minmax(0, 340px); gap: 0 32px; justify-content: start; margin-top: 20px; }
     .stage .s { grid-row: 1 / 5; }
@@ -122,11 +121,10 @@
 <main>
   <section class="wrap intro">
     <h1>Veja o hardware e as temperaturas do seu PC.</h1>
-    <p class="lede">Grátis e de código aberto. Mostra cada peça do computador e a temperatura dela ao vivo.</p>
+    <p class="lede">Programa grátis e de código aberto para Windows 10 e 11.</p>
     <div class="get">
       <a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 1v10M3.5 6.8 8 11.2l4.5-4.4M1.5 15h13"/></svg>Baixar para Windows</a>
-      <p><a href="versoes.html" id="ver">Versão mais recente</a> · Windows 10 e 11, 64 bits<span id="downloads"></span><br>
-      Ao baixar, você concorda com os <a href="termos.html">termos de uso</a> e a <a href="privacidade.html">política de privacidade</a>.</p>
+      <a href="versoes.html" id="ver">Versão mais recente</a>
     </div>
   </section>
 
@@ -145,7 +143,7 @@
         <label><input type="radio" name="mode" value="2"><i style="--c: var(--hot)"></i>No limite</label>
       </fieldset>
     </div>
-    <p class="caption">A janela funciona: abra as páginas, os menus e clique nas temperaturas. Os valores são de exemplo.</p>
+    <p class="caption">Pode clicar: a janela funciona, com valores de exemplo.</p>
   </section>
 
   <section class="wrap figure" id="jogo">
@@ -158,32 +156,28 @@
         <label><input type="radio" name="look" value="card">Cartão</label>
       </fieldset>
     </div>
-    <p class="caption">O FPS é deste cenário, medido agora no seu navegador.</p>
   </section>
 
   <section class="wrap figure last">
     <div class="facts">
-      <div><h2>Como ver a temperatura do PC</h2><p>Instale, aceite o pedido de administrador e abra o Resumo. Veja o <a href="temperatura-do-pc.html">passo a passo e quais temperaturas são normais</a>.</p></div>
-      <div><h2>Processador, placa de vídeo e SSD</h2><p>Mostra também memória, placa-mãe, HD, áudio, periféricos e rede. A temperatura aparece nas peças que têm sensor.</p></div>
-      <div><h2>Nada escondido</h2><p>Código aberto sob a licença MIT. Qualquer um pode ler e conferir o que o programa faz.</p></div>
-      <div><h2>Grátis</h2><p>Sem anúncios e sem conta. O app faz uma contagem anônima de uso, sem nome nem dados do PC, que dá pra desligar. <a href="privacidade.html">Veja o que é enviado</a>.</p></div>
-      <div><h2>Aberto a ajuda</h2><p>Mande uma ideia ou avise de um problema nas <a href="https://github.com/geosegat/sensora/issues">issues do GitHub</a>, ou envie uma melhoria no código.</p></div>
-      <div><h2>Compatível</h2><p>Funciona com a Integridade da Memória do Windows ligada.</p></div>
+      <div><h2>Como ver a temperatura do PC</h2><p>Instale, aceite o pedido de administrador e abra o Resumo. <a href="temperatura-do-pc.html">Veja o passo a passo e o que é normal</a>.</p></div>
+      <div><h2>Processador, placa de vídeo e SSD</h2><p>A temperatura aparece em cada peça que tem sensor. Mostra também memória, placa-mãe e rede.</p></div>
+      <div><h2>Código aberto</h2><p>Sem anúncios e sem conta. Qualquer um pode <a href="https://github.com/geosegat/sensora">ler o código</a> ou <a href="https://github.com/geosegat/sensora/issues">mandar uma ideia</a>.</p></div>
+      <div><h2>Sua privacidade</h2><p>A contagem de uso é anônima, sem nome nem dados do PC, e dá pra desligar. <a href="privacidade.html">Veja o que é enviado</a>.</p></div>
     </div>
     <div class="note">
       <a class="btn" href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">Baixar para Windows</a>
-      <p>Prefere uma versão antiga? <a href="versoes.html">Todas têm instalador</a>.</p>
+      <p>Windows 10 e 11, 64 bits<br><a href="versoes.html">Versões anteriores</a></p>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>Feito por <a href="https://github.com/geosegat">geosegat</a> · <a href="https://github.com/geosegat/sensora">Contribua no GitHub</a> · <a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">Licença MIT</a></p>
-  <p>Ícones Fugue (Yusuke Kamiyamane, CC BY 3.0) e Kyo-Tux · sensores via LibreHardwareMonitor e PawnIO</p>
+  <p class="links"><a href="termos.html">Termos de uso</a><a href="privacidade.html">Privacidade</a><a href="https://github.com/geosegat/sensora/blob/main/LICENSE">Licença MIT</a></p>
+  <p>Feito por <a href="https://github.com/geosegat">geosegat</a> · Ícones Fugue (Yusuke Kamiyamane, CC BY 3.0) e Kyo-Tux · Sensores via LibreHardwareMonitor e PawnIO</p>
 </footer>
 
 <script src="versoes.js"></script>
-<script src="downloads.js"></script>
 <script src="demo.js"></script>
 <script src="cenario.js"></script>
 <script>
@@ -224,9 +218,8 @@
   $("app").addEventListener("unidade", paint);
   $("looks").addEventListener("change", e => { look = e.target.value; paint(); });
 
-  // ---------- Versão mais nova e downloads ----------
-  $("ver").textContent = `Versão ${sensoraVersions[0].v}, de ${sensoraVersions[0].date}`;
-  sensoraReleases.then(r => { if (r) $("downloads").textContent = ` · ${r.downloads.toLocaleString("pt-BR")}\u00a0downloads`; });
+  // ---------- Versão mais nova ----------
+  $("ver").textContent = `Versão ${sensoraVersions[0].v}`;
 }
 </script>
 </body>

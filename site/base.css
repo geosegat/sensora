@@ -46,7 +46,9 @@ h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.15; }
 .note p { margin: 0; }
 
 footer { padding: 22px 0 34px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
-footer p { margin: 0 0 4px; }
+footer p { margin: 0; }
+footer .links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 10px; font-size: 15px; color: var(--ink); }
+footer .links a:not(:hover) { text-decoration: none; }
 
 @media (max-width: 900px) {
   .figure { grid-template-columns: minmax(0, 1fr); }
