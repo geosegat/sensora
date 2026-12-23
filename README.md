@@ -1,6 +1,8 @@
 # Sensora
 
-Hardware e temperaturas do seu PC, em uma tela só. Windows 10 e 11, 64 bits, grátis.
+Programa grátis para ver a temperatura do processador, da placa de vídeo e dos discos, e o hardware do seu PC, em uma tela só. Windows 10 e 11, 64 bits.
+
+Site: [sensoraspec.netlify.app](https://sensoraspec.netlify.app/) · [Como ver a temperatura do PC](https://sensoraspec.netlify.app/temperatura-do-pc.html)
 
 **[Baixar o instalador](https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe)**
 

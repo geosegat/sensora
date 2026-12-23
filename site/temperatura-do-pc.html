@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como ver a temperatura do PC no Windows 10 e 11 · Sensora</title>
+<meta name="description" content="Passo a passo para ver a temperatura do processador, da placa de vídeo e do SSD no Windows, quais valores são normais e o que fazer se o PC esquentar.">
+<link rel="canonical" href="https://sensoraspec.netlify.app/temperatura-do-pc.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sensora">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://sensoraspec.netlify.app/temperatura-do-pc.html">
+<meta property="og:title" content="Como ver a temperatura do PC no Windows 10 e 11">
+<meta property="og:description" content="Passo a passo para ver a temperatura do processador, da placa de vídeo e do SSD no Windows, quais valores são normais e o que fazer se o PC esquentar.">
+<meta property="og:image" content="https://sensoraspec.netlify.app/assets/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/Sensora.ico" sizes="any">
+<link rel="icon" href="assets/Sensora-256.png" type="image/png">
+<link rel="stylesheet" href="base.css">
+<style>
+  ol { display: grid; gap: 8px; margin: 0; padding-left: 1.3em; }
+  .shot { margin-top: 48px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .shot figcaption { margin-top: 12px; font-size: 14px; color: var(--soft); }
+  table { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="./"><img src="assets/Sensora-256.png" alt="" width="28" height="28">Sensora</a>
+  <nav aria-label="Páginas do site"><a href="./">Início</a><a href="versoes.html">Versões</a><a href="https://github.com/geosegat/sensora">GitHub</a></nav>
+</header>
+
+<main>
+  <section class="wrap intro">
+    <h1>Como ver a temperatura do PC</h1>
+    <p class="lede">O Gerenciador de Tarefas do Windows não mostra a temperatura do processador, só a de algumas placas de vídeo. Para ver tudo junto, use um programa que leia os sensores, como o Sensora, que é grátis.</p>
+  </section>
+  <section class="wrap doc">
+    <h2>Passo a passo</h2>
+    <div>
+      <ol>
+        <li><a href="https://github.com/geosegat/sensora/releases/latest/download/Sensora-win-Setup.exe">Baixe o instalador do Sensora</a> e abra. Funciona no Windows 10 e 11, 64 bits.</li>
+        <li>Aceite o pedido de administrador. Sem essa permissão, algumas temperaturas não aparecem.</li>
+        <li>Na página <b>Resumo</b>, veja a temperatura ao lado de cada peça.</li>
+        <li>Clique no medidor ao lado do número para abrir o gráfico, com a mínima, a média e a máxima.</li>
+      </ol>
+    </div>
+  </section>
+  <figure class="wrap shot">
+    <img src="assets/janela.png" width="1728" height="1160" alt="Página Resumo do Sensora, com a temperatura ao lado do processador e da placa de vídeo">
+    <figcaption>A página Resumo, com valores de exemplo.</figcaption>
+  </figure>
+  <section class="wrap doc">
+    <h2>Qual é a temperatura normal?</h2>
+    <div>
+      <p>Depende do modelo, do gabinete e do calor do ambiente. Como referência geral:</p>
+      <table>
+        <thead><tr><th scope="col">Peça</th><th scope="col">Em repouso</th><th scope="col">Jogando</th><th scope="col">Alta, se for frequente</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Processador</th><td>30 a 50 °C</td><td>60 a 85 °C</td><td>acima de 90 °C</td></tr>
+          <tr><th scope="row">Placa de vídeo</th><td>30 a 50 °C</td><td>60 a 80 °C</td><td>acima de 85 °C</td></tr>
+        </tbody>
+      </table>
+      <p>Notebooks costumam esquentar mais. Cada modelo de processador, placa de vídeo e SSD tem um limite próprio, informado pelo fabricante. Perto dele, a peça reduz a velocidade para se proteger, e o PC fica mais lento.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>Durante o jogo</h2>
+    <div>
+      <p>No menu <b>Widget</b>, ligue a janelinha e escolha o que ela mostra: FPS, temperaturas e uso das peças.</p>
+      <p>Se preferir jogar sem nada na tela, a página <b>Histórico</b> guarda até 12 horas de leituras enquanto o app está aberto, e o <b>alerta de temperatura</b> avisa quando o processador ou a placa de vídeo passa do limite.</p>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>Se o PC estiver esquentando</h2>
+    <div>
+      <ul>
+        <li>Limpe a poeira das ventoinhas, dos filtros e das saídas de ar, com o PC desligado.</li>
+        <li>Deixe espaço livre em volta do gabinete. Use o notebook em uma superfície dura, não na cama.</li>
+        <li>Confira se todas as ventoinhas estão girando.</li>
+        <li>Veja se algum programa está usando muito o processador sem você perceber.</li>
+        <li>Se continuar, a pasta térmica do processador pode precisar de troca.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap doc">
+    <h2>A temperatura do processador não aparece</h2>
+    <div>
+      <p>Feche o Sensora e abra de novo aceitando o pedido de administrador. Se aparecer o aviso de que falta o driver PawnIO, clique em <b>Instalar driver</b>: é ele que permite ler os sensores do processador e da placa-mãe.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Feito por <a href="https://github.com/geosegat">geosegat</a> · <a href="https://github.com/geosegat/sensora">Contribua no GitHub</a> · <a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a> · <a href="https://github.com/geosegat/sensora/blob/main/LICENSE">Licença MIT</a></p>
+</footer>
+
+</body>
+</html>
