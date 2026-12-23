@@ -797,7 +797,7 @@ public partial class MainWindow : Window
     private static void OpenLink(string url) =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
 
-    private void Versions_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl + "/releases");
+    private void Versions_Click(object sender, RoutedEventArgs e) => OpenLink(UsageCounter.SiteUrl + "/versoes.html");
     private void Privacy_Click(object sender, RoutedEventArgs e) => OpenLink(UsageCounter.SiteUrl + "/privacidade.html");
     private void GitHub_Click(object sender, RoutedEventArgs e) => OpenLink(Updater.RepoUrl);
 
