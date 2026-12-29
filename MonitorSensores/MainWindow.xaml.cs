@@ -297,7 +297,7 @@ public partial class MainWindow : Window
             _hotkey.Pressed += ToggleWidget;
             _hotkey.Set(Settings.Current.WidgetHotkey);
             if (Settings.Current.WidgetOn) ShowWidget();
-            _ = _options!.SyncAutostartAsync();
+            _ = PrepareAutostartAsync(_options!);
             _timer.Tick += async (_, _) => await RefreshAsync();
             await RefreshAsync();
             _timer.Start();
@@ -306,6 +306,14 @@ public partial class MainWindow : Window
         {
             ShowWarning(ex.Message);
         }
+    }
+
+    private async Task PrepareAutostartAsync(OptionsPage options)
+    {
+        // Only the installed app, and only as administrator: Windows wants that to create the task.
+        if (IsAdmin && _updater.IsInstalled && await options.TurnOnAutostartOnceAsync())
+            _tray?.ShowHint("O Sensora agora inicia com o Windows", "Ele abre escondido na bandeja. Para desligar, vá em Opções.");
+        await options.SyncAutostartAsync();
     }
 
     private void BuildPages(SystemInfo info, IReadOnlyList<HardwareReading> batteries)

@@ -17,6 +17,8 @@ public sealed class Settings
     public string Theme { get; set; } = "System";       // "System", "Light" or "Dark"
     public int RefreshSeconds { get; set; } = 1;
     public bool StartWithWindows { get; set; }
+    /// <summary>True once starting with Windows was turned on by default, so whoever turns it off stays off.</summary>
+    public bool AutostartDefaulted { get; set; }
 
     public bool WidgetOn { get; set; }
     public bool WidgetOnTop { get; set; } = true;

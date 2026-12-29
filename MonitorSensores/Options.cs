@@ -152,10 +152,24 @@ public sealed class OptionsPage : Page
     public string AutostartNote { get => _autostartNote; set { Set(ref _autostartNote, value); Notify(nameof(HasAutostartNote)); } }
     public bool HasAutostartNote => _autostartNote.Length > 0;
 
+    /// <summary>
+    /// Starting with Windows comes on by default: turned on once per PC, also for who had the app before it was so.
+    /// If Windows refuses, the next start tries again. True when this call turned it on.
+    /// </summary>
+    public async Task<bool> TurnOnAutostartOnceAsync()
+    {
+        if (Settings.Current.AutostartDefaulted) return false;
+        bool wasOn = await Task.Run(Autostart.IsOn);   // runs schtasks.exe, so keep it off the UI thread
+        if (!wasOn && await Task.Run(() => Autostart.Set(true)) is not null) return false;
+        Settings.Current.AutostartDefaulted = true;
+        Settings.Save();
+        return !wasOn;
+    }
+
     /// <summary>Brings the box in line with Windows, in case the task was removed outside the app.</summary>
     public async Task SyncAutostartAsync()
     {
-        bool on = await Task.Run(Autostart.IsOn);   // runs schtasks.exe, so keep it off the UI thread
+        bool on = await Task.Run(Autostart.IsOn);
         if (on == _startWithWindows) return;
         _startWithWindows = on;
         Settings.Current.StartWithWindows = on;

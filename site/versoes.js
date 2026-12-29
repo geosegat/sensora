@@ -3,6 +3,23 @@
 // O texto em inglês de cada versão fica em "en", no fim da entrada: vale pro site em inglês e pro app em inglês.
 const sensoraVersions = [
   {
+    v: "1.9.3", date: "29/12/2026",
+    title: "Inicia junto com o Windows",
+    why: "Pra temperatura já estar na bandeja quando o PC liga, sem precisar lembrar de abrir o Sensora.",
+    changes: [
+      "<b>Iniciar com o Windows</b> agora vem ligado, também pra quem já usava o Sensora. Ele abre escondido na bandeja.",
+      "Se não quiser, desligue em <b>Opções</b>. Ele não liga de novo sozinho.",
+    ],
+    en: {
+      title: "Starts with Windows",
+      why: "So the temperature is already in the tray when the PC starts, without having to remember to open Sensora.",
+      changes: [
+        "<b>Start with Windows</b> now comes turned on, also for people who already had Sensora. It opens hidden in the tray.",
+        "If you don't want it, turn it off in <b>Options</b>. It won't turn itself back on.",
+      ],
+    },
+  },
+  {
     v: "1.9.2", date: "29/12/2026",
     title: "Sem a aba Programas",
     why: "Pra deixar o Sensora mais simples, só com o hardware, as temperaturas e os jogos.",
