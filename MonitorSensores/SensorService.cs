@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using LibreHardwareMonitor.Hardware;
+using Microsoft.Win32.SafeHandles;
 
 namespace MonitorSensores;
 
@@ -64,11 +66,19 @@ public sealed class SensorService : IDisposable
             Collect(sub, result);
     }
 
+    /// <summary>
+    /// Whether the PawnIO driver is running: opens the same device the sensor library reads through.
+    /// Its registry key is no proof, because uninstalling PawnIO leaves the key behind.
+    /// </summary>
     public static bool IsPawnIoInstalled()
     {
-        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PawnIO");
-        return key is not null;
+        const uint queryOnly = 0, shareReadWrite = 3, openExisting = 3;
+        using SafeFileHandle device = CreateFile(@"\\?\GLOBALROOT\Device\PawnIO", queryOnly, shareReadWrite, IntPtr.Zero, openExisting, 0, IntPtr.Zero);
+        return !device.IsInvalid;
     }
+
+    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode)]
+    private static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
 
     /// <summary>
     /// Runs the official PawnIO installer with no window. The app already runs as administrator,
