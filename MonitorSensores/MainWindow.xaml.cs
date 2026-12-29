@@ -311,8 +311,7 @@ public partial class MainWindow : Window
     private async Task PrepareAutostartAsync(OptionsPage options)
     {
         // Only the installed app, and only as administrator: Windows wants that to create the task.
-        if (IsAdmin && _updater.IsInstalled && await options.TurnOnAutostartOnceAsync())
-            _tray?.ShowHint("O Sensora agora inicia com o Windows", "Ele abre escondido na bandeja. Para desligar, vá em Opções.");
+        if (IsAdmin && _updater.IsInstalled) await options.TurnOnAutostartOnceAsync();
         await options.SyncAutostartAsync();
     }
 

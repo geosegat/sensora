@@ -131,8 +131,6 @@ public static class L
         ["Contar este PC, sem me identificar"] = "Count this PC, without identifying me",
         ["Ajuda a saber quantos PCs estão com o Sensora aberto"] = "Helps tell how many PCs have Sensora open",
         ["Iniciar com o Windows"] = "Start with Windows", ["Abre escondido na bandeja ao ligar o PC"] = "Opens hidden in the tray when the PC starts",
-        ["O Sensora agora inicia com o Windows"] = "Sensora now starts with Windows",
-        ["Ele abre escondido na bandeja. Para desligar, vá em Opções."] = "It opens hidden in the tray. To turn this off, go to Options.",
         ["Igual ao Windows"] = "Same as Windows", ["Claro"] = "Light", ["Escuro"] = "Dark",
         ["A cada 1 segundo"] = "Every second", ["A cada 2 segundos"] = "Every 2 seconds", ["A cada 5 segundos"] = "Every 5 seconds",
         ["O Windows não deixou mudar isso: "] = "Windows didn't allow this change: ",

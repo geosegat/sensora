@@ -154,16 +154,16 @@ public sealed class OptionsPage : Page
 
     /// <summary>
     /// Starting with Windows comes on by default: turned on once per PC, also for who had the app before it was so.
-    /// If Windows refuses, the next start tries again. True when this call turned it on.
+    /// If Windows refuses, the next start tries again.
     /// </summary>
-    public async Task<bool> TurnOnAutostartOnceAsync()
+    public async Task TurnOnAutostartOnceAsync()
     {
-        if (Settings.Current.AutostartDefaulted) return false;
-        bool wasOn = await Task.Run(Autostart.IsOn);   // runs schtasks.exe, so keep it off the UI thread
-        if (!wasOn && await Task.Run(() => Autostart.Set(true)) is not null) return false;
+        if (Settings.Current.AutostartDefaulted) return;
+        // Runs schtasks.exe, so keep it off the UI thread.
+        bool on = await Task.Run(() => Autostart.IsOn() || Autostart.Set(true) is null);
+        if (!on) return;
         Settings.Current.AutostartDefaulted = true;
         Settings.Save();
-        return !wasOn;
     }
 
     /// <summary>Brings the box in line with Windows, in case the task was removed outside the app.</summary>
