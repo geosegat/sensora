@@ -73,7 +73,10 @@ public static partial class GameFinder
     // What each program was found to be. Looked at again after a minute: Windows only lists a new game once it has been open.
     private static readonly Dictionary<string, (bool? IsGame, DateTime At)> Seen = [];
 
-    /// <summary>The game in front, or null. Not sure = only guessed from being in full screen.</summary>
+    /// <summary>
+    /// The game in front, or null. Only sure when a store installed it: full screen is a guess, and Windows' own list
+    /// also has things like the settings program of a gaming mouse.
+    /// </summary>
     public static Game? InFront()
     {
         IntPtr window = GetForegroundWindow();
@@ -86,8 +89,7 @@ public static partial class GameFinder
             if (Seen.Count > 100) Seen.Clear();
             Seen[exe] = seen = (Classify(exe, KnownToWindows()), DateTime.Now);
         }
-        if (seen.IsGame is bool sure) return sure ? new Game(pid, exe, true) : null;
-        return IsFullScreen(window) ? new Game(pid, exe, false) : null;
+        return seen.IsGame ?? IsFullScreen(window) ? new Game(pid, exe, IsInGameFolder(exe)) : null;
     }
 
     /// <summary>True: a game. False: surely not. Null: a game only if it is in full screen.</summary>
@@ -95,9 +97,11 @@ public static partial class GameFinder
     {
         string path = exe.ToLowerInvariant(), name = Path.GetFileNameWithoutExtension(path);
         if (NotGames.Any(n => name.Contains(n)) || OtherFullScreen.Contains(name)) return false;
-        if (knownToWindows.Contains(path) || GameFolders.Any(path.Contains)) return true;
+        if (knownToWindows.Contains(path) || IsInGameFolder(exe)) return true;
         return path.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows).ToLowerInvariant() + @"\") ? false : null;
     }
+
+    public static bool IsInGameFolder(string exe) => GameFolders.Any(exe.ToLowerInvariant().Contains);
 
     /// <summary>The games Windows itself recognised on this PC (the Game Bar's list), as lower-case paths.</summary>
     private static HashSet<string> KnownToWindows()
@@ -121,6 +125,19 @@ public static partial class GameFinder
         var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
         return GetWindowRect(window, out RECT w) && GetMonitorInfo(MonitorFromWindow(window, 2), ref info)
             && w.Left <= info.Monitor.Left && w.Top <= info.Monitor.Top && w.Right >= info.Monitor.Right && w.Bottom >= info.Monitor.Bottom;
+    }
+
+    /// <summary>Whether the program still has a window, minimised or not.</summary>
+    public static bool HasWindow(uint pid)
+    {
+        bool found = false;
+        EnumWindows((window, _) =>
+        {
+            GetWindowThreadProcessId(window, out uint owner);
+            found = owner == pid && IsWindowVisible(window);
+            return !found;
+        }, IntPtr.Zero);
+        return found;
     }
 
     public static bool IsRunning(uint pid)
@@ -184,6 +201,10 @@ public static partial class GameFinder
     [StructLayout(LayoutKind.Sequential)]
     private struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
 
+    private delegate bool EnumWindowsCallback(IntPtr window, IntPtr data);
+
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsCallback callback, IntPtr data);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int size);
@@ -200,11 +221,18 @@ public static partial class GameFinder
 public sealed class MatchRecording(string exe, bool isSure, DateTime start)
 {
     /// <summary>Shorter than this is opening and closing a game, not a match.</summary>
-    public const double MinSeconds = 120;
+    public const double MinSeconds = 60;
+    /// <summary>Enough for a summary when the person asks for it before closing the game.</summary>
+    public const double MinSecondsAsked = 10;
     private const int MaxPoints = 480;
 
     public FrameStats Frames { get; } = new();
     public double Seconds { get; private set; }
+    /// <summary>How long the game has been without any window.</summary>
+    public double WithoutWindow { get; set; }
+    public string Name => GameFinder.NameOf(_title, exe);
+    /// <summary>A guess has to have been drawing most of the time.</summary>
+    public bool LooksLikeGame => isSure || Seconds > 0 && _drawing >= Seconds * 0.7;
 
     private readonly List<MatchPoint> _points = [];
     private string _title = "";
@@ -242,14 +270,13 @@ public sealed class MatchRecording(string exe, bool isSure, DateTime start)
     private static double? Max(double? a, double? b) => a is null ? b : b is null ? a : Math.Max(a.Value, b.Value);
 
     /// <summary>The summary, or null when it was too short or didn't look like a game after all.</summary>
-    public MatchSummary? Finish(int limit, string pc)
+    public MatchSummary? Finish(int limit, string pc, bool asked = false)
     {
-        if (Seconds < MinSeconds) return null;
-        if (!isSure && _drawing < Seconds * 0.7) return null;   // a guess has to have been drawing most of the time
+        if (Seconds < (asked ? MinSecondsAsked : MinSeconds) || !LooksLikeGame) return null;
         var fps = Frames.Result();
         return new MatchSummary
         {
-            Game = GameFinder.NameOf(_title, exe), Start = start, Seconds = Seconds,
+            Game = Name, Start = start, Seconds = Seconds,
             AverageFps = Round(fps?.Average), LowFps = Round(fps?.Low), CpuMax = Round(_cpuMax), GpuMax = Round(_gpuMax),
             Limit = limit, SecondsOver = Math.Round(_over), Pc = pc,
             Points = _points.Select(p => new MatchPoint(Math.Round(p.At), Round(p.Fps), Round(p.Cpu), Round(p.Gpu))).ToList(),
@@ -291,6 +318,21 @@ public sealed class MatchesPage : Page
     /// <summary>For when the option is turned on or off in the menu.</summary>
     public void OptionChanged() => Notify(nameof(IsOff));
 
+    private string _live = "";
+    /// <summary>The game that is open now, with the time measured so far; empty when there is none.</summary>
+    public string Live { get => _live; private set { if (Set(ref _live, value)) Notify(nameof(IsLive)); } }
+    public bool IsLive => Live.Length > 0;
+    private bool _canFinish;
+    public bool CanFinish { get => _canFinish; private set => Set(ref _canFinish, value); }
+
+    public void ShowLive(MatchRecording? game)
+    {
+        CanFinish = game?.Seconds >= MatchRecording.MinSecondsAsked;
+        Live = game is null ? ""
+            : L.English ? $"{game.Name} is open · {L.Duration(game.Seconds)} played so far"
+            : $"{game.Name} está aberto · {L.Duration(game.Seconds)} de jogo até agora";
+    }
+
     private string _note = "";
     /// <summary>"Copiado…", under the picture; gone when another match is chosen.</summary>
     public string Note { get => _note; set => Set(ref _note, value); }
@@ -331,8 +373,12 @@ public sealed class MatchWatcher(string pc)
 {
     private readonly Dictionary<uint, MatchRecording> _open = [];
     private DateTime _last = DateTime.MinValue;
+    private uint _lastInFront;
 
     public event Action<MatchSummary>? Finished;
+
+    /// <summary>The game played last, while it is still open (in front, behind other windows or minimised).</summary>
+    public MatchRecording? Current => _open.TryGetValue(_lastInFront, out MatchRecording? game) && game.LooksLikeGame ? game : null;
 
     /// <summary>True while a game is open: only then the frames need to be counted.</summary>
     public bool IsRecording => _open.Count > 0;
@@ -344,9 +390,14 @@ public sealed class MatchWatcher(string pc)
         double seconds = _last == DateTime.MinValue ? 0 : Math.Clamp((now - _last).TotalSeconds, 0, 10);   // the PC may have slept
         _last = now;
 
-        foreach (uint pid in _open.Keys.Where(p => !GameFinder.IsRunning(p)).ToList()) Close(pid, limit, meter());
-
         GameFinder.Game? front = GameFinder.InFront();
+        foreach (var (pid, game) in _open.ToList())
+        {
+            // Some games close their window but leave the program running, some for good: that is closed too.
+            game.WithoutWindow = pid == front?.Pid || GameFinder.HasWindow(pid) ? 0 : game.WithoutWindow + seconds;
+            if (game.WithoutWindow >= 5 || !GameFinder.IsRunning(pid)) Close(pid, limit, meter());
+        }
+
         if (front is not null && !_open.ContainsKey(front.Pid))
         {
             _open[front.Pid] = new MatchRecording(front.Exe, front.IsSure, now);
@@ -354,7 +405,9 @@ public sealed class MatchWatcher(string pc)
             seconds = 0;
         }
         foreach (var (pid, game) in _open) game.Frames.Counting = pid == front?.Pid;
-        if (front is null || seconds == 0) return;
+        if (front is null) return;
+        _lastInFront = front.Pid;
+        if (seconds == 0) return;
 
         double? Value(string key) => values.TryGetValue(key, out double v) ? v : null;
         _open[front.Pid].Add(seconds, meter().Read(), Value("cpu-temp"), Value("gpu-temp"), limit, GameFinder.FrontTitle());
@@ -362,10 +415,19 @@ public sealed class MatchWatcher(string pc)
 
     private void Close(uint pid, int limit, FpsMeter? meter)
     {
+        if (Remove(pid, meter).Finish(limit, pc) is { } summary) Finished?.Invoke(summary);
+    }
+
+    /// <summary>The summary of the current game without waiting for it to close. Playing on starts a new one.</summary>
+    public MatchSummary? FinishNow(int limit, FpsMeter? meter) =>
+        Current is { Seconds: >= MatchRecording.MinSecondsAsked } ? Remove(_lastInFront, meter).Finish(limit, pc, asked: true) : null;
+
+    private MatchRecording Remove(uint pid, FpsMeter? meter)
+    {
         MatchRecording game = _open[pid];
         _open.Remove(pid);
         meter?.Unfollow(pid);
-        if (game.Finish(limit, pc) is { } summary) Finished?.Invoke(summary);
+        return game;
     }
 
     /// <summary>When the Sensora closes, or the option is turned off, with a game still open.</summary>

@@ -181,8 +181,10 @@ public static class L
         ["Copiar imagem"] = "Copy picture", ["Salvar imagem…"] = "Save picture…", ["Apagar"] = "Delete", ["Imagem"] = "Picture",
         ["Copiada. É só colar no Discord ou onde quiser."] = "Copied. Paste it on Discord or anywhere.",
         ["Nenhuma partida ainda"] = "No games yet",
-        ["Jogue por mais de 2 minutos com o Sensora aberto (pode ser na bandeja). Quando você fechar o jogo, o resumo aparece aqui: FPS médio, as piores quedas, a temperatura máxima e quanto tempo passou do limite."] =
-            "Play for more than 2 minutes with Sensora open (in the tray is fine). When you close the game, its summary shows up here: average FPS, the worst drops, the highest temperature and how long it was over the limit.",
+        ["Jogue por mais de 1 minuto com o Sensora aberto (pode ser na bandeja). Quando você fechar o jogo, o resumo aparece aqui: FPS médio, as piores quedas, a temperatura máxima e quanto tempo passou do limite."] =
+            "Play for more than a minute with Sensora open (in the tray is fine). When you close the game, its summary shows up here: average FPS, the worst drops, the highest temperature and how long it was over the limit.",
+        ["O resumo aparece quando você fechar o jogo. Só minimizar não fecha."] = "The summary shows up when you close the game. Minimizing doesn't close it.",
+        ["Ver o resumo agora"] = "See the summary now",
         ["O resumo está desligado em Opções."] = "Summaries are turned off in Options.",
         ["Piores quedas: 1 em cada 100 quadros ficou abaixo desse FPS. Só conta o tempo com o jogo na frente. As últimas 30 partidas ficam guardadas só neste PC."] =
             "Worst drops: 1 in every 100 frames fell below this FPS. Only the time with the game in front counts. The last 30 games are kept on this PC only.",

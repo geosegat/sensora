@@ -3,6 +3,29 @@
 // O texto em inglês de cada versão fica em "en", no fim da entrada: vale pro site em inglês e pro app em inglês.
 const sensoraVersions = [
   {
+    v: "1.9.1", date: "29/12/2026",
+    title: "Resumo da partida em jogos de tela cheia",
+    why: "Em alguns jogos de tela cheia, sair só minimiza o jogo. Ele continua aberto, e o resumo não aparecia nem explicava por quê.",
+    changes: [
+      "Em <b>Partidas</b> aparece o jogo que está aberto e quanto tempo já foi medido, com o botão <b>Ver o resumo agora</b>.",
+      "Jogo que fecha a janela mas continua rodando escondido agora conta como fechado.",
+      "O resumo aparece a partir de 1 minuto de jogo. Antes eram 2.",
+      "A notificação espera o jogo sair da tela cheia, pro Windows não esconder ela.",
+      "Se o driver <b>PawnIO</b> for desinstalado, o Sensora percebe e instala de novo. Antes a temperatura do processador sumia sem aviso.",
+    ],
+    en: {
+      title: "Game summary in full screen games",
+      why: "In some full screen games, leaving only minimizes the game. It stays open, and the summary neither showed up nor said why.",
+      changes: [
+        "<b>Games</b> now shows the game that is open and how long it has been measured, with a <b>See the summary now</b> button.",
+        "A game that closes its window but keeps running in the background now counts as closed.",
+        "The summary shows up from 1 minute of playing. It used to be 2.",
+        "The notification waits for the game to leave full screen, so Windows doesn't hide it.",
+        "If the <b>PawnIO</b> driver gets uninstalled, Sensora notices and installs it again. Before, the CPU temperature went missing with no warning.",
+      ],
+    },
+  },
+  {
     v: "1.9.0", date: "23/12/2026",
     title: "Resumo da partida, programas e bateria",
     why: "Dava pra ver a temperatura na hora, mas não o que rolou durante o jogo nem qual programa estava pesando.",

@@ -469,6 +469,7 @@ public partial class MainWindow : Window
         UpdateTray(values, average);
         _programs.Show(values);
         if (Settings.Current.MatchSummaries) _watcher?.Tick(values, MatchLimit, () => _fps ??= new FpsMeter());
+        _matches.ShowLive(_watcher?.Current);
         UpdateWidget(values, average);
     }
 
@@ -714,9 +715,10 @@ public partial class MainWindow : Window
     private void StartMatches(SystemInfo info)
     {
         _watcher = new MatchWatcher(string.Join(" · ", new[] { info.CpuName, info.GpuName }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(GameFinder.ShortPart)));
-        _watcher.Finished += match =>
+        _watcher.Finished += async match =>
         {
             _matches.Add(match);
+            await FullScreenOverAsync();
             if (_exiting) return;
             string temps = string.Join(" · ", new[] { ("Processador", match.CpuMax), ("Placa de vídeo", match.GpuMax) }
                 .Where(t => t.Item2 is not null).Select(t => $"{L.T(t.Item1)}: {(L.English ? "up to" : "até")} {L.Temp(t.Item2!.Value)}"));
@@ -725,6 +727,26 @@ public partial class MainWindow : Window
             string text = string.Join("\n", new[] { fps, temps, match.LimitText }.Where(s => s.Length > 0));
             _tray?.ShowMatch($"{L.T("Resumo da partida")}: {match.Game}", text, () => { ShowFromTray(); Nav.SelectedItem = _matches; });
         };
+    }
+
+    /// <summary>Windows hides notifications while something is in full screen, and a game takes a moment to leave it.</summary>
+    private static async Task FullScreenOverAsync()
+    {
+        const int acceptsNotifications = 5;
+        for (int i = 0; i < 20; i++)
+        {
+            await Task.Delay(1000);
+            if (SHQueryUserNotificationState(out int state) != 0 || state == acceptsNotifications) return;
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll")]
+    private static extern int SHQueryUserNotificationState(out int state);
+
+    private void MatchNow_Click(object sender, RoutedEventArgs e)
+    {
+        if (_watcher?.FinishNow(MatchLimit, _fps) is { } match) _matches.Add(match);
+        _matches.ShowLive(_watcher?.Current);
     }
 
     private void Matches_Click(object sender, RoutedEventArgs e)
