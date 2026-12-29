@@ -67,13 +67,13 @@ public sealed class SensorService : IDisposable
     }
 
     /// <summary>
-    /// Whether the PawnIO driver is running: opens the same device the sensor library reads through.
-    /// Its registry key is no proof, because uninstalling PawnIO leaves the key behind.
+    /// Whether the PawnIO driver is running: opens its device with the same call the sensor library makes,
+    /// so it needs administrator rights too. Its registry key is no proof, because uninstalling PawnIO leaves the key behind.
     /// </summary>
     public static bool IsPawnIoInstalled()
     {
-        const uint queryOnly = 0, shareReadWrite = 3, openExisting = 3;
-        using SafeFileHandle device = CreateFile(@"\\?\GLOBALROOT\Device\PawnIO", queryOnly, shareReadWrite, IntPtr.Zero, openExisting, 0, IntPtr.Zero);
+        const uint readWrite = 3, shareReadWrite = 3, openExisting = 3, normalAttributes = 0x80;
+        using SafeFileHandle device = CreateFile(@"\\?\GLOBALROOT\Device\PawnIO", readWrite, shareReadWrite, IntPtr.Zero, openExisting, normalAttributes, IntPtr.Zero);
         return !device.IsInvalid;
     }
 
