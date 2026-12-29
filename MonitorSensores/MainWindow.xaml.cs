@@ -32,7 +32,6 @@ public partial class MainWindow : Window
     private bool _choosingHotkey;
     private readonly MatchesPage _matches = new();
     private MatchWatcher? _watcher;
-    private readonly ProgramsPage _programs = new();
     private bool _exiting;      // true once the app is really closing, not just going to the tray
     private bool _hintShown;
 
@@ -96,7 +95,6 @@ public partial class MainWindow : Window
             _widget?.Close();
             _hotkey.Dispose();
             _watcher?.CloseAll(MatchLimit, _fps);   // the Sensora closed with the game still open: keep what it has
-            _programs.Stop();
             _fps?.Dispose();
             _timer.Stop();
             _updateTimer.Stop();
@@ -326,9 +324,7 @@ public partial class MainWindow : Window
         AddCategory(new CategoryPage("network", "Rede", "network", info.NetworkLines) { Speed = new SpeedTest() });
         if (batteries.Count > 0) AddCategory(new CategoryPage("battery", "Bateria", "battery", Battery.Lines(batteries, info.BatteryCycles)));
         _pages.Add(new HistoryPage(_history));
-        _pages.Add(_programs);
         _pages.Add(_matches);
-        Nav.SelectionChanged += (_, _) => _ = RefreshProgramsAsync();
 
         _options = new OptionsPage(
             unitChanged: () => Apply(_last),
@@ -429,7 +425,6 @@ public partial class MainWindow : Window
             var values = Values(readings);
             _history.Add(values, DateTime.Now);
             CheckAlert(values);
-            await RefreshProgramsAsync();
         }
         catch (Exception ex)
         {
@@ -467,7 +462,6 @@ public partial class MainWindow : Window
         var values = Values(readings);
         double? average = AverageTemp(values);
         UpdateTray(values, average);
-        _programs.Show(values);
         if (Settings.Current.MatchSummaries) _watcher?.Tick(values, MatchLimit, () => _fps ??= new FpsMeter());
         _matches.ShowLive(_watcher?.Current);
         UpdateWidget(values, average);
@@ -798,19 +792,6 @@ public partial class MainWindow : Window
         if (await ShowDialogAsync("\uE74D", L.T("Apagar este resumo?"), L.T("Ele some deste PC e não dá pra recuperar."), L.T("Apagar"), L.T("Cancelar")))
             _matches.DeleteSelected();
     }
-
-    // ---------- programs ----------
-
-    /// <summary>Measures the programs only while their page is on screen.</summary>
-    private async Task RefreshProgramsAsync()
-    {
-        if (Nav.SelectedItem != _programs || !IsVisible || WindowState == WindowState.Minimized) _programs.Stop();
-        else await _programs.RefreshAsync();
-    }
-
-    private void SortCpu_Click(object sender, RoutedEventArgs e) => _programs.Sort = "cpu";
-    private void SortGpu_Click(object sender, RoutedEventArgs e) => _programs.Sort = "gpu";
-    private void SortMemory_Click(object sender, RoutedEventArgs e) => _programs.Sort = "ram";
 
     // ---------- widget game mode ----------
 

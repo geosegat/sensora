@@ -2,7 +2,7 @@
   Section icons, referenced by key "Icon.<name>" through IconConverter.
   Fugue Icons by Yusuke Kamiyamane (https://p.yusukekamiyamane.com), CC BY 3.0,
   2x versions from https://github.com/chrisjbillington/fugue-2x-icons. Credit is in THIRD-PARTY.txt.
-  The battery, programs and matches icons at the end were drawn for the Sensora, in the same style.
+  The battery and matches icons at the end were drawn for the Sensora, in the same style.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -37,28 +37,6 @@
                         </LinearGradientBrush>
                     </GeometryDrawing.Brush>
                 </GeometryDrawing>
-            </DrawingGroup>
-        </DrawingImage.Drawing>
-    </DrawingImage>
-
-    <DrawingImage x:Key="Icon.programs">
-        <DrawingImage.Drawing>
-            <DrawingGroup>
-                <GeometryDrawing Brush="#00000000" Geometry="M0,0 H16 V16 H0 Z" />
-                <GeometryDrawing Brush="#FBFCFD" Geometry="M1.5,2.5 H14.5 V13.5 H1.5 Z">
-                    <GeometryDrawing.Pen><Pen Brush="#5B7DA6" Thickness="1" LineJoin="Round" /></GeometryDrawing.Pen>
-                </GeometryDrawing>
-                <GeometryDrawing Geometry="M2,3 H14 V5.5 H2 Z">
-                    <GeometryDrawing.Brush>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#8FC1F2" Offset="0" />
-                            <GradientStop Color="#4A8AD4" Offset="1" />
-                        </LinearGradientBrush>
-                    </GeometryDrawing.Brush>
-                </GeometryDrawing>
-                <GeometryDrawing Brush="#E2563B" Geometry="M3.5,7 H12.5 V8.5 H3.5 Z" />
-                <GeometryDrawing Brush="#F0A030" Geometry="M3.5,9.25 H9.5 V10.75 H3.5 Z" />
-                <GeometryDrawing Brush="#62B53C" Geometry="M3.5,11.5 H6.5 V13 H3.5 Z" />
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>

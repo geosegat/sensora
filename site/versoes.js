@@ -3,6 +3,23 @@
 // O texto em inglês de cada versão fica em "en", no fim da entrada: vale pro site em inglês e pro app em inglês.
 const sensoraVersions = [
   {
+    v: "1.9.2", date: "29/12/2026",
+    title: "Sem a aba Programas",
+    why: "Pra deixar o Sensora mais simples, só com o hardware, as temperaturas e os jogos.",
+    changes: [
+      "A aba <b>Programas</b> saiu.",
+      "Pra ver o que está pesando no PC, abra o <b>Gerenciador de Tarefas</b> do Windows com Ctrl+Shift+Esc.",
+    ],
+    en: {
+      title: "No more Programs tab",
+      why: "To keep Sensora simpler, with just the hardware, the temperatures and the games.",
+      changes: [
+        "The <b>Programs</b> tab is gone.",
+        "To see what is slowing the PC down, open the Windows <b>Task Manager</b> with Ctrl+Shift+Esc.",
+      ],
+    },
+  },
+  {
     v: "1.9.1", date: "29/12/2026",
     title: "Resumo da partida em jogos de tela cheia",
     why: "Em alguns jogos de tela cheia, sair só minimiza o jogo. Ele continua aberto, e o resumo não aparecia nem explicava por quê.",

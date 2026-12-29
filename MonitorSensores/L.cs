@@ -190,14 +190,6 @@ public static class L
             "Worst drops: 1 in every 100 frames fell below this FPS. Only the time with the game in front counts. The last 30 games are kept on this PC only.",
         ["Apagar este resumo?"] = "Delete this summary?", ["Ele some deste PC e não dá pra recuperar."] = "It is removed from this PC and can't be recovered.",
 
-        // programs
-        ["Programas"] = "Programs", ["Programa"] = "Program", ["Medindo…"] = "Measuring…",
-        ["Clique no nome de uma coluna pra ordenar por ela."] = "Click a column's name to sort by it.",
-        ["Só mede enquanto esta tela está aberta."] = "Only measures while this screen is open.",
-        ["Núcleo do Windows"] = "Windows kernel", ["Serviços do Windows"] = "Windows services", ["Desenho das janelas do Windows"] = "Windows window drawing",
-        ["Memória comprimida do Windows"] = "Windows compressed memory", ["Registro do Windows"] = "Windows registry", ["Núcleo do Windows (csrss)"] = "Windows kernel (csrss)",
-        ["Antivírus do Windows (Defender)"] = "Windows antivirus (Defender)", ["Busca do Windows"] = "Windows search", ["Áudio do Windows"] = "Windows audio",
-
         // battery
         ["Bateria"] = "Battery", ["Saúde"] = "Health", ["Quando era nova segurava"] = "Held when new", ["Hoje segura"] = "Holds today", ["Ciclos de carga"] = "Charge cycles",
         ["boa"] = "good", ["gasta, já dura menos que antes"] = "worn, lasts less than it did", ["fraca, vale pensar em trocar"] = "weak, worth replacing",
