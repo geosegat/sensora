@@ -57,7 +57,8 @@
   .stage .heat { grid-template: auto 1fr auto / 104px minmax(0, 1fr); gap: 0 22px; }
   .stage .s { grid-row: 1 / 3; }
   .stage .number { font-size: 46px; }
-  .stage .pick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; }
+  /* Lado a lado, a ordem volta a ser de Parado pra No limite. */
+  .stage .pick { grid-column: 1 / -1; display: flex; flex-flow: row-reverse wrap; justify-content: space-between; }
   .pick label { height: 44px; }
   #osd { left: 14px; top: 12px; }
   #osd svg { width: 176px; }
