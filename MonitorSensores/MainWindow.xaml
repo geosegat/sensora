@@ -333,6 +333,72 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Data usage by app (network page only) -->
+                    <Border DataContext="{Binding Usage}" Visibility="{Binding DataContext.HasSpeed, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BoolToVisibility}}"
+                            IsVisibleChanged="AppUsage_IsVisibleChanged" Margin="0,0,0,12" Padding="14,10" CornerRadius="6"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <DockPanel>
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" DisplayMemberPath="Text" MinWidth="150" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{local:T 'Consumo de internet'}" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="{local:T 'Tudo o que este PC baixou e enviou. Só você vê: o Sensora não salva nem envia.'}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,12,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <UniformGrid Columns="3" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Download" Style="{StaticResource Muted}" />
+                                    <TextBlock Text="{Binding Download}" FontSize="20" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Upload" Style="{StaticResource Muted}" />
+                                    <TextBlock Text="{Binding Upload}" FontSize="20" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Margin="0,8,0,0" Visibility="{Binding HasApps, Converter={StaticResource BoolToVisibility}}">
+                                <Hyperlink Click="AppUsageOpen_Click" TextDecorations="None" Foreground="{DynamicResource SectionBrush}"><Run Text="{Binding OpenText, Mode=OneWay}" /></Hyperlink>
+                            </TextBlock>
+                            <Grid Margin="0,12,0,4" Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="90" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="1" Text="Download" Style="{StaticResource Muted}" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="2" Text="Upload" Style="{StaticResource Muted}" HorizontalAlignment="Right" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Rows}" Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type local:AppUsageRow}">
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="26" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="90" />
+                                            </Grid.ColumnDefinitions>
+                                            <Image Source="{Binding Icon}" Style="{StaticResource Icon16}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                            <Border Grid.Column="2" Height="4" CornerRadius="2" Background="{DynamicResource SectionBrush}" VerticalAlignment="Center"
+                                                    RenderTransformOrigin="0,0.5">
+                                                <Border.RenderTransform><ScaleTransform ScaleX="{Binding Share}" /></Border.RenderTransform>
+                                            </Border>
+                                            <TextBlock Grid.Column="3" Text="{Binding Download}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Text="{Binding Upload}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0">
+                                <TextBlock.Visibility><Binding Path="HasStatus" Converter="{StaticResource BoolToVisibility}" /></TextBlock.Visibility>
+                            </TextBlock>
+                            <TextBlock Margin="0,8,0,0" Visibility="{Binding HasMore, Converter={StaticResource BoolToVisibility}}">
+                                <Hyperlink Click="AppUsageMore_Click" TextDecorations="None" Foreground="{DynamicResource SectionBrush}"><Run Text="{Binding MoreText, Mode=OneWay}" /></Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
                     <ItemsControl ItemsSource="{Binding Cards}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type local:HardwareCard}">

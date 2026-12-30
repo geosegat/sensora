@@ -149,6 +149,8 @@ public sealed class CategoryPage(string key, string title, string glyph, IReadOn
     /// <summary>Only on the network page.</summary>
     public SpeedTest? Speed { get; init; }
     public bool HasSpeed => Speed is not null;
+    /// <summary>Only on the network page.</summary>
+    public AppUsage? Usage { get; init; }
 
     /// <summary>The lines split at each header into groups that open and close, like Speccy's tree.</summary>
     public IReadOnlyList<InfoGroup> Groups => _groups ??= InfoGroup.From(Info);

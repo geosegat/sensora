@@ -32,6 +32,8 @@ public partial class MainWindow : Window
     private bool _choosingHotkey;
     private readonly MatchesPage _matches = new();
     private MatchWatcher? _watcher;
+    private readonly AppUsage _appUsage = new();
+    private bool _usageOnScreen;
     private bool _exiting;      // true once the app is really closing, not just going to the tray
     private bool _hintShown;
 
@@ -57,6 +59,7 @@ public partial class MainWindow : Window
             _trimTimer.Interval = TimeSpan.FromSeconds(5);
             _trimTimer.Start();
         };
+        StateChanged += (_, _) => SyncAppUsage();
         Nav.ItemsSource = _pages;
         UpdatePanel.DataContext = _updater;
 
@@ -96,6 +99,7 @@ public partial class MainWindow : Window
             _hotkey.Dispose();
             _watcher?.CloseAll(MatchLimit, _fps);   // the Sensora closed with the game still open: keep what it has
             _fps?.Dispose();
+            _appUsage.Dispose();
             _timer.Stop();
             _updateTimer.Stop();
             _usage.Dispose();
@@ -328,7 +332,7 @@ public partial class MainWindow : Window
         AddCategory(new CategoryPage("optical", "Unidades ópticas", "optical", info.OpticalLines));
         AddCategory(new CategoryPage("audio", "Áudio", "audio", info.AudioLines));
         AddCategory(new CategoryPage("peripherals", "Periféricos", "peripherals", info.PeripheralLines));
-        AddCategory(new CategoryPage("network", "Rede", "network", info.NetworkLines) { Speed = new SpeedTest() });
+        AddCategory(new CategoryPage("network", "Rede", "network", info.NetworkLines) { Speed = new SpeedTest(), Usage = _appUsage });
         if (batteries.Count > 0) AddCategory(new CategoryPage("battery", "Bateria", "battery", Battery.Lines(batteries, info.BatteryCycles)));
         _pages.Add(new HistoryPage(_history));
         _pages.Add(_matches);
@@ -413,6 +417,20 @@ public partial class MainWindow : Window
     {
         if ((sender as FrameworkElement)?.DataContext is SpeedTest test) await test.RunAsync();
     }
+
+    /// <summary>The list by app measures only while it can be seen: page open, window not hidden or minimized.</summary>
+    private void AppUsage_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        // The same template serves every page, so the page itself tells whether the list is really there.
+        _usageOnScreen = (bool)e.NewValue && Nav.SelectedItem is CategoryPage { Usage: not null };
+        SyncAppUsage();
+    }
+
+    private void SyncAppUsage() => _appUsage.SetVisible(_usageOnScreen && WindowState != WindowState.Minimized);
+
+    private void AppUsageOpen_Click(object sender, RoutedEventArgs e) => _appUsage.ToggleOpen();
+
+    private void AppUsageMore_Click(object sender, RoutedEventArgs e) => _appUsage.ToggleAll();
 
     private void AddCategory(CategoryPage page)
     {

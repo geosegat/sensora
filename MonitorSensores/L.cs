@@ -125,6 +125,14 @@ public static class L
         ["Abrir o Sensora"] = "Open Sensora", ["Sair"] = "Exit", ["O Sensora continua aberto"] = "Sensora is still running",
         ["A temperatura fica no ícone da bandeja. Para fechar de vez, clique nele com o botão direito e escolha Sair."] =
             "The temperature stays on the tray icon. To close it for good, right-click it and choose Exit.",
+        ["Consumo de internet"] = "Data usage", ["Ver por app"] = "See by app", ["Esconder os apps"] = "Hide apps", ["Agora"] = "Now", ["Hoje"] = "Today", ["Últimos 7 dias"] = "Last 7 days", ["Últimos 30 dias"] = "Last 30 days",
+        ["Mostrar menos"] = "Show less", ["Não identificado pelo Windows"] = "Not identified by Windows", ["Windows (sistema)"] = "Windows (system)",
+        ["Medindo…"] = "Measuring…", ["Lendo o histórico do Windows…"] = "Reading the Windows history…",
+        ["Nenhum app usando a internet agora."] = "No app is using the internet right now.",
+        ["O Windows não registrou consumo neste período."] = "Windows recorded no usage in this period.",
+        ["O Windows não liberou o histórico de consumo neste PC."] = "Windows didn't allow reading the usage history on this PC.",
+        ["Para ver a velocidade de agora, abra o Sensora como administrador."] = "To see the current speed, open Sensora as administrator.",
+        ["Tudo o que este PC baixou e enviou. Só você vê: o Sensora não salva nem envia."] = "Everything this PC downloaded and uploaded. Only you see it: Sensora doesn't save it or send it.",
         // options, widget, report, tray
         ["Geral"] = "General", ["Temperatura em"] = "Temperature in", ["Tema"] = "Theme", ["Atualizar as leituras"] = "Refresh readings",
         ["Termos e privacidade"] = "Terms and privacy",

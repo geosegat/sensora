@@ -34,7 +34,7 @@
 <main>
   <section class="wrap intro">
     <h1>Privacy</h1>
-    <p class="lede">What Sensora sends, what stays only on your PC and how to turn off the count. Last updated: December 23, 2026.</p>
+    <p class="lede">What Sensora sends, what stays only on your PC and how to turn off the count. Last updated: December 30, 2026.</p>
   </section>
   <section class="wrap doc">
     <h2>Anonymous usage count</h2>
@@ -80,6 +80,7 @@
     <h2>What stays only on your PC</h2>
     <div>
       <p>Your options and the date of the last count are in <code>%AppData%\Sensora\settings.json</code>. The temperature history stays in memory and is gone when the app closes. The FPS in the widget is measured on the PC itself and is not saved or sent. The summaries of the last 30 games (name, time, FPS and temperatures) are in <code>matches.json</code>, in the same folder, and each one can be deleted on the <b>Games</b> screen. The list of programs is only measured while the <b>Programs</b> screen is open and is not saved or sent. The PC report only leaves Sensora if you copy or save it.</p>
+      <p><b>Data usage</b>, on the Network page, shows how much the PC and each program downloaded and uploaded. The totals come from the history Windows itself already keeps. The current speed is measured only while that part is on screen. Sensora uses only the program and the amount of data: it does not see the content or show websites. The address of each transfer is read only to leave out traffic inside the PC, and is not kept. None of this is saved by Sensora, sent or included in the report. The code is open: <a href="https://github.com/geosegat/sensora/blob/main/MonitorSensores/AppUsage.cs">history</a> and <a href="https://github.com/geosegat/sensora/blob/main/MonitorSensores/TrafficMeter.cs">current speed</a>.</p>
     </div>
   </section>
   <section class="wrap doc">
