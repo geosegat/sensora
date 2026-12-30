@@ -3,6 +3,27 @@
 // O texto em inglês de cada versão fica em "en", no fim da entrada: vale pro site em inglês e pro app em inglês.
 const sensoraVersions = [
   {
+    v: "1.10.0", date: "30/12/2026",
+    title: "Quanto de internet cada app gasta",
+    why: "Pra saber quanto o PC baixou e enviou, e qual programa está puxando a internet.",
+    changes: [
+      "Em <b>Rede</b>, a parte nova <b>Consumo de internet</b> mostra o total de download e upload de hoje, dos últimos 7 ou dos últimos 30 dias.",
+      "Clique em <b>Ver por app</b> pra saber quanto foi de cada programa.",
+      "Escolha <b>Agora</b> pra ver a velocidade de cada app neste momento. Precisa do Sensora aberto como administrador.",
+      "Já abre com dados, porque usa o histórico que o próprio Windows guarda. Só você vê: o Sensora não salva nem envia.",
+    ],
+    en: {
+      title: "How much internet each app uses",
+      why: "To know how much the PC downloaded and uploaded, and which program is using the internet.",
+      changes: [
+        "In <b>Network</b>, the new <b>Data usage</b> part shows the total download and upload for today, the last 7 days or the last 30 days.",
+        "Click <b>See by app</b> to know how much each program used.",
+        "Choose <b>Now</b> to see the speed of each app at this moment. Sensora has to be open as administrator.",
+        "It has data from the start, because it uses the history Windows itself keeps. Only you see it: Sensora doesn't save it or send it.",
+      ],
+    },
+  },
+  {
     v: "1.9.3", date: "29/12/2026",
     title: "Inicia junto com o Windows",
     why: "Pra temperatura já estar na bandeja quando o PC liga, sem precisar lembrar de abrir o Sensora.",
