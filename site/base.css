@@ -50,20 +50,9 @@ a:hover { text-decoration-thickness: 2px; }
 .theme svg { width: 18px; height: 18px; }
 :root:not([data-theme="dark"]) .theme .sun, :root[data-theme="dark"] .theme .moon { display: none; }
 
-/* ---------- Troca de tema ----------
-   O tema novo cresce num círculo a partir do clique, com as três faixas do S na frente, como o calor se espalhando:
-   por baixo fica o tema antigo, com um furo maior que o círculo; no vão entre os dois aparecem as cores. */
-@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
-@keyframes spread { from { --r: 0px; } to { --r: var(--reach); } }
-::view-transition {
-  --band: min(var(--r) * .05, 22px);
-  animation: spread .95s cubic-bezier(.5, 0, .25, 1) both;
-  background: radial-gradient(circle at var(--x) var(--y), var(--hot) calc(var(--r) + var(--band)), var(--warm) 0 calc(var(--r) + 2 * var(--band)), var(--cool) 0);
-}
-::view-transition-group(root) { animation: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { mask: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) + 3 * var(--band)), #000 calc(var(--r) + 3 * var(--band) + 1px)); }
-::view-transition-new(root) { clip-path: circle(var(--r) at var(--x) var(--y)); }
+/* Troca de tema: um tema some enquanto o outro aparece, rápido e sem cobrir os cliques. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 
 h1, h2, .number { font-family: var(--title); font-weight: 600; font-stretch: 87.5%; letter-spacing: -.01em; }
 .intro { container-type: inline-size; }   /* o título ocupa a largura da coluna, numa linha só */
